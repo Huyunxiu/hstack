@@ -21,7 +21,7 @@ Default recipe from the `dev-loop` skill's `recipes/`: `build-and-ship` when a s
 
 ## 2. Autonomous Playbook Execution
 
-Select the matching playbook (Investigation, Bug Fix, Feature, or Refactoring) and put its steps into your checklist:
+Select the playbook that matches the work. It tells you how to execute a stage; the recipe decides the order:
 
 - **Investigation (Read-Only)**: trace runtime mechanics (`file:line`) and git/PR history (facts vs inferences vs unknowns); edit nothing.
 - **Bug Fix**: reproduce failing-before on the real surface -> binary-search root cause with runtime evidence (if two fixes fail on one premise, test the premise directly) -> apply smallest fix + focused regression test -> verify passing-after on the same surface -> run the gates below.
@@ -38,16 +38,16 @@ Autonomy never skips verification.
 
 Read the recipe the user named from the `dev-loop` skill's `recipes/` folder (`../dev-loop/recipes/` from this skill). If none, use `build-and-ship.json` when a spec exists, `hotfix.json` for a defect, and `review-only.json` or `audit-only.json` for a check.
 
-Run only a recipe whose `auto` is `true`. When it is `false`, name the handoff steps it contains and stop: those belong to the user. Never swap in a different recipe without saying so.
+Run only a recipe whose `auto` is `true`. When it is `false`, name the handoff and manual steps it contains and stop: those belong to the user. Never swap in a different recipe without saying so.
 
 ### Run the Recipe
 
-1. Record the diff fingerprint before the first judging gate, and recompute it after every edit:
+1. Check the recipe's `initial` artifacts. If one is missing, stop and name it. Then record the diff fingerprint before the first judging gate, and recompute it after every edit:
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
 
 2. Evaluate each step's `when`: `always` runs; `if-findings` runs when the register holds OPEN findings; `optional` runs only when the user asked for it or the situation clearly needs it.
-3. Every step in a runnable recipe is `inline` per the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` here). If a step is not, stop and report the mismatch instead of improvising.
+3. Every step in a runnable recipe is `inline` per the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` here) and none is `manual`. If a step is not, stop and report the mismatch instead of improvising. Execute an inline step with the playbook (build, diagnosis), the gate catalog (checks), or the Ship section (`/pr`).
 4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
 
 ### Inline Gate Catalog
@@ -58,6 +58,10 @@ Gates 2 to 4 judge the diff, so run each in a **fresh context window** subagent 
 2. **Two-Axis Review**: Standards and Spec as parallel fresh-context subagents. Standards findings cite the documented rule; baseline smells stay judgement calls. Spec findings quote the spec line and name what is missing, partial, or wrong. With no spec, mark the axis `UNCOVERED` instead of skipping it silently.
 3. **Test Effectiveness and Blast Radius Audit**: verify surface match, check key tests for tautologies or implementation coupling, trace non-grep contracts (wire JSON, DB schema, lifecycle, downstream callers), and verify the 1 to 2 core safety premises by running real code (`L4`). Apply 7-point benchmark vetting to any perf claim. Mark unverified premises `UNPROVEN`.
 4. **Independent Live Acceptance**: verify the running artifact matches current branch changes (Doctor check), drive core flows, edge cases, persisted side effects, and adjacent regressions via real user entry points only (reusing any local `verify-*` guide), clean up only processes you started while preserving proof artifacts, and record `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
+
+### Ship
+
+When a step reaches `/pr`, write the body from the evidence: Summary, Evidence (Before/After, each tagged with the fingerprint), and Merge Danger (one-way or two-way door, blast radius). A one-way door is a human decision; never approve it for the user.
 
 ### When a Gate Fails
 

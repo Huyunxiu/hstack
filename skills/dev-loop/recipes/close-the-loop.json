@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "close-the-loop",
+  "goal": "从 PR 到合并、合并后冒烟、教训落地",
+  "auto": false,
+  "initial": ["pr-body", "repo"],
+  "steps": [
+    { "manual": "merge", "when": "always", "note": "人工读 Merge Danger；one-way door 必须记录批准人" },
+    { "manual": "postmerge", "when": "always", "note": "在 main 或部署环境重跑 acceptance；--post-merge 待建" },
+    { "skill": "wrap-up", "when": "always" },
+    { "skill": "retro", "when": "optional", "note": "同一类错第二次出现时必跑" },
+    { "skill": "reflect", "when": "optional" }
+  ],
+  "exit": [
+    "合并后冒烟通过，或已回滚并开新 issue",
+    "教训已写成 skill 或护栏改动",
+    "新问题已回 Intake"
+  ]
+}

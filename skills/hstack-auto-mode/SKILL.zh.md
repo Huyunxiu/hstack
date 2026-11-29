@@ -23,7 +23,7 @@ disable-model-invocation: true
 
 ## 2. 全自动执行 Playbook
 
-匹配对应 Playbook（调研 / 修 Bug / 新功能 / 重构），把步骤写入工作清单：
+选择与本次工作匹配的 Playbook。它说明某一步怎么做，顺序由配方决定：
 
 - **调研模式（只读）**：梳理源码运行机制（`file:line`）与 Git/PR 历史（区分记录事实、明确推断与未知项）；不改任何文件。
 - **修复 Bug**：先在真实运行面拿到改前必红复现 -> 用运行态证据二分定位根因（同一前提下连败两次就直接写测试/脚本证伪该前提）-> 最小修复 + 行为回归测试 -> 同运行面复测变绿 -> 跑完下文门禁。
@@ -40,16 +40,16 @@ disable-model-invocation: true
 
 从 `dev-loop` 技能的 `recipes/` 目录（从本技能看是 `../dev-loop/recipes/`）读取用户指定的配方。没指定时：有 spec 用 `build-and-ship.json`，缺陷用 `hotfix.json`，只做检查用 `review-only.json` 或 `audit-only.json`。
 
-只跑 `auto` 为 `true` 的配方。为 `false` 时，点名它包含的人工步骤并停下：那些步骤属于用户。不得擅自换成另一条配方。
+只跑 `auto` 为 `true` 的配方。为 `false` 时，点名它包含的 `handoff` 与 `manual` 步骤并停下：那些步骤属于用户。不得擅自换成另一条配方。
 
 ### 执行配方
 
-1. 第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
+1. 先检查配方的 `initial` 工件，缺了就停下并点名。然后在第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256`（Linux 上用 `sha256sum`）
 
 2. 逐步判断 `when`：`always` 必跑；`if-findings` 在登记表里有 OPEN 发现时跑；`optional` 只在用户要求或情况确实需要时跑。
-3. 可自动配方里的每一步都是 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `inline`。若某步不是，停下并报告不一致，不要即兴发挥。
+3. 可自动配方里的每一步都是 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `inline`，且没有 `manual` 步骤。若某步不是，停下并报告不一致，不要即兴发挥。inline 步骤按类型执行：构建与诊断用 Playbook，检查用门禁目录，`/pr` 用交付一节。
 4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
 
 ### 内联门禁目录
@@ -60,6 +60,10 @@ disable-model-invocation: true
 2. **双轴审查**：Standards 与 Spec 两条轴各起一个全新上下文的并行 subagent。Standards 的每条发现都要引用成文规则，基线坏味道只算判断项；Spec 的每条发现要引用 spec 原文，并写明缺失、只做一半或做歪。若根本没有 spec，把该轴标为 `UNCOVERED`，不要静默跳过。
 3. **测试防错与爆炸半径审计**：核对运行面匹配度，检查核心测试是否同义反复或耦合实现，追查 grep 之外的隐式契约，并通过实跑真实代码（`L4`）证明 1 到 2 个核心安全前提；性能改动必须过性能 7 问。未实跑验证的一律标 `UNPROVEN`。
 4. **独立端到端验收**：Doctor 检查确认运行的是最新改动，仅通过真实用户入口驱动主流程、边界态、持久化副作用与相邻回归（仓库若有 `verify-*` 指南则复用），清理自己启动的进程同时保留证据文件，输出 `PASS`、`PASS+NOTES`、`FAIL` 或 `BLOCKED`。
+
+### 交付
+
+走到 `/pr` 时，用证据写出 PR body：Summary、Evidence（改前/改后，各自标注指纹）、Merge Danger（单向门或双向门、爆炸半径）。单向门必须由人拍板，不要代替用户批准。
 
 ### 门禁失败时
 

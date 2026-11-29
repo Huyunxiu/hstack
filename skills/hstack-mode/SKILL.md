@@ -20,7 +20,7 @@ Naming a recipe (`/hstack-mode hotfix`) makes it the plan; otherwise use `full-l
 
 ## 2. Match a Playbook
 
-Pick one playbook and write its steps into your working checklist before editing any code:
+Pick the playbook that matches the work. A playbook tells you how to execute a stage; the recipe decides the order:
 
 ### Investigation (Read-Only)
 1. Trace runtime mechanics from code (entry points, data/control flow, state owners, `file:line`).
@@ -69,15 +69,16 @@ The order is a recipe, not a rule. Read the recipe the user named from the `dev-
 
 ### Run the Recipe
 
-1. Record the diff fingerprint before the first judging gate, and recompute it after every edit:
+1. Check the recipe's `initial` artifacts. If one is missing, stop and name it. Then record the diff fingerprint before the first judging gate, and recompute it after every edit:
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
 
 2. Evaluate each step's `when`: `always` runs; `if-findings` runs when the register holds OPEN findings; `optional` runs only when the user asked for it or the situation clearly needs it.
 3. Read the step skill's `orchestrator` field in the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` from this skill):
-   - `inline`: do the work yourself, using the catalog below.
+   - `inline`: do the work yourself: the playbook for build and diagnosis steps, the gate catalog for check steps, the Ship section for `/pr`.
    - `handoff`: give the user the exact command and wait. Never report a handoff step as done.
 4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
+5. A step with `manual` instead of `skill` is a human gate (`merge`, `postmerge`). Present it, wait, and never report it done.
 
 Do not add steps the recipe does not name, and do not skip an `always` step because it looks redundant.
 
@@ -89,6 +90,10 @@ Gates 2 to 4 judge the diff, so run each in a subagent with a **fresh context wi
 2. **Two-Axis Review**: Standards and Spec as parallel fresh-context subagents. Standards findings cite the documented rule; baseline smells stay judgement calls. Spec findings quote the spec line and name what is missing, partial, or wrong. If no spec exists, mark the axis `UNCOVERED` instead of silently skipping it.
 3. **Test Completeness and Blast Radius**: verify surface match, run counterfactual checks on key tests, trace indirect contracts (wire JSON, DB schema, lifecycle, downstream consumers), and verify core safety premises by executing real code (`L4`) rather than verbal claims (`UNPROVEN` when not executed). Apply 7-point benchmark vetting (limiter, prod tuning, physical bounds, error count, >=5 alternating runs, E2E share, work inside timed region) to any perf claim.
 4. **Independent Live Acceptance**: verify the running build reflects branch changes (Doctor check), exercise core paths, edge states, persisted side effects, and regressions via real user entry points only (reusing any local `verify-*` guide), clean up only processes you started while keeping proof artifacts, and record `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
+
+### Ship
+
+When a step reaches `/pr`, write the body from the evidence: Summary, Evidence (Before/After, each tagged with the fingerprint), and Merge Danger (one-way or two-way door, blast radius). A one-way door is a human decision; never approve it for the user.
 
 ### When a Gate Fails
 
