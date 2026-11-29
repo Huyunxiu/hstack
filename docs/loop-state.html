@@ -109,6 +109,19 @@
   .foot b{color:#cbd5e1}
   .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;border:1px solid var(--line);
     border-radius:4px;padding:1px 5px;color:#cbd5e1}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px 13px;
+    border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .toolbar label{font-weight:600;color:#cbd5e1}
+  .toolbar select{background:#0b1220;color:var(--text);border:1px solid var(--line);
+    border-radius:8px;padding:5px 9px;font-family:inherit;font-size:12px}
+  .node.off{opacity:.2}
+  .node .num circle{fill:#0b1220;stroke:var(--c);stroke-width:1.2}
+  .node .num text{fill:#e8eef8;font-size:10px;text-anchor:middle;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  ol.steps{margin:0;padding-left:18px;color:#cbd5e1;font-size:12.5px;line-height:1.85}
+  ol.steps code{color:var(--ship);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  ol.steps .st{color:#94a3b8;font-size:11px;margin-left:4px}
+  ol.steps .when{color:var(--muted);font-size:11px;margin-left:4px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -138,6 +151,11 @@
   <div class="layout">
     <div>
       <div class="mapcard">
+        <div class="toolbar">
+          <label for="recipe">配方</label>
+          <select id="recipe"><option value="">全部状态</option></select>
+          <span>选一条配方，高亮它经过的状态；点空白处回到总览</span>
+        </div>
         <svg class="map" id="map" viewBox="0 0 1440 1050" role="img" aria-label="hstack 闭环状态图"></svg>
         <div class="caption">
           <b>回边的代价：</b>任何一次回到 Build 的修复都会改指纹，Clean / Review / Audit / Accept 的旧裁决一律 <code>STALE</code>，必须从最早被作废的那道门重跑。
@@ -156,6 +174,309 @@
     <br><b>图与实现同源：</b>落地后由 <code>loop_state.py render</code> 从迁移表生成，README 与 <code>check</code> 共用一份表，手改即漂移。
   </div>
 </div>
+
+<script id="recipe-data" type="application/json">
+<!-- recipes:begin -->
+{
+ "full-loop": {
+  "auto": false,
+  "goal": "从问题入口一路送到可合并的 PR",
+  "steps": [
+   {
+    "label": "triage",
+    "manual": false,
+    "when": "always",
+    "state": "intake"
+   },
+   {
+    "label": "how-why",
+    "manual": false,
+    "when": "optional",
+    "state": null
+   },
+   {
+    "label": "prototype",
+    "manual": false,
+    "when": "optional",
+    "state": "spec"
+   },
+   {
+    "label": "to-spec",
+    "manual": false,
+    "when": "always",
+    "state": "spec"
+   },
+   {
+    "label": "to-tickets",
+    "manual": false,
+    "when": "always",
+    "state": "spec"
+   },
+   {
+    "label": "implement",
+    "manual": false,
+    "when": "always",
+    "state": "build"
+   },
+   {
+    "label": "deslop",
+    "manual": false,
+    "when": "always",
+    "state": "clean"
+   },
+   {
+    "label": "code-review",
+    "manual": false,
+    "when": "always",
+    "state": "review"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "audit-tests",
+    "manual": false,
+    "when": "always",
+    "state": "audit"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "accept",
+    "manual": false,
+    "when": "always",
+    "state": "accept"
+   },
+   {
+    "label": "pr",
+    "manual": false,
+    "when": "always",
+    "state": "ship"
+   }
+  ],
+  "exit": [
+   "当前 diff 指纹下四道门禁均为 PASS 或 PASS+NOTES",
+   "没有 OPEN 的 blocker",
+   "证据都标注了产生它的指纹"
+  ]
+ },
+ "build-and-ship": {
+  "auto": true,
+  "goal": "从已有 spec 一路做到可合并的 PR，可全自动跑",
+  "steps": [
+   {
+    "label": "implement",
+    "manual": false,
+    "when": "always",
+    "state": "build"
+   },
+   {
+    "label": "deslop",
+    "manual": false,
+    "when": "always",
+    "state": "clean"
+   },
+   {
+    "label": "code-review",
+    "manual": false,
+    "when": "always",
+    "state": "review"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "audit-tests",
+    "manual": false,
+    "when": "always",
+    "state": "audit"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "accept",
+    "manual": false,
+    "when": "always",
+    "state": "accept"
+   },
+   {
+    "label": "pr",
+    "manual": false,
+    "when": "always",
+    "state": "ship"
+   }
+  ],
+  "exit": [
+   "当前 diff 指纹下四道门禁均为 PASS 或 PASS+NOTES",
+   "没有 OPEN 的 blocker"
+  ]
+ },
+ "hotfix": {
+  "auto": true,
+  "goal": "从缺陷报告到最小修复的 PR，不写 spec，不拆票",
+  "steps": [
+   {
+    "label": "diagnosing-bugs",
+    "manual": false,
+    "when": "always",
+    "state": "build"
+   },
+   {
+    "label": "implement",
+    "manual": false,
+    "when": "always",
+    "state": "build"
+   },
+   {
+    "label": "deslop",
+    "manual": false,
+    "when": "always",
+    "state": "clean"
+   },
+   {
+    "label": "code-review",
+    "manual": false,
+    "when": "always",
+    "state": "review"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "audit-tests",
+    "manual": false,
+    "when": "always",
+    "state": "audit"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   },
+   {
+    "label": "accept",
+    "manual": false,
+    "when": "always",
+    "state": "accept"
+   },
+   {
+    "label": "pr",
+    "manual": false,
+    "when": "always",
+    "state": "ship"
+   }
+  ],
+  "exit": [
+   "同一运行面上改前必红、改后必绿",
+   "没有 OPEN 的 blocker"
+  ]
+ },
+ "review-only": {
+  "auto": true,
+  "goal": "只审一份 diff，不动代码，除非发现问题需要修",
+  "steps": [
+   {
+    "label": "code-review",
+    "manual": false,
+    "when": "always",
+    "state": "review"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   }
+  ],
+  "exit": [
+   "两轴报告已交付",
+   "有 findings 时每条都有处置"
+  ]
+ },
+ "audit-only": {
+  "auto": true,
+  "goal": "只查测试是否假绿、爆炸半径是否漏掉，不动生产代码",
+  "steps": [
+   {
+    "label": "audit-tests",
+    "manual": false,
+    "when": "always",
+    "state": "audit"
+   },
+   {
+    "label": "remediate",
+    "manual": false,
+    "when": "if-findings",
+    "state": "remediate"
+   }
+  ],
+  "exit": [
+   "运行面矩阵与证据阶梯已交付",
+   "Must Fix 全部关闭，Follow-Up 有归属"
+  ]
+ },
+ "close-the-loop": {
+  "auto": false,
+  "goal": "从 PR 到合并、合并后冒烟、教训落地",
+  "steps": [
+   {
+    "label": "merge",
+    "manual": true,
+    "when": "always",
+    "state": "merge"
+   },
+   {
+    "label": "postmerge",
+    "manual": true,
+    "when": "always",
+    "state": "postmerge"
+   },
+   {
+    "label": "wrap-up",
+    "manual": false,
+    "when": "always",
+    "state": "closed"
+   },
+   {
+    "label": "retro",
+    "manual": false,
+    "when": "optional",
+    "state": "learn"
+   },
+   {
+    "label": "reflect",
+    "manual": false,
+    "when": "optional",
+    "state": "learn"
+   }
+  ],
+  "exit": [
+   "合并后冒烟通过，或已回滚并开新 issue",
+   "教训已写成 skill 或护栏改动",
+   "新问题已回 Intake"
+  ]
+ }
+}
+<!-- recipes:end -->
+</script>
 
 <script>
 const KIND = {
@@ -347,6 +668,10 @@ function anchor(a, b){
 }
 
 let selected = null;
+let activeRecipe = '';
+const RECIPE_DATA = JSON.parse(
+  document.getElementById('recipe-data').textContent.replace(/<!--[\s\S]*?-->/g, '').trim());
+const recipeSel = document.getElementById('recipe');
 
 function drawEdges(){
   const g = el('g', {}, svg);
@@ -390,6 +715,9 @@ function drawNodes(){
       el('text', {class:'badge', x:s.w/2 - bw/2 - 6, y:-s.h/2 + 2.5,
         fill: s.badge === '待建' ? '#fbbf24' : '#94a3b8'}, node).textContent = s.badge;
     }
+    const num = el('g', {class:'num', style:'display:none'}, node);
+    el('circle', {cx:-s.w/2+2, cy:-s.h/2+2, r:11}, num);
+    el('text', {x:-s.w/2+2, y:-s.h/2+6}, num).textContent = '1';
     node.addEventListener('click', () => select(s.id));
     node.addEventListener('keydown', ev => {
       if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select(s.id); }
@@ -398,6 +726,7 @@ function drawNodes(){
 }
 
 function select(id){
+  if (activeRecipe){ activeRecipe = ''; recipeSel.value = ''; clearRecipeMarks(); }
   selected = id;
   document.querySelectorAll('.node').forEach(n =>
     n.classList.toggle('sel', n.dataset.id === id));
@@ -408,6 +737,60 @@ function select(id){
     e.classList.toggle('dim', !on);
   });
   if (id) renderPanel(id); else renderOverview();
+}
+
+function clearRecipeMarks(){
+  document.querySelectorAll('.node').forEach(n => {
+    n.classList.remove('off');
+    const num = n.querySelector('.num');
+    if (num) num.style.display = 'none';
+  });
+}
+
+function chooseRecipe(name){
+  activeRecipe = name;
+  selected = null;
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('sel'));
+  document.querySelectorAll('.edge').forEach(e => e.classList.remove('on','dim'));
+  clearRecipeMarks();
+  if (!name){ select(null); return; }
+  const data = RECIPE_DATA[name];
+  if (!data) return;
+  const order = [];
+  data.steps.forEach(s => {
+    if (s.state && !order.includes(s.state)) order.push(s.state);
+  });
+  const first = new Map(order.map((id, i) => [id, i + 1]));
+  document.querySelectorAll('.node').forEach(n => {
+    const idx = first.get(n.dataset.id);
+    n.classList.toggle('off', !idx);
+    const num = n.querySelector('.num');
+    if (num){
+      num.style.display = idx ? '' : 'none';
+      if (idx) num.querySelector('text').textContent = String(idx);
+    }
+  });
+  renderRecipePanel(name);
+}
+
+function renderRecipePanel(name){
+  const r = RECIPE_DATA[name];
+  const steps = r.steps.map(s => {
+    const st = s.state ? (N[s.state] ? N[s.state].title : s.state) : '—';
+    const label = s.manual ? `人工：${s.label}` : `/${s.label}`;
+    return `<li><code>${label}</code><span class="st">${st}</span><span class="when">${s.when}</span></li>`;
+  }).join('');
+  panel.innerHTML = `
+    <div class="p-kicker">配方</div>
+    <h2 class="p-title">${name}</h2>
+    <div class="p-en">${r.auto ? '可全自动' : '需要人工门'} · ${r.steps.length} 步</div>
+    <div class="p-block" style="border-top:0;padding-top:0;margin-top:0">
+      <h3>目标</h3><p>${r.goal}</p>
+    </div>
+    <div class="p-block"><h3>步骤</h3><ol class="steps">${steps}</ol>
+      <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">图上的编号是状态首次被经过的顺序；重复经过的状态只标第一次。</p></div>
+    <div class="p-block"><h3>退出条件</h3><p>${r.exit.join('<br>')}</p></div>
+    <div class="p-block"><h3>操作</h3><p>点某个状态看它自己的契约；点空白处回到总览。</p></div>`;
 }
 
 function renderOverview(){
@@ -475,8 +858,20 @@ const bg = el('rect', {x:0, y:0, width:1440, height:1050, fill:'transparent'}, s
 bg.addEventListener('click', () => select(null));
 drawEdges();
 drawNodes();
+Object.keys(RECIPE_DATA).forEach(name => {
+  const o = document.createElement('option');
+  o.value = name;
+  o.textContent = name;
+  recipeSel.appendChild(o);
+});
+recipeSel.addEventListener('change', () => chooseRecipe(recipeSel.value));
 const deepLink = decodeURIComponent(location.hash.slice(1));
-select(N[deepLink] ? deepLink : null);
+if (deepLink.startsWith('recipe=')) {
+  const name = deepLink.slice(7);
+  if (RECIPE_DATA[name]) { recipeSel.value = name; chooseRecipe(name); }
+} else {
+  select(N[deepLink] ? deepLink : null);
+}
 </script>
 </body>
 </html>
