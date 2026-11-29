@@ -20,7 +20,7 @@
 | 角色 | 技能 | 来源 | 需要 | 产出 | 编排器可代劳 | 缺前提时不能声称 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 入口 | `triage` | matt | `request` | `brief` | 否 | 没有 issue tracker 时只能手工维护角色 |
-| 规格 | `grill-with-docs` | matt | `request` | `brief` | 否 | 没有仓库可写 GLOSSARY.md 时退化为纯访谈 |
+| 对齐 | `grill-with-docs` | matt | `request` | `brief` | 否 | 没有仓库可写 GLOSSARY.md 时退化为纯访谈 |
 | 规格 | `to-spec` | matt | `brief` | `spec` | 否 | 需求仍模糊时先回 grill-with-docs |
 | 规格 | `to-tickets` | matt | `spec` | `spec` | 否 | 单点改动不必拆票 |
 | 设计 | `domain-modeling` | matt | `request` | `notes` | 否 | 产出术语与 ADR，不产出代码 |

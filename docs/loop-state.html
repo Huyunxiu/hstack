@@ -130,7 +130,7 @@
   <header class="top">
     <div>
       <h1>hstack 闭环状态图</h1>
-      <div class="sub">16 个状态 · 每个状态该跑哪个技能 · 每条裁决绑定 diff 指纹 · 点击状态看细节</div>
+      <div class="sub">17 个状态 · 每个状态该跑哪个技能 · 每条裁决绑定 diff 指纹 · 点击状态看细节</div>
     </div>
     <div class="policies">
       <span class="chip"><b>/dev-loop</b> 手动逐步</span>
@@ -193,6 +193,12 @@
     "manual": false,
     "when": "optional",
     "state": null
+   },
+   {
+    "label": "grill-with-docs",
+    "manual": false,
+    "when": "always",
+    "state": "align"
    },
    {
     "label": "prototype",
@@ -500,12 +506,20 @@ const STATES = [
     evidence:'triage notes：已确认事实 + 具体待答问题。',
     skills:[{c:'/triage',s:'matt',n:'needs-info 角色，答案回来时把状态移回 needs-triage'}] },
 
-  { id:'spec', x:560, y:210, w:160, h:62, kind:'align', title:'规格与形状', en:'Spec', skill:'/to-spec → /to-tickets',
-    purpose:'把“要做”写成可检查的标准，定下接缝与状态归属，再拆成有依赖关系的工单图。设计问题用原型回答，不靠辩论。',
+  { id:'align', x:560, y:210, w:160, h:62, kind:'align', title:'需求对齐', en:'Align', skill:'/grill-with-docs',
+    purpose:'把模糊需求访谈成可执行的边界。术语进 GLOSSARY，决策进 ADR，避免边写边改需求。',
     enter:'范围清楚，问题值得做。',
+    exit:'需求边界与完成标准谈拢，术语和决策已落盘。',
+    evidence:'GLOSSARY / ADR 更新 + agent brief。',
+    fail:'谈不拢或范围过大 → 回 Intake 缩小。',
+    skills:[{c:'/grill-with-docs',s:'matt',n:'访谈对齐需求，术语与决策落盘'},{c:'/reframe',s:'hstack',n:'想法还模糊时先挖术语与类比'},{c:'/domain-modeling',s:'matt',n:'维护 GLOSSARY 与 ADR'}] },
+
+  { id:'spec', x:820, y:210, w:160, h:62, kind:'align', title:'规格与形状', en:'Spec', skill:'/to-spec → /to-tickets',
+    purpose:'把对齐后的需求写成可检查的标准，定下接缝与状态归属，再拆成有依赖关系的工单图。',
+    enter:'需求边界已对齐。',
     exit:'完成标准能落到可执行检查；接缝选定；工单有依赖边，frontier 明确。',
     evidence:'spec 文档 + 接缝清单 + 原型结论 + 工单图。',
-    fail:'完成标准写不出来 → 回 Intake 缩小范围；形状定不下来 → 先跑 /prototype。',
+    fail:'形状定不下来 → 先跑 /prototype；需求又要变 → 回 Align。',
     skills:[{c:'/to-spec',s:'matt',n:'写出完成标准与范围边界'},{c:'/to-tickets',s:'matt',n:'拆成带 blocking 关系的任务图'},{c:'/prototype',s:'matt',n:'需要跑代码才能定的设计问题，在 spec 定稿前做完'},{c:'/codebase-design',s:'词汇',n:'定接缝时查阅，不产出工件，不是流水线步骤'}] },
 
   { id:'build', x:1080, y:210, w:160, h:62, kind:'build', title:'构建', en:'Build', skill:'/implement · /tdd',
@@ -595,7 +609,7 @@ const STATES = [
   { id:'blocked', x:740, y:730, w:180, h:58, kind:'block', title:'阻断', en:'Blocked', skill:'/diagnosing-bugs',
     purpose:'不是终态，是带原因的暂停位：前提没查清之前不再打补丁。',
     enter:'修复预算用尽，或验收环境不可达。',
-    exit:'前提被诊断清楚 → 回 Spec 重新确认；或放弃。',
+    exit:'前提被诊断清楚 → 回 Align 重新确认需求边界；或放弃。',
     evidence:'尝试清单 + 排除项 + 确切阻塞点。',
     skills:[{c:'/diagnosing-bugs',s:'matt',n:'诊断前提，而不是再试第三版修复'},{c:'人工升级',s:'—',n:'带着登记表和循环台账交给用户'}] },
 
@@ -612,8 +626,9 @@ const EDGES = [
   {from:'intake', to:'wontfix', kind:'ghost', d:'M220,210 L104,210 L104,995 L658,995', label:'驳回 / 不修', lx:300, ly:976},
   {from:'merge', to:'wontfix', kind:'ghost', d:'M740,921 L740,964', label:'拒绝合并', lx:752, ly:944, anchor:'start'},
 
-  {from:'intake', to:'spec', kind:'fwd', label:'范围清楚', lx:430, ly:196},
-  {from:'spec', to:'build', kind:'fwd', label:'标准与接缝就绪', lx:820, ly:196},
+  {from:'intake', to:'align', kind:'fwd', label:'范围清楚', lx:430, ly:196},
+  {from:'align', to:'spec', kind:'fwd', label:'需求对齐', lx:690, ly:196},
+  {from:'spec', to:'build', kind:'fwd', label:'标准与接缝就绪', lx:950, ly:196},
   {from:'build', to:'clean', kind:'fwd'},
   {from:'clean', to:'review', kind:'fwd'},
   {from:'review', to:'audit', kind:'fwd', label:'0 硬违规', lx:1198, ly:596, anchor:'end'},
@@ -629,9 +644,9 @@ const EDGES = [
   {from:'audit', to:'remediate', kind:'back', d:'M1130,680 C1030,676 940,632 852,552', label:'must-fix / UNPROVEN', lx:1004, ly:650},
   {from:'accept', to:'remediate', kind:'back', d:'M1130,820 C1020,820 918,752 862,592', label:'FAIL', lx:1002, ly:792},
   {from:'remediate', to:'build', kind:'back', d:'M814,492 C900,420 982,320 1052,252', label:'代码修复', lx:942, ly:362},
-  {from:'remediate', to:'spec', kind:'back', d:'M690,490 C640,420 590,330 568,250', label:'SPEC 错', lx:608, ly:352},
+  {from:'remediate', to:'spec', kind:'back', d:'M790,486 C792,400 806,300 812,250', label:'SPEC 错', lx:828, ly:352, anchor:'start'},
   {from:'remediate', to:'blocked', kind:'block', d:'M740,554 L740,700', label:'两轮用尽', lx:752, ly:632, anchor:'start'},
-  {from:'blocked', to:'spec', kind:'ghost', d:'M650,716 C540,690 470,560 460,430 C455,340 500,280 545,252', label:'前提查清 → 重定', lx:505, ly:642, anchor:'end'},
+  {from:'blocked', to:'align', kind:'ghost', d:'M650,716 C540,690 470,560 460,430 C455,340 500,280 545,252', label:'前提查清 → 重定', lx:505, ly:642, anchor:'end'},
   {from:'blocked', to:'wontfix', kind:'ghost', d:'M650,744 C622,800 620,900 620,995 L658,995', label:'放弃', lx:600, ly:934, anchor:'end'},
 ];
 
@@ -797,7 +812,7 @@ function renderOverview(){
   panel.innerHTML = `
     <div class="p-kicker">总览</div>
     <h2 class="p-title">怎么用这张图</h2>
-    <div class="p-en">16 states · 3 entry modes</div>
+    <div class="p-en">17 states · 3 entry modes</div>
     <div class="p-block" style="border-top:0;padding-top:0;margin-top:0">
       <h3>三种入口，同一张图</h3>
       <ul class="skills">

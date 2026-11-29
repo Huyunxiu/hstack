@@ -21,8 +21,8 @@ R_BEGIN = "<!-- recipes:begin -->"
 R_END = "<!-- recipes:end -->"
 RECIPE_ORDER = ["full-loop", "build-and-ship", "hotfix", "review-only", "audit-only", "close-the-loop"]
 SKILL_STATE = {
-    "triage": "intake", "how-why": None, "prototype": "spec", "to-spec": "spec",
-    "to-tickets": "spec", "grill-with-docs": "spec", "wayfinder": "spec", "research": "spec",
+    "triage": "intake", "how-why": None, "grill-with-docs": "align", "prototype": "spec", "to-spec": "spec",
+    "to-tickets": "spec", "wayfinder": "spec", "research": "spec",
     "implement": "build", "implement-spec": "build", "tdd": "build", "diagnosing-bugs": "build",
     "deslop": "clean", "code-review": "review", "audit-tests": "audit", "accept": "accept",
     "remediate": "remediate", "pr": "ship", "wrap-up": "closed", "retro": "learn", "reflect": "learn",
@@ -35,9 +35,9 @@ WHEN = {"always", "optional", "if-findings"}
 ORCH = {"inline", "handoff"}
 MANUAL = {"merge", "postmerge"}
 ORCH_NAME = {"inline": "是", "handoff": "否"}
-ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "helper", "vocabulary", "orchestrator"]
+ROLE_ORDER = ["entry", "align", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "helper", "vocabulary", "orchestrator"]
 ROLE_NAME = {
-    "entry": "入口", "spec": "规格", "design": "设计", "build": "构建",
+    "entry": "入口", "align": "对齐", "spec": "规格", "design": "设计", "build": "构建",
     "check": "检查", "repair": "修复", "ship": "交付", "setup": "仓库设置",
     "close": "收尾", "helper": "辅助", "vocabulary": "词汇", "orchestrator": "编排",
 }

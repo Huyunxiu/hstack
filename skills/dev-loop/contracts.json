@@ -33,7 +33,7 @@
     {
       "name": "grill-with-docs",
       "source": "matt",
-      "role": "spec",
+      "role": "align",
       "requires": [
         "request"
       ],

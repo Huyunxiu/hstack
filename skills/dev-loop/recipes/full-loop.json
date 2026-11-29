@@ -7,6 +7,7 @@
   "steps": [
     { "skill": "triage", "when": "always", "note": "没有 issue tracker 时手工维护角色与 brief" },
     { "skill": "how-why", "when": "optional", "note": "改不熟悉的老代码时，先只读摸清机制" },
+    { "skill": "grill-with-docs", "when": "always", "note": "把需求访谈成边界，术语与决策落盘" },
     { "skill": "prototype", "when": "optional", "note": "需要跑代码才能回答的设计问题，spec 定稿前做完" },
     { "skill": "to-spec", "when": "always" },
     { "skill": "to-tickets", "when": "always", "note": "单点改动可跳过，把 tickets 视作一步" },
