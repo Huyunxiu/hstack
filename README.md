@@ -7,6 +7,9 @@
 ## 完整开发闭环（Matt + hstack）
 
 ```text
+[0. 破局思考]  /sharpen | /reframe (hstack, 可选)   把浅需求做深、用专家术语重构问题
+      │
+      ▼
 [1. 理解现状]  /how-why (hstack)              只读梳理老代码运行机制与历史原因
       │
       ▼
@@ -52,6 +55,9 @@
 | `/setup-verify` | 项目初始化 / 维护 | 为当前仓库生成并实跑验证本地 `verify-<app>` 验收指南与功能地图 | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | 任务收尾 | 大白话结果简报、待你拍板的决策清单，以及过程风险 Attention 审计 | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
 | `/reflect` | 复盘进化 | 提炼可跨 6 个月的会话教训反哺 skills，并用硬检查锁死重复错误 | [SKILL.md](skills/reflect/SKILL.md) | [SKILL.zh.md](skills/reflect/SKILL.zh.md) |
+| `/sharpen` | 独立思考辅助 | 在不扩大范围的前提下把任务打磨得更深，并重写提示词 | [SKILL.md](skills/sharpen/SKILL.md) | [SKILL.zh.md](skills/sharpen/SKILL.zh.md) |
+| `/reframe` | 独立思考辅助 | 提炼问题的专家术语与相邻领域类比，并用专业术语重写需求 | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
+| `/technical-writing` | 写作与交付 | 按 Diataxis、Google 风格、STE 与去 AI 腔标准写或审技术文档与 PR | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
 | `/dev-loop` | 闭环总控 | Matt + hstack 联合路由器，按当前所处阶段推荐下一步该跑哪个技能 | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
 
 ## 安装与更新

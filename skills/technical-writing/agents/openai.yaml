@@ -1,0 +1,5 @@
+interface:
+  display_name: "Technical Writing"
+  short_description: "Write or review docs, RFCs, READMEs, and PRs with clarity"
+policy:
+  allow_implicit_invocation: false

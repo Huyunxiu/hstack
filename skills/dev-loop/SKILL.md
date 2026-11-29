@@ -39,6 +39,12 @@ This is a **router**: inspect the user's current state, read the target skill's 
 | Work finished or paused; want plain summary + decisions + risk audit | `/wrap-up` | `hstack` |
 | Session taught a lesson or same mistake happened twice | `/retro` or `/reflect` | `matt` / `hstack` |
 
+## Standalone Thinking & Writing Helpers
+
+- **`/sharpen`** (`hstack`): when a prompt feels shallow; deepens the task to expert standards before running it.
+- **`/reframe`** (`hstack`): when an idea feels fuzzy; surfaces expert terminology and neighboring-field analogies before `/grill-with-docs`.
+- **`/technical-writing`** (`hstack`): when drafting or reviewing READMEs, RFCs, technical docs, or PR bodies.
+
 ## Choosing Rigor (Skip Ceremony When Appropriate)
 
 - **Tiny, isolated change** (typo, single obvious fix with clear local test): `/implement` -> `/code-review` -> `/accept` (or quick command check) -> `/pr`. Skip `/how-why`, `/to-spec`, and `/setup-verify`.

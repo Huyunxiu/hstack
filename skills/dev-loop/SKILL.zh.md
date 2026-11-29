@@ -41,6 +41,12 @@ disable-model-invocation: true
 | 阶段完成或交接，想看大白话总结、待拍板项和风险盲区 | `/wrap-up` | `hstack` |
 | 本次踩了坑，或同一类错在仓库里反复出现 | `/retro` 或 `/reflect` | `matt` / `hstack` |
 
+## 独立思考与写作辅助
+
+- **`/sharpen`**（`hstack`）：觉得自己的需求/提示词写得偏浅时，先按专家标准把任务做深再动工。
+- **`/reframe`**（`hstack`）：想法还偏模糊、不知道业内标准叫法时，在 `/grill-with-docs` 之前先挖出专家术语与跨领域类比。
+- **`/technical-writing`**（`hstack`）：编写或审查 README、RFC、技术文档或 PR 说明时使用。
+
 ## 按改动量级裁剪流程（不搞教条仪式）
 
 - **极小且孤立的改动**（改错别字、单点明显修复且已有便宜单测）：`/implement` -> `/code-review` -> `/accept`（或直接跑对应真实命令）-> `/pr`。可跳过 `/how-why`、`/to-spec` 与 `/setup-verify`。
