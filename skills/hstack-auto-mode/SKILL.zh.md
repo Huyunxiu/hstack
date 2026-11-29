@@ -49,7 +49,7 @@ disable-model-invocation: true
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256`（Linux 上用 `sha256sum`）
 
 2. 逐步判断 `when`：`always` 必跑；`if-findings` 在登记表里有 OPEN 发现时跑；`optional` 只在用户要求或情况确实需要时跑。
-3. 可自动配方里的每一步都是 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `inline`，且没有 `manual` 步骤。若某步不是，停下并报告不一致，不要即兴发挥。inline 步骤按类型执行：构建与诊断用 Playbook，检查用门禁目录，`/pr` 用交付一节。
+3. 可自动配方里的每一步都是 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `inline`，且没有 `manual` 步骤。若某步不是，停下并报告不一致，不要即兴发挥。inline 步骤按类型执行：构建与诊断用 Playbook，检查用门禁目录，`/pr` 用交付一节。若 `contracts.json` 不存在，停下并报告安装不完整；不要猜哪些步骤可以自己跑。
 4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
 
 ### 内联门禁目录

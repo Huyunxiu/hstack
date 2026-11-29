@@ -19,15 +19,15 @@ RECIPES = sorted((ROOT / "skills" / "dev-loop" / "recipes").glob("*.json"))
 BEGIN = "<!-- contracts:begin -->"
 END = "<!-- contracts:end -->"
 
-WHEN = {"always", "optional", "if-unfamiliar", "if-findings", "if-spec", "if-repro"}
+WHEN = {"always", "optional", "if-findings"}
 ORCH = {"inline", "handoff"}
 MANUAL = {"merge", "postmerge"}
 ORCH_NAME = {"inline": "是", "handoff": "否"}
-ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "vocabulary", "orchestrator"]
+ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "helper", "vocabulary", "orchestrator"]
 ROLE_NAME = {
     "entry": "入口", "spec": "规格", "design": "设计", "build": "构建",
     "check": "检查", "repair": "修复", "ship": "交付", "setup": "仓库设置",
-    "close": "收尾", "vocabulary": "词汇", "orchestrator": "编排",
+    "close": "收尾", "helper": "辅助", "vocabulary": "词汇", "orchestrator": "编排",
 }
 
 

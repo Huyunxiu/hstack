@@ -79,6 +79,9 @@ disable-model-invocation: true
 3. 读该步技能在 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `orchestrator` 字段：
    - `inline`：自己动手；构建与诊断用 Playbook，检查用下面的门禁目录，`/pr` 用交付一节。
    - `handoff`：把确切命令交给用户并等待。绝不把人工步骤报告成已完成。
+
+若 `dev-loop` 未一起安装、`contracts.json` 不存在，除下面的门禁外一律按 `handoff` 处理，并明确说明。
+
 4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
 5. 用 `manual` 代替 `skill` 的步骤是人工门（`merge`、`postmerge`）：把动作交给用户并等待，绝不报告成已完成。
 

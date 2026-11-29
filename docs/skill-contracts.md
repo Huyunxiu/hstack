@@ -32,7 +32,7 @@
 | 构建 | `tdd` | matt | `spec` 或 `brief` 或 `request` | `diff` | 是 | 没有接缝约定时测试会耦合实现 |
 | 检查 | `accept` | hstack | `diff` | `acceptance-report` + `findings` | 是 | 没有可运行的构建时只能报 BLOCKED |
 | 检查 | `audit-tests` | hstack | `diff` + 可选 `spec` | `audit-report` + `findings` | 是 | 没有 spec 时不能声称需求覆盖 |
-| 检查 | `code-review` | matt | `diff` + 可选 `spec` | `review-report` + `findings` | 是 | 没有 spec 时 Spec 轴标 UNCOVERED |
+| 检查 | `code-review` | matt | `diff` + 可选 `spec` | `review-report` + `findings` | 是 | 没有 spec 时 Spec 轴标 UNCOVERED；编排器内联版只覆盖两轴，不带完整 smell 基线 |
 | 检查 | `how-why` | hstack | `repo` | `notes` | 是 | 只解释现状，不判断对错 |
 | 修复 | `deslop` | hstack | `diff` | `diff` | 是 | 只去噪音，不改行为 |
 | 修复 | `diagnosing-bugs` | matt | `request` 或 `diff` | `findings` | 是 | 只定位根因，不负责修复 |
@@ -43,6 +43,9 @@
 | 收尾 | `reflect` | hstack | — | `lessons` | 否 | 写进 skill 前需要人工确认范围 |
 | 收尾 | `retro` | matt | — | `lessons` | 否 | 只反思过程，不改代码 |
 | 收尾 | `wrap-up` | hstack | — | `summary` | 是 | 没有会话上下文时只能总结已有工件 |
+| 辅助 | `reframe` | hstack | `request` | `notes` | 否 | 只给术语与类比，不给方案 |
+| 辅助 | `sharpen` | hstack | `request` | `request` | 否 | 只改写任务表述，不补充事实 |
+| 辅助 | `technical-writing` | hstack | — | — | 否 | 只改表达，不验证内容 |
 | 词汇 | `codebase-design` | matt | — | — | 否 | 只给词汇，不产出工件 |
 | 编排 | `dev-loop` | hstack | `request` | — | 否 | 只路由，不执行 |
 | 编排 | `hstack-auto-mode` | hstack | `request` | — | 否 | 没有可检查完成标准时先问一句 |
