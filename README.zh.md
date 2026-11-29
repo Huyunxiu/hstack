@@ -54,6 +54,8 @@
 
 **回边**：`/code-review`、`/audit-tests`、`/accept` 只交报告，不修代码。当发现需要改代码时，跑 `/remediate`（`hstack`）。它为每条发现给出处置结论，把修复派给全新上下文，用发现自己的检查逐条验证，并把上一份 diff 上的所有门禁裁决作废，于是循环回到「拆解开发」，而不是只重跑失败的那一道门禁。
 
+每个技能也都能单独运行：上面的图只是一条配方，不是强制流程。[docs/skill-contracts.md](docs/skill-contracts.md) 记录每个技能需要什么、产出什么，[recipes/](recipes/) 放可选的组合顺序，由 `scripts/check-contracts.py` 校验。
+
 ## 技能清单
 
 每个技能目录均包含英文原版 `SKILL.md`（供 Agent 实际加载）与中文翻译版 `SKILL.zh.md`（供人类对照阅读），且全部设为 User-invoked（仅由你手动输入 `/技能名` 触发，零常驻上下文开销，也不会干扰 `mattpocock/skills` 的自动触发）。

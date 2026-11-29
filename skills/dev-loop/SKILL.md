@@ -18,6 +18,8 @@ This is a **router**: inspect the user's current state, read the target skill's 
 
 ## The Full Closed Loop (`mattpocock/skills` + `hstack`)
 
+This order is one recipe (`recipes/full-loop.json`), not a requirement. Every skill below also runs on its own; the recipe only fixes an order and an exit condition. Contracts live in `docs/skill-contracts.md`.
+
 1. **Understand Existing Code** -> `/how-why` (`hstack`): read-only code mechanics and git/PR history before touching unfamiliar or legacy subsystems.
 2. **Align Intent & Domain Model** -> `/grill-with-docs` (`matt`), or `/wayfinder` for huge foggy efforts, `/prototype` to answer design questions with code, `/research` for primary-source reading.
 3. **Specify & Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` with `/tdd` (`matt`). For stubborn defects, use `/diagnosing-bugs` (`matt`).

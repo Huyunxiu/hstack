@@ -20,6 +20,8 @@ disable-model-invocation: true
 
 ## 完整闭环地图（`mattpocock/skills` + `hstack`）
 
+这个顺序只是 `recipes/full-loop.json` 里的一条配方，不是强制要求。下面每个技能都能单独跑；配方只决定顺序和退出条件。技能契约见 `docs/skill-contracts.md`。
+
 1. **摸清存量代码** -> `/how-why`（`hstack`）：在动手改不熟悉的老代码前，只读理清现状机制与历史动机。
 2. **对齐需求与领域语言** -> `/grill-with-docs`（`matt`）；超大模糊工程用 `/wayfinder`，需要跑代码验证设计用 `/prototype`，外部一手资料调研用 `/research`。
 3. **拆解与实现** -> `/to-spec` -> `/to-tickets` -> `/implement` 或 `/implement-spec` 配合 `/tdd`（`matt`）。疑难杂症走 `/diagnosing-bugs`（`matt`）。

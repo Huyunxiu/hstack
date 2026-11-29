@@ -54,6 +54,8 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 **Back-edge**: `/code-review`, `/audit-tests`, and `/accept` only report. When a finding needs code, run `/remediate` (`hstack`). It gives every finding a disposition, dispatches fixes to a fresh context, re-proves each fix against its own check, and invalidates every gate verdict made on the previous diff, so the loop re-enters at Build instead of re-running only the failed gate.
 
+Every skill also runs standalone: the diagram above is one recipe, not a requirement. [docs/skill-contracts.md](docs/skill-contracts.md) records what each skill needs and produces, and [recipes/](recipes/) holds optional orders validated by `scripts/check-contracts.py`.
+
 ## Skills
 
 Every skill folder contains an authoritative English `SKILL.md` (loaded by agents) and a Chinese translation `SKILL.zh.md` (for human reference). All skills are user-invoked (`disable-model-invocation: true`), adding zero permanent context load and never interfering with `mattpocock/skills` auto-invocation.
