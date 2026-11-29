@@ -35,5 +35,5 @@ Whenever you add, rename, or change the behavior of a skill:
 
 1. Update its `SKILL.zh.md` and `agents/openai.yaml`.
 2. Update `skills/dev-loop/SKILL.md` and `skills/dev-loop/SKILL.zh.md`.
-3. Update `README.md`.
+3. Update `README.md` and `README.zh.md`.
 4. Re-run `./scripts/link-skills.sh` to refresh local symlinks.
