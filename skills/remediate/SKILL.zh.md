@@ -32,6 +32,8 @@ disable-model-invocation: true
 | 发现形态 | 处置 | 动作 |
 | :--- | :--- | :--- |
 | Spec 缺口：需求缺失、只做了一半、或做歪了 | `FIX` | 在 spec 指定的接缝上改行为 |
+| 代码符合 spec，但 spec 本身写错了 | `AMEND SPEC` | 回 `/to-spec` 或 `/grill-with-docs`，不动代码 |
+| 接缝或模块形状选错了 | `REDESIGN` | 回 `/prototype` 或 `/to-spec`，不要先写更多代码 |
 | 违反仓库成文标准（硬违规） | `FIX` | 在改动说明里引用该标准 |
 | `audit-tests` 的 Must Fix Before Merge | `FIX` | 补真实检查，或补它要求的行为 |
 | `accept` 的 FAIL 发现 | `FIX` | 先复现，再修缺陷 |
@@ -40,6 +42,7 @@ disable-model-invocation: true
 | `UNPROVEN` 的核心安全事实 | `EVIDENCE` | 补可执行检查，或撤掉该声明 |
 | 发现本身有误，或仓库成文标准优先于它 | `REJECT` | 记录理由与拍板人 |
 
+- `AMEND SPEC` 与 `REDESIGN` 结束当前轮次并回到 Spec；它们不是改代码，不得记成 `FIX`。
 - 绝不静默丢弃发现。`REJECT` 与 `FOLLOW-UP` 都必须写明理由。
 - 绝不为了离开循环而下调严重度。Blocker 永远是 Blocker。
 - 不要因为旁边的问题看起来有意思就顺手扩大范围。新发现进登记表，不进当前这次修复。
@@ -54,7 +57,7 @@ disable-model-invocation: true
 
 重跑产生该发现的那项检查：同一条审计命令、同一条失败的验收路径、被引用的那条标准。「代码改了」不构成证据。
 
-逐条记录：跑的命令、观察到的输出、最终状态（`FIXED`、`EVIDENCE-ADDED`、`FOLLOW-UP`、`REJECTED`、`OPEN`）。
+逐条记录：跑的命令、观察到的输出、最终状态（`FIXED`、`EVIDENCE-ADDED`、`FOLLOW-UP`、`REJECTED`、`SPEC-AMENDED`、`REDESIGNED`、`OPEN`）。
 
 ## 5. 重算指纹并作废下游证据
 

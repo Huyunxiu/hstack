@@ -94,9 +94,9 @@ Gates 2 to 4 judge the diff, so run each in a subagent with a **fresh context wi
 
 Apply the remediation discipline below. The standalone command that runs the same flow for the user is `/remediate`; resume the gates only when its verdict would be `CLEAR` or `CLEAR WITH FOLLOW-UPS`. Three rules are non-negotiable:
 
-- One disposition per finding: `FIX`, `FOLLOW-UP` (target and owner), `REJECT` (reason and decision-maker), or `EVIDENCE` (add an executable check for an `UNPROVEN` fact, or delete the claim). No silent drops, no severity downgrades.
+- One disposition per finding: `FIX`, `FOLLOW-UP` (target and owner), `REJECT` (reason and decision-maker), `EVIDENCE` (add an executable check for an `UNPROVEN` fact, or delete the claim), or `AMEND SPEC` / `REDESIGN` when the spec or the shape is what is wrong. No silent drops, no severity downgrades.
 - Re-prove each fix by re-running the check that produced the finding. A changed file is not proof.
-- Recompute the fingerprint after the last edit. Verdicts from the previous fingerprint are `STALE`: production-code edits void all four gates, test-only edits void gates 2 to 4, comment or doc edits void gates 1 and 2. Re-run every voided gate, never only the failed one. When unsure, re-run from gate 1.
+- Recompute the fingerprint after the last edit. Verdicts from the previous fingerprint are `STALE`: production-code edits void all four gates, spec or design edits void gates 2 to 4, test-only edits void gates 2 to 4, comment or doc edits void gates 1 and 2. Re-run every voided gate, never only the failed one. When unsure, re-run from gate 1.
 
 Budget two remediation rounds per gate. A third failure on the same finding stops the patching: diagnose the premise behind it, or bring the register and the loop ledger to the user. Never lower a severity, skip a check, or narrow the acceptance surface to exit the loop.
 

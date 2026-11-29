@@ -30,6 +30,8 @@ Every finding ends in exactly one disposition. Unclassified findings may not pro
 | Finding shape | Disposition | Action |
 | :--- | :--- | :--- |
 | Spec gap: missing, partial, or misimplemented requirement | `FIX` | Change behavior at the seam the spec names |
+| Spec itself is wrong while the code matches it | `AMEND SPEC` | Return to `/to-spec` or `/grill-with-docs`; do not edit the code |
+| Seam or module shape is wrong | `REDESIGN` | Return to `/prototype` or `/to-spec`; do not write more code first |
 | Hard violation of a documented repo standard | `FIX` | Cite the standard in the change note |
 | `audit-tests` Must Fix Before Merge | `FIX` | Add the real check, or the behavior it demands |
 | `accept` FAIL finding | `FIX` | Reproduce first, then fix the defect |
@@ -38,6 +40,7 @@ Every finding ends in exactly one disposition. Unclassified findings may not pro
 | `UNPROVEN` core safety fact | `EVIDENCE` | Add an executable check, or delete the claim |
 | Finding is wrong, or a repo standard overrides it | `REJECT` | Record the reason and who decided |
 
+- `AMEND SPEC` and `REDESIGN` end the current round and re-enter Spec. They are not code fixes, so never record them as `FIX`.
 - Never silently drop a finding. `REJECT` and `FOLLOW-UP` both need a written reason.
 - Never lower a severity to leave the loop. A blocker stays a blocker.
 - Do not expand scope because a nearby problem looks interesting. New findings join the register; they do not join the current fix.
@@ -52,7 +55,7 @@ Every finding ends in exactly one disposition. Unclassified findings may not pro
 
 Re-run the check that produced the finding: the same audit command, the failing acceptance path, the cited standard. "The code changed" is not evidence.
 
-Record per finding: the command run, the observed output, and the resulting status (`FIXED`, `EVIDENCE-ADDED`, `FOLLOW-UP`, `REJECTED`, `OPEN`).
+Record per finding: the command run, the observed output, and the resulting status (`FIXED`, `EVIDENCE-ADDED`, `FOLLOW-UP`, `REJECTED`, `SPEC-AMENDED`, `REDESIGNED`, `OPEN`).
 
 ## 5. Recompute the Fingerprint and Invalidate
 

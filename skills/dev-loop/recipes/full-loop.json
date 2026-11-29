@@ -6,9 +6,9 @@
   "initial": ["request", "repo"],
   "steps": [
     { "skill": "triage", "when": "always", "note": "没有 issue tracker 时手工维护角色与 brief" },
+    { "skill": "prototype", "when": "optional", "note": "需要跑代码才能回答的设计问题，spec 定稿前做完" },
     { "skill": "to-spec", "when": "always" },
     { "skill": "to-tickets", "when": "always", "note": "单点改动可跳过，把 tickets 视作一步" },
-    { "skill": "codebase-design", "when": "optional", "note": "要定接缝时才用，不产出工件" },
     { "skill": "implement", "when": "always" },
     { "skill": "deslop", "when": "always" },
     { "skill": "code-review", "when": "always" },

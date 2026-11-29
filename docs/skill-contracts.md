@@ -6,12 +6,13 @@
 
 这张表覆盖 hstack 与 `mattpocock/skills` 的工作技能。matt 的技能不能改，所以跨库的组合契约只能记在这里，不能写进它们的 `SKILL.md`。
 
-## 四条规则
+## 五条规则
 
 1. **技能只给裁决，拦截属于配方。** `/audit-tests` 报出 Must Fix，不等于它有权阻止任何事；是否拦在合并前，由配方或 `/pr` 的前置条件决定。
 2. **组合的接口是工件，不是对话上下文。** 每个产物带 `{base, head, fingerprint}`。这样跨会话、跨人都能接上，A 也不需要知道下游是谁。
 3. **缺前提要明说。** 没有 spec 时，`/audit-tests` 只能声称查过测试，不能声称查过需求。表格最后一列就是这条边界。
 4. **编排器只内联自己文本覆盖的技能。** 表格的「编排器可代劳」列说明这一步能否由编排器完成。`handoff` 步骤必须由人跑，所以 `auto: true` 的配方不能包含它们。
+5. **词汇层不是流水线步骤。** `codebase-design` 这类技能不产出工件，只在你需要精确词汇时查阅，不能写进配方；`check` 会拒绝 `vocabulary` 或 `orchestrator` 角色出现在步骤里。设计问题在 spec 定稿前用 `/prototype` 回答，接缝在 spec 里定，所以流程图里没有独立的「设计」状态。
 
 ## 契约表
 
@@ -22,7 +23,6 @@
 | 规格 | `grill-with-docs` | matt | `request` | `spec` | 否 | 没有仓库可写 GLOSSARY.md 时退化为纯访谈 |
 | 规格 | `to-spec` | matt | `brief` | `spec` | 否 | 需求仍模糊时先回 grill-with-docs |
 | 规格 | `to-tickets` | matt | `spec` | `spec` | 否 | 单点改动不必拆票 |
-| 设计 | `codebase-design` | matt | — | — | 否 | 只给词汇，不产出工件 |
 | 设计 | `domain-modeling` | matt | `request` | `notes` | 否 | 产出术语与 ADR，不产出代码 |
 | 设计 | `prototype` | matt | `request` | `spec` | 否 | 原型结论不等于可交付 spec |
 | 设计 | `research` | matt | `request` | `brief` | 否 | 只给一手资料结论，不给实现 |
@@ -43,6 +43,7 @@
 | 收尾 | `reflect` | hstack | — | `lessons` | 否 | 写进 skill 前需要人工确认范围 |
 | 收尾 | `retro` | matt | — | `lessons` | 否 | 只反思过程，不改代码 |
 | 收尾 | `wrap-up` | hstack | — | `summary` | 是 | 没有会话上下文时只能总结已有工件 |
+| 词汇 | `codebase-design` | matt | — | — | 否 | 只给词汇，不产出工件 |
 | 编排 | `dev-loop` | hstack | `request` | — | 否 | 只路由，不执行 |
 | 编排 | `hstack-auto-mode` | hstack | `request` | `diff` | 否 | 没有可检查完成标准时先问一句 |
 | 编排 | `hstack-mode` | hstack | `request` | `diff` | 否 | 配方未定义时停在计划门 |
