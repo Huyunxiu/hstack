@@ -29,6 +29,15 @@ This keeps permanent context load at zero and prevents hijacking `mattpocock/ski
 3. **Fresh context for subagents**: Whenever a skill dispatches a subagent for review, audit, acceptance, or exploration, state explicitly to start it with a fresh context window so author assumptions do not leak into the check.
 4. **Prose quality**: Keep steps concrete with verifiable completion criteria. Avoid filler, AI tells, and em-dashes.
 
+## Upstream Sources
+
+hstack adapts from two skill repositories, pinned in `upstream.json`:
+
+- `mattpocock/skills`: the paired library. hstack fills its gaps and never reuses its skill names.
+- `cursor/plugins`: `pstack/skills`, rewritten into self-contained hstack skills. `adaptedFrom` maps each hstack skill to the pstack skills behind it.
+
+Run `./scripts/diff-upstream.sh` to print what changed upstream since the recorded commits. Add `--fetch` to compare against `origin/<ref>`, `--patch` for full diffs, or `--source <id>` to check one repository. After adopting an upstream change, update `commit`, `commitDate`, and `syncedAt` in `upstream.json` in the same commit as the skill change.
+
 ## Keeping Files in Sync
 
 Whenever you add, rename, or change the behavior of a skill:
@@ -38,3 +47,4 @@ Whenever you add, rename, or change the behavior of a skill:
 3. Update `skills/dev-loop/SKILL.md` and `skills/dev-loop/SKILL.zh.md`.
 4. Update `README.md` and `README.zh.md`.
 5. Re-run `./scripts/link-skills.sh` to refresh local symlinks.
+6. If the change adapts upstream material, refresh `upstream.json` (`commit`, `commitDate`, `syncedAt`).

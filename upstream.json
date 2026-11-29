@@ -1,0 +1,43 @@
+{
+  "$comment": "Upstream skill repositories hstack adapts from, each pinned to the commit last reviewed. Run ./scripts/diff-upstream.sh to see what changed upstream since then.",
+  "syncedAt": "2026-11-29",
+  "sources": [
+    {
+      "id": "skills",
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "clone": "~/Github/skills",
+      "ref": "main",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+      "commitDate": "2026-11-27T17:07:41+00:00",
+      "commitSubject": "Merge pull request #1495 from mattpocock/to-tickets-parent-title",
+      "paths": ["skills"],
+      "role": "Paired skill library. hstack covers the stages it lacks and never reuses its skill names."
+    },
+    {
+      "id": "plugins",
+      "repo": "cursor/plugins",
+      "url": "https://github.com/cursor/plugins",
+      "clone": "~/Github/plugins",
+      "ref": "main",
+      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
+      "commitDate": "2026-11-26T01:04:53-08:00",
+      "commitSubject": "Merge pull request #1349 from cursor/cursor/add-folk-plugin-87f8",
+      "paths": ["pstack/skills"],
+      "role": "Source of the pstack skills rewritten into self-contained hstack skills. Ignore harness/pstack, a generated copy of pstack/."
+    }
+  ],
+  "$adaptedFrom": "Maps each hstack skill to the pstack skills it rewrites (folders under pstack/skills in cursor/plugins). Skills missing here (dev-loop, hstack-mode, hstack-auto-mode) have no upstream counterpart.",
+  "adaptedFrom": {
+    "accept": ["principle-prove-it-works"],
+    "audit-tests": ["blast-radius", "benchmark-checklist"],
+    "deslop": ["unslop", "no-comments"],
+    "how-why": ["how", "why"],
+    "reflect": ["reflect", "correct"],
+    "reframe": ["reframe"],
+    "setup-verify": ["create-verification-skill", "maintain-verification-skill"],
+    "sharpen": ["sharpen"],
+    "technical-writing": ["technical-writing"],
+    "wrap-up": ["ketchup"]
+  }
+}
