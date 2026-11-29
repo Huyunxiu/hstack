@@ -7,10 +7,11 @@ set -euo pipefail
 #   - ~/.agents/skills: Codex and other Agent Skills-compatible harnesses
 #
 # Usage:
-#   ./scripts/link-skills.sh [--dry-run] [--unlink] [--force]
+#   ./scripts/link-skills.sh [--dest <dir>] [--dry-run] [--unlink] [--force]
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills")
+CUSTOM_DESTS=()
+HAS_CUSTOM_DEST=0
 
 DRY_RUN=0
 UNLINK=0
@@ -21,15 +22,54 @@ usage() {
 Usage: ./scripts/link-skills.sh [OPTIONS]
 
 Options:
-  --dry-run   Print planned actions without modifying the filesystem
-  --unlink    Remove symlinks in target directories that point into this repo
-  --force     Overwrite existing non-hstack targets at destination paths
-  -h, --help  Show this help message
+  --dest <dir>  Target directory to link into (repeatable; defaults to
+                ~/.claude/skills and ~/.agents/skills)
+  --dry-run     Print planned actions without modifying the filesystem
+  --unlink      Remove symlinks in target directories that point into this repo
+  --force       Overwrite existing non-hstack targets at destination paths
+  -h, --help    Show this help message
 EOF
+}
+
+expand_tilde() {
+  local p="$1"
+  case "$p" in
+    "~")
+      printf '%s\n' "$HOME"
+      ;;
+    "~/"*)
+      printf '%s\n' "$HOME/${p#~/}"
+      ;;
+    *)
+      printf '%s\n' "$p"
+      ;;
+  esac
+}
+
+add_dest() {
+  local raw="$1"
+  if [ -z "$raw" ]; then
+    echo "error: --dest requires a non-empty directory path" >&2
+    exit 1
+  fi
+  CUSTOM_DESTS+=("$(expand_tilde "$raw")")
+  HAS_CUSTOM_DEST=1
 }
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --dest)
+      if [ "$#" -lt 2 ]; then
+        echo "error: --dest requires a directory path" >&2
+        usage >&2
+        exit 1
+      fi
+      add_dest "$2"
+      shift
+      ;;
+    --dest=*)
+      add_dest "${1#--dest=}"
+      ;;
     --dry-run)
       DRY_RUN=1
       ;;
@@ -51,6 +91,12 @@ while [ "$#" -gt 0 ]; do
   esac
   shift
 done
+
+if [ "$HAS_CUSTOM_DEST" -eq 1 ]; then
+  DESTS=("${CUSTOM_DESTS[@]}")
+else
+  DESTS=("$HOME/.claude/skills" "$HOME/.agents/skills")
+fi
 
 resolve_path() {
   local target="$1"

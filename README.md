@@ -64,17 +64,22 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 
 ## Installation and Updates
 
-Link all skills into `~/.claude/skills` and `~/.agents/skills`:
+Link all skills into `~/.claude/skills` and `~/.agents/skills`, or pass `--dest` (repeatable) to target custom directories:
 
 ```bash
 # Preview symlinks without touching disk
 ./scripts/link-skills.sh --dry-run
 
-# Create symlinks (skips and warns on non-hstack collisions; pass --force to overwrite)
+# Create symlinks in default directories (skips and warns on collisions; pass --force to overwrite)
 ./scripts/link-skills.sh
 
-# Remove only symlinks pointing into this repository
+# Link into one or more custom directories instead of the defaults
+./scripts/link-skills.sh --dest ~/.cursor/skills
+./scripts/link-skills.sh --dest ~/.cursor/skills --dest /path/to/project/.agents/skills
+
+# Remove only symlinks pointing into this repository (works with --dest too)
 ./scripts/link-skills.sh --unlink
+./scripts/link-skills.sh --dest ~/.cursor/skills --unlink
 ```
 
 Because entries are symlinks, pulling or editing this repo takes effect immediately. Re-run `./scripts/link-skills.sh` after adding or renaming a skill.

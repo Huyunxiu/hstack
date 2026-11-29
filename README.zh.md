@@ -64,17 +64,22 @@
 
 ## 安装与更新
 
-运行仓库自带的软链脚本，将所有技能链接到 `~/.claude/skills` 与 `~/.agents/skills`：
+运行仓库自带的软链脚本，默认链接到 `~/.claude/skills` 与 `~/.agents/skills`，也可以通过 `--dest`（可重复传入）指定自定义目标目录：
 
 ```bash
 # 先预览将要创建的软链，不修改磁盘
 ./scripts/link-skills.sh --dry-run
 
-# 创建软链（遇同名非本仓库技能会自动跳过并警告；如需覆盖加 --force）
+# 创建软链到默认目录（遇同名非本仓库技能会自动跳过并警告；如需覆盖加 --force）
 ./scripts/link-skills.sh
 
-# 仅卸载指向本仓库的软链，不影响其他技能
+# 指定一个或多个自定义目标目录（不再链接到默认目录）
+./scripts/link-skills.sh --dest ~/.cursor/skills
+./scripts/link-skills.sh --dest ~/.cursor/skills --dest /path/to/project/.agents/skills
+
+# 仅卸载指向本仓库的软链，不影响其他技能（同样支持配合 --dest 使用）
 ./scripts/link-skills.sh --unlink
+./scripts/link-skills.sh --dest ~/.cursor/skills --unlink
 ```
 
 因为是软链，后续修改或拉取本仓库后，无需重新安装即可生效（新增或重命名技能后再跑一次 `./scripts/link-skills.sh` 即可）。
