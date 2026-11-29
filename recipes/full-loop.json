@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "full-loop",
+  "goal": "从问题入口一路送到可合并的 PR",
+  "initial": ["request", "repo"],
+  "steps": [
+    { "skill": "triage", "when": "always", "note": "没有 issue tracker 时手工维护角色与 brief" },
+    { "skill": "to-spec", "when": "always" },
+    { "skill": "to-tickets", "when": "always", "note": "单点改动可跳过，把 tickets 视作一步" },
+    { "skill": "codebase-design", "when": "optional", "note": "要定接缝时才用，不产出工件" },
+    { "skill": "implement", "when": "always" },
+    { "skill": "deslop", "when": "always" },
+    { "skill": "code-review", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "audit-tests", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "accept", "when": "always" },
+    { "skill": "pr", "when": "always" }
+  ],
+  "exit": [
+    "当前 diff 指纹下四道门禁均为 PASS 或 PASS+NOTES",
+    "没有 OPEN 的 blocker",
+    "证据都标注了产生它的指纹"
+  ]
+}

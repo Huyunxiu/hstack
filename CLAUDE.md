@@ -12,6 +12,11 @@ Every skill lives under `skills/<name>/` and contains three files:
 
 `AGENTS.md` is a symlink to `CLAUDE.md`.
 
+Two directories sit outside `skills/`:
+
+- `docs/`: the loop state diagram (`loop-state.html`) and the skill contracts (`skill-contracts.md`, generated from `skill-contracts.json`).
+- `recipes/`: optional skill compositions as JSON. Validate them with `python3 scripts/check-contracts.py check`.
+
 ## Invocation Policy
 
 All skills in this repository are user-invoked:

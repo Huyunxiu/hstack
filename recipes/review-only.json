@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "review-only",
+  "goal": "只审一份 diff，不动代码，除非发现问题需要修",
+  "initial": ["diff"],
+  "steps": [
+    { "skill": "code-review", "when": "always" },
+    { "skill": "remediate", "when": "if-findings", "note": "也可只交报告，由人决定" }
+  ],
+  "exit": [
+    "两轴报告已交付",
+    "有 findings 时每条都有处置"
+  ]
+}

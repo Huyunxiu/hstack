@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "audit-only",
+  "goal": "只查测试是否假绿、爆炸半径是否漏掉，不动生产代码",
+  "initial": ["diff"],
+  "steps": [
+    { "skill": "audit-tests", "when": "always" },
+    { "skill": "remediate", "when": "if-findings", "note": "必须修时再改；Follow-Up 只记录" }
+  ],
+  "exit": [
+    "运行面矩阵与证据阶梯已交付",
+    "Must Fix 全部关闭，Follow-Up 有归属"
+  ]
+}

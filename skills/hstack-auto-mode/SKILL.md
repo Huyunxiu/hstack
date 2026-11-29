@@ -22,24 +22,39 @@ If the prompt gives no checkable outcome and none can be inferred safely from th
 Select the matching playbook (Investigation, Bug Fix, Feature, or Refactoring) and put its steps into your checklist:
 
 - **Investigation (Read-Only)**: trace runtime mechanics (`file:line`) and git/PR history (facts vs inferences vs unknowns); edit nothing.
-- **Bug Fix**: reproduce failing-before on the real surface -> binary-search root cause with runtime evidence (if two fixes fail on one premise, test the premise directly) -> apply smallest fix + focused regression test -> verify passing-after on the same surface -> run Verification Gates.
-- **Feature**: trace subsystem, `GLOSSARY.md`, and ADRs (in a read-only subagent with a **fresh context window** for large areas) -> pick data shape and seam -> settle open technical forks by building a quick prototype or experiment instead of asking -> build in small vertical TDD slices -> run Verification Gates.
-- **Refactoring**: pin observable behavior before moving code -> subtract dead code before adding -> restructure in small verifiable units -> prove parity after each unit -> run Verification Gates.
+- **Bug Fix**: reproduce failing-before on the real surface -> binary-search root cause with runtime evidence (if two fixes fail on one premise, test the premise directly) -> apply smallest fix + focused regression test -> verify passing-after on the same surface -> run the gates below.
+- **Feature**: trace subsystem, `GLOSSARY.md`, and ADRs (in a read-only subagent with a **fresh context window** for large areas) -> pick data shape and seam -> settle open technical forks by building a quick prototype or experiment instead of asking -> build in small vertical TDD slices -> run the gates below.
+- **Refactoring**: pin observable behavior before moving code -> subtract dead code before adding -> restructure in small verifiable units -> prove parity after each unit -> run the gates below.
 
 Proceed autonomously across all reversible work without pausing at a routine Plan Gate. For multi-step or long runs, maintain a concise **Decision Trail** (Phase | Decision | Why | Evidence Pointer | Result) so the user can audit choices quickly.
 
-## 3. Non-Negotiable Verification Gates
+## 3. Gates and the Remediation Back-edge
 
-Autonomy never skips verification. Before reporting completion, run all three checks using **fresh context window** subagents where supported:
+Autonomy never skips verification. Gate verdicts describe one specific diff, so record a fingerprint once gate 1 has settled the diff, and recompute it after every edit:
+
+`git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
+
+Run the four gates in order. Gates 2 to 4 judge the diff, so run each in a **fresh context window** subagent where supported:
 
 1. **Diff Cleanup**: strip impossible-state guards, dead shims, narrating comments, unsafe suppressions, and AI prose tells; rerun typecheck, lint, and affected tests.
-2. **Test Effectiveness and Blast Radius Audit**: verify surface match, check key tests for tautologies or implementation coupling, trace non-grep contracts (wire JSON, DB schema, lifecycle, downstream callers), and verify the 1 to 2 core safety premises by running real code (`L4`). Apply 7-point benchmark vetting to any perf claim. Mark unverified premises `UNPROVEN`.
-3. **Independent Live Acceptance**: verify the running artifact matches current branch changes (Doctor check), drive core flows, edge cases, persisted side effects, and adjacent regressions via real user entry points only (reusing any local `verify-*` guide), clean up only processes you started while preserving proof artifacts, and record `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
+2. **Two-Axis Review**: Standards and Spec as parallel fresh-context subagents. Standards findings cite the documented rule; baseline smells stay judgement calls. Spec findings quote the spec line and name what is missing, partial, or wrong. With no spec, mark the axis `UNCOVERED` instead of skipping it silently.
+3. **Test Effectiveness and Blast Radius Audit**: verify surface match, check key tests for tautologies or implementation coupling, trace non-grep contracts (wire JSON, DB schema, lifecycle, downstream callers), and verify the 1 to 2 core safety premises by running real code (`L4`). Apply 7-point benchmark vetting to any perf claim. Mark unverified premises `UNPROVEN`.
+4. **Independent Live Acceptance**: verify the running artifact matches current branch changes (Doctor check), drive core flows, edge cases, persisted side effects, and adjacent regressions via real user entry points only (reusing any local `verify-*` guide), clean up only processes you started while preserving proof artifacts, and record `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
+
+### When a Gate Fails
+
+Do not patch straight from a gate report. Apply the remediation discipline (the standalone equivalent is `/remediate`):
+
+- One disposition per finding: `FIX`, `FOLLOW-UP` (target and owner), `REJECT` (reason and decision-maker), or `EVIDENCE` (add an executable check for an `UNPROVEN` fact, or delete the claim). No silent drops, no severity downgrades.
+- Dispatch fixes to a fresh-context subagent that sees only the findings, the diff base, and the relevant standards. Re-prove each fix by re-running the check that produced the finding. A changed file is not proof.
+- Recompute the fingerprint after the last edit. Verdicts from the previous fingerprint are `STALE`: production-code edits void all four gates, test-only edits void gates 2 to 4, comment or doc edits void gates 1 and 2. Re-run every voided gate, never only the failed one.
+
+Budget two remediation rounds per gate. A third failure on the same finding triggers the dead-end escape hatch in section 4, never another patch.
 
 ## 4. Safety Rails and Escape Hatch
 
 - **Never relax the finish condition**: do not weaken assertions, skip checks, or redefine failure as success.
-- **Fail closed**: report unverified checks as `INCONCLUSIVE` and unreachable paths as `BLOCKED`.
+- **Fail closed**: report unverified checks as `INCONCLUSIVE`, unreachable paths as `BLOCKED`, and never carry a gate verdict across a fingerprint change.
 - **Pause only for hard stops**: stop before irreversible external actions unless explicitly pre-authorized in the prompt (force-pushing shared branches, production deploys, destructive data deletion, sending external messages, or missing credentials), or product tradeoffs no experiment can settle.
 - **Dead-end escape hatch**: if two or more serious attempts fail and the root cause or environment remains blocked, stop cleanly, revert unproductive scratch edits, and report what was tried, what was ruled out, and the exact blocker.
 
@@ -49,6 +64,6 @@ Deliver:
 1. **Verdict**: `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
 2. **Plain Summary (<100 words)**: user-facing outcome, bugs caught and fixed along the way, and visuals/screenshots if produced.
 3. **Decision Trail** (for multi-step runs): compact table of key forks, reasons, evidence pointers, and outcomes.
-4. **Live Proof & PR Evidence Block**: exact commands, outputs, or artifact paths ready to paste into a PR.
+4. **Live Proof & PR Evidence Block**: exact commands, outputs, or artifact paths ready to paste into a PR, each tagged with the diff fingerprint it was produced on.
 5. **Decisions Waiting on You**: any irreversible step or product call remaining (with recommendation, impact, evidence, and risk).
 6. **Attention**: 2 to 4 concrete risk flags from an independent fresh-context audit of actual session work and evidence (or `No flags`).

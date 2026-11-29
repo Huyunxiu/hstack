@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "hotfix",
+  "goal": "从缺陷报告到最小修复的 PR，不写 spec，不拆票",
+  "initial": ["request", "repo"],
+  "steps": [
+    { "skill": "diagnosing-bugs", "when": "always", "note": "先拿到改前必红的复现" },
+    { "skill": "implement", "when": "always" },
+    { "skill": "deslop", "when": "always" },
+    { "skill": "code-review", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "audit-tests", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "accept", "when": "always" },
+    { "skill": "pr", "when": "always" }
+  ],
+  "exit": [
+    "同一运行面上改前必红、改后必绿",
+    "没有 OPEN 的 blocker"
+  ]
+}

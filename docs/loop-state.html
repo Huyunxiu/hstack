@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hstack 闭环状态图 · 状态与技能</title>
+<style>
+  :root{
+    --bg:#070b14;
+    --panel:#0d1424;
+    --card:#111a2c;
+    --line:#1e2a44;
+    --text:#e2e8f0;
+    --muted:#8b9ab5;
+    --entry:#2dd4bf;
+    --align:#a78bfa;
+    --build:#38bdf8;
+    --gate:#34d399;
+    --repair:#fb923c;
+    --block:#fb7185;
+    --ship:#22d3ee;
+    --close:#94a3b8;
+    --terminal:#f43f5e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--ship)}
+  .wrap{max-width:1800px;margin:0 auto;padding:28px 28px 64px}
+  header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;
+    border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:13px;line-height:1.6}
+  .policies{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;
+    padding:6px 12px;font-size:12px;color:var(--muted)}
+  .chip b{color:var(--text);font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;
+    font-size:12px;color:var(--muted);margin:0 0 14px}
+  .legend .sw{display:inline-flex;align-items:center;gap:7px}
+  .legend i{display:inline-block;width:26px;height:0;border-top:2px solid var(--muted)}
+  .legend i.back{border-color:var(--repair);border-top-style:dashed}
+  .legend i.block{border-color:var(--block);border-top-style:dotted}
+  .legend i.ghost{border-color:#64748b;border-top-style:dashed}
+  .legend .dot{width:9px;height:9px;border-radius:3px;background:var(--gate);display:inline-block}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:start}
+  @media (max-width:1400px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .mapcard{background:radial-gradient(1200px 600px at 50% 0%,#0c1526 0%,var(--panel) 60%);
+    border:1px solid var(--line);border-radius:18px;padding:6px 6px 0;overflow:hidden}
+  svg.map{display:block;width:100%;height:auto}
+  .caption{color:var(--muted);font-size:12px;line-height:1.7;padding:12px 16px 14px;border-top:1px solid var(--line)}
+  .caption b{color:var(--text)}
+
+  /* nodes */
+  .node{cursor:pointer;outline:none}
+  .node rect.box{fill:#0c1526;stroke:var(--c);stroke-width:1.3;rx:12;
+    transition:fill .15s ease, stroke-width .15s ease}
+  .node:hover rect.box,.node:focus-visible rect.box{fill:#132038;stroke-width:2.2}
+  .node.sel rect.box{fill:#16253f;stroke-width:2.6}
+  .node .t{fill:#e8eef8;font-size:13px;font-weight:600;text-anchor:middle;pointer-events:none}
+  .node .s{fill:var(--c);font-size:10.5px;text-anchor:middle;pointer-events:none;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;opacity:.95}
+  .node .badge{font-size:9.5px;text-anchor:middle;pointer-events:none}
+  .node .badge-bg{fill:#1a2438;stroke:var(--line)}
+  .k-entry{--c:var(--entry)} .k-align{--c:var(--align)} .k-build{--c:var(--build)}
+  .k-gate{--c:var(--gate)} .k-repair{--c:var(--repair)} .k-ship{--c:var(--ship)}
+  .k-close{--c:var(--close)} .k-terminal{--c:var(--terminal)} .k-block{--c:var(--block)}
+
+  /* edges */
+  .edge{fill:none;stroke:#64748b;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;
+    transition:opacity .15s ease, stroke-width .15s ease}
+  .edge.fwd{stroke:#64748b}
+  .edge.back{stroke:var(--repair);stroke-dasharray:7 4}
+  .edge.block{stroke:var(--block);stroke-dasharray:2 4}
+  .edge.ghost{stroke:#5b6b86;stroke-dasharray:6 5}
+  .edge.dim{opacity:.22}
+  .edge.on{stroke-width:2.8;opacity:1}
+  .elabel{font-size:10px;fill:#9fb0ca;paint-order:stroke;stroke:#070b14;stroke-width:4;
+    stroke-linejoin:round;pointer-events:none}
+  .elabel.back{fill:#fdba74}
+  .elabel.ghost{fill:#8ea1bd}
+
+  /* panel */
+  aside.panel{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:20px;max-height:calc(100vh - 36px);overflow:auto}
+  @media (max-width:1400px){aside.panel{position:static;max-height:none}}
+  .p-kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .p-title{font-size:20px;font-weight:650;margin:0 0 2px}
+  .p-en{font-size:12px;color:var(--muted);margin-bottom:14px;font-family:ui-monospace,Menlo,monospace}
+  .tag{display:inline-block;font-size:11px;border-radius:999px;padding:3px 9px;
+    border:1px solid var(--line);color:var(--muted);margin:0 6px 6px 0}
+  .tag.skill{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+  .p-block{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .p-block h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 8px;font-weight:600}
+  .p-block p{margin:0;font-size:13.5px;line-height:1.72;color:#cbd5e1}
+  ul.skills{list-style:none;margin:0;padding:0}
+  ul.skills li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed #1a2438;font-size:13px;line-height:1.55}
+  ul.skills li:last-child{border-bottom:0}
+  ul.skills code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ship);white-space:nowrap}
+  ul.skills .src{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap;height:18px;line-height:17px}
+  ul.skills .note{color:var(--muted);font-size:12px}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .nav button{background:#0b1220;border:1px solid var(--line);color:#cbd5e1;border-radius:9px;
+    padding:7px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+  .nav button:hover{border-color:#334155;color:#fff}
+  .foot{margin-top:22px;color:var(--muted);font-size:12px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}
+  .foot b{color:#cbd5e1}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;border:1px solid var(--line);
+    border-radius:4px;padding:1px 5px;color:#cbd5e1}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>hstack 闭环状态图</h1>
+      <div class="sub">17 个状态 · 每个状态该跑哪个技能 · 每条裁决绑定 diff 指纹 · 点击状态看细节</div>
+    </div>
+    <div class="policies">
+      <span class="chip"><b>/dev-loop</b> 手动逐步</span>
+      <span class="chip"><b>/hstack-mode</b> 计划门把关</span>
+      <span class="chip"><b>/hstack-auto-mode</b> 自动跑完</span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span class="sw"><i></i>前进</span>
+    <span class="sw"><i class="back"></i>回边：改指纹，下游裁决作废</span>
+    <span class="sw"><i class="block"></i>阻断</span>
+    <span class="sw"><i class="ghost"></i>终止 / 待补充</span>
+    <span class="sw"><span class="dot" style="background:var(--repair)"></span>修复枢纽</span>
+    <span class="sw"><span class="dot" style="background:var(--terminal)"></span>终止</span>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="mapcard">
+        <svg class="map" id="map" viewBox="0 0 1440 1050" role="img" aria-label="hstack 闭环状态图"></svg>
+        <div class="caption">
+          <b>回边的代价：</b>任何一次回到 Build 的修复都会改指纹，Clean / Review / Audit / Accept 的旧裁决一律 <code>STALE</code>，必须从最早被作废的那道门重跑。
+          <b>闭合点：</b>Learn 回到 Intake，学习产出的新问题重新入队，闭环才成立，Ship 不是终点。
+        </div>
+      </div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <div class="foot">
+    <b>怎么读：</b>节点下方是该状态下要跑的命令。橙线是修复回边，不是失败：发现代码错回 Build，Spec 错回 Spec，设计错回 Design。
+    <br><b>三种入口共用这张图：</b>差别只在谁触发迁移。<span class="kbd">/dev-loop</span> 每步都由你发命令；
+    <span class="kbd">/hstack-mode</span> 自动迁移，只在计划门和不可逆操作前停；
+    <span class="kbd">/hstack-auto-mode</span> 全自动，只在硬阻塞或两轮修复用尽时停。
+    <br><b>图与实现同源：</b>落地后由 <code>loop_state.py render</code> 从迁移表生成，README 与 <code>check</code> 共用一份表，手改即漂移。
+  </div>
+</div>
+
+<script>
+const KIND = {
+  entry:'入口', align:'对齐与设计', build:'构建', gate:'门禁',
+  repair:'修复', ship:'交付', close:'收尾', terminal:'终止', block:'阻断'
+};
+
+const STATES = [
+  { id:'intake', x:300, y:210, w:160, h:62, kind:'entry', start:true, title:'需求入口', en:'Intake', skill:'/triage',
+    purpose:'把外部请求变成可执行的工作项，而不是直接让 agent 猜着写代码。',
+    enter:'任意 issue、外部 PR 或口头需求进入队列。',
+    exit:'claim 已验证，范围清楚，完成标准可检查。',
+    evidence:'分类角色 + 状态角色 + agent brief（ready-for-agent）。',
+    fail:'细节不足 → NeedsInfo；重复 / 已实现 / 驳回 → Wontfix。',
+    skills:[{c:'/triage',s:'matt',n:'把 issue 和 PR 走成 5 态状态机，产出 agent brief'}] },
+
+  { id:'needsinfo', x:300, y:90, w:160, h:62, kind:'entry', title:'待补充', en:'NeedsInfo', skill:'/triage 的 needs-info',
+    purpose:'信息不够时先停下来问，不要用猜测填空白。',
+    enter:'报告缺复现步骤、期望行为或环境信息。',
+    exit:'报告人补充后重新回到 Intake 评估。',
+    evidence:'triage notes：已确认事实 + 具体待答问题。',
+    skills:[{c:'/triage',s:'matt',n:'needs-info 角色，答案回来时把状态移回 needs-triage'}] },
+
+  { id:'spec', x:560, y:210, w:160, h:62, kind:'align', title:'规格', en:'Spec', skill:'/to-spec → /to-tickets',
+    purpose:'把“要做”变成可检查的完成标准，并把工作拆成有依赖关系的工单图。',
+    enter:'范围清楚，问题值得做。',
+    exit:'完成标准能落到可执行检查；工单有依赖边，frontier 明确。',
+    evidence:'spec 文档 + 工单图 + 接缝清单。',
+    fail:'完成标准写不出来 → 回 Intake 缩小范围。',
+    skills:[{c:'/to-spec',s:'matt',n:'写出完成标准与范围边界'},{c:'/to-tickets',s:'matt',n:'拆成带 blocking 关系的任务图'}] },
+
+  { id:'design', x:820, y:210, w:160, h:62, kind:'align', title:'设计定形', en:'Design', skill:'/codebase-design',
+    purpose:'先定数据形状与公开接缝，再写代码；设计问题用原型证伪，不靠辩论。',
+    enter:'需求定型，准备决定模块边界。',
+    exit:'至少比较两种形状，选定接缝与状态归属；开放技术分叉有小原型结论。',
+    evidence:'选型对比 + 接缝清单 + 原型结论。',
+    fail:'设计被推翻 → 走 Remediate 的 REDESIGN 回边。',
+    skills:[{c:'/codebase-design',s:'matt',n:'深模块与接缝的共享词汇'},{c:'/prototype',s:'matt',n:'用一次性代码回答设计问题'},{c:'/wayfinder',s:'matt',n:'大而模糊时先探路'}] },
+
+  { id:'build', x:1080, y:210, w:160, h:62, kind:'build', title:'构建', en:'Build', skill:'/implement · /tdd',
+    purpose:'按接缝做垂直切片，红→绿→重构，不批量写测试。',
+    enter:'接缝与完成标准确定。',
+    exit:'构建、类型检查、本地测试通过。',
+    evidence:'diff + 按行为而非实现写的测试。',
+    fail:'卡住或根因不明 → /diagnosing-bugs。',
+    skills:[{c:'/implement',s:'matt',n:'按 spec 或工单实现'},{c:'/implement-spec',s:'matt',n:'多工单并发，worktree + merger'},{c:'/tdd',s:'matt',n:'红绿循环与接缝纪律'}] },
+
+  { id:'clean', x:1210, y:340, w:160, h:62, kind:'build', title:'去噪', en:'Clean', skill:'/deslop',
+    purpose:'把 AI 生成的冗余、叙事注释和危险抑制清掉，让审查看的是代码而不是噪音。',
+    enter:'Build 完成，diff 已成形。',
+    exit:'无死代码、无叙事注释、无 @ts-ignore / eslint-disable、无 AI 腔。',
+    evidence:'清理后的 diff + 重跑的类型检查、lint、受影响测试。',
+    skills:[{c:'/deslop',s:'hstack',n:'去 AI 代码膨胀、传播式注释与 unsafe 抑制'}] },
+
+  { id:'review', x:1210, y:510, w:160, h:62, kind:'gate', title:'双轴审查', en:'Review', skill:'/code-review',
+    purpose:'Standards 和 Spec 两条轴各自独立判断，不互相污染。',
+    enter:'Clean 通过。',
+    exit:'0 条硬违规；Spec 全覆盖；判断类 smell 已定去留。',
+    evidence:'两轴报告，每条带 file:line，绑定当前指纹。',
+    fail:'FIX 类发现 → Remediate。',
+    skills:[{c:'/code-review',s:'matt',n:'Standards + Spec 并行 fresh-context 审查'}] },
+
+  { id:'audit', x:1210, y:680, w:160, h:62, kind:'gate', title:'测试审计', en:'Audit', skill:'/audit-tests',
+    purpose:'证明测试不是假绿：运行面对不对，反事实改坏代码它会不会红。',
+    enter:'Review 通过。',
+    exit:'0 条 Must Fix；核心安全事实至少 L4；UNPROVEN 已补证据或撤声明。',
+    evidence:'运行面矩阵 + 证据阶梯 + 反事实检验 + 性能 7 问。',
+    fail:'must-fix 或 UNPROVEN → Remediate。',
+    skills:[{c:'/audit-tests',s:'hstack',n:'运行面匹配、防错有效性、爆炸半径、基准'}] },
+
+  { id:'accept', x:1210, y:820, w:160, h:62, kind:'gate', title:'实跑验收', en:'Accept', skill:'/accept',
+    purpose:'用真实入口跑真实系统，产出能贴进 PR 的证据，而不是自述。',
+    enter:'Audit 通过。',
+    exit:'主路径与边界态跑通，PASS 或 PASS+NOTES。',
+    evidence:'acceptance matrix + Before/After 证据块。',
+    fail:'FAIL → Remediate；环境不可达 → Blocked。',
+    skills:[{c:'/accept',s:'hstack',n:'独立视角端到端验收，输出裁决与证据'},{c:'/setup-verify',s:'hstack',n:'首次为仓库生成可复用的 verify-<app> 指南'}] },
+
+  { id:'ship', x:1010, y:890, w:160, h:62, kind:'ship', title:'交付', en:'Ship', skill:'/pr',
+    purpose:'把已验证的证据写成 PR 描述，并显式标注合并风险。',
+    enter:'Accept 出 PASS。',
+    exit:'PR body 带指纹标注的证据，以及 Merge Danger（door 类型 + blast radius）。',
+    evidence:'PR + 证据块。',
+    skills:[{c:'/pr',s:'matt',n:'Summary / Evidence / Merge Danger 三段式'}] },
+
+  { id:'merge', x:740, y:890, w:160, h:62, kind:'ship', title:'合并门', en:'Merge', skill:'人工裁决', badge:'人工',
+    purpose:'这里没有技能：one-way door 必须由人决定，agent 不该代替。',
+    enter:'PR ready，证据齐全。',
+    exit:'two-way door 可直接合；one-way door 需要记录批准人。',
+    evidence:'Merge Danger 记录：door、blast radius、批准人。',
+    fail:'拒绝 → Wontfix。',
+    skills:[{c:'人工',s:'—',n:'读 /pr 的 Merge Danger，不接受代理批准'}] },
+
+  { id:'postmerge', x:470, y:890, w:160, h:62, kind:'ship', title:'合并后', en:'PostMerge', skill:'/accept --post-merge', badge:'待建',
+    purpose:'分支上验过不等于合并后没坏：冲突解决、合并顺序、部署都会改行为。',
+    enter:'已合并到 main。',
+    exit:'合并后的 main（或部署环境）冒烟 PASS。',
+    evidence:'合并后提交上的运行证据。',
+    fail:'FAIL → 回滚 + 开 issue 回 Intake。',
+    skills:[{c:'/accept',s:'hstack',n:'同一套 journey 在 main 或部署环境重跑（--post-merge 尚未实现）'}] },
+
+  { id:'closed', x:240, y:760, w:160, h:62, kind:'close', title:'收尾', en:'Closed', skill:'/wrap-up',
+    purpose:'给人类一分钟能看懂的结论，以及还需要他拍板的事。',
+    enter:'合并后冒烟通过。',
+    exit:'大白话简报 + 待拍板清单 + Attention 风险已交付。',
+    evidence:'收尾简报。',
+    skills:[{c:'/wrap-up',s:'hstack',n:'总结、待决策、独立视角的风险盯防'}] },
+
+  { id:'learn', x:240, y:570, w:160, h:62, kind:'close', title:'学习', en:'Learn', skill:'/retro · /reflect',
+    purpose:'把这次踩的坑变成下一次不会踩的结构，而不是一段没人读的总结。',
+    enter:'工作已收尾。',
+    exit:'教训进 skill 或护栏（lint、类型、脚本）；新问题开成工单回 Intake。',
+    evidence:'skill diff、护栏改动、新工单。',
+    skills:[{c:'/retro',s:'matt',n:'会话复盘'},{c:'/reflect',s:'hstack',n:'把重复错误锁进结构'},{c:'/improve-codebase-architecture',s:'matt',n:'周期性结构改善'}] },
+
+  { id:'remediate', x:740, y:520, w:200, h:68, kind:'repair', title:'修复枢纽', en:'Remediate', skill:'/remediate',
+    purpose:'每条发现先定处置，再派新上下文去修，修完用发现自己的检查验证。',
+    enter:'任一 gate 报出需要改代码的发现。',
+    exit:'每条发现一个处置（FIX / FOLLOW-UP / REJECT / EVIDENCE）；被作废的门禁重跑完。',
+    evidence:'问题登记表 + 作废台账 + 循环台账。',
+    fail:'两轮用尽 → Blocked；Spec 错 → Spec；设计错 → Design。',
+    skills:[{c:'/remediate',s:'hstack',n:'分级、派活、复验、按指纹作废下游'},{c:'/diagnosing-bugs',s:'matt',n:'同一前提两次修不好时先证伪前提'}] },
+
+  { id:'blocked', x:740, y:730, w:180, h:58, kind:'block', title:'阻断', en:'Blocked', skill:'/diagnosing-bugs',
+    purpose:'不是终态，是带原因的暂停位：前提没查清之前不再打补丁。',
+    enter:'修复预算用尽，或验收环境不可达。',
+    exit:'前提被诊断清楚 → 回 Spec 重新确认；或放弃。',
+    evidence:'尝试清单 + 排除项 + 确切阻塞点。',
+    skills:[{c:'/diagnosing-bugs',s:'matt',n:'诊断前提，而不是再试第三版修复'},{c:'人工升级',s:'—',n:'带着登记表和循环台账交给用户'}] },
+
+  { id:'wontfix', x:740, y:995, w:160, h:62, kind:'terminal', terminal:true, title:'不修 / 终止', en:'Wontfix', skill:'/triage 的 wontfix',
+    purpose:'明确关闭，留下理由，避免同一请求下一次又从零讨论。',
+    enter:'重复、已实现、驳回，或合并被拒。',
+    exit:'终止。',
+    evidence:'关闭说明；被驳回的增强写进 .out-of-scope/。',
+    skills:[{c:'/triage',s:'matt',n:'wontfix 角色与 .out-of-scope/ 知识库'}] },
+];
+
+const EDGES = [
+  {from:'needsinfo', to:'intake', kind:'ghost', both:true, d:'M300,121 L300,179', label:'细节不足 ⇄ 补充', lx:312, ly:152, anchor:'start'},
+  {from:'intake', to:'wontfix', kind:'ghost', d:'M220,210 L104,210 L104,995 L658,995', label:'驳回 / 不修', lx:300, ly:976},
+  {from:'merge', to:'wontfix', kind:'ghost', d:'M740,921 L740,964', label:'拒绝合并', lx:752, ly:944, anchor:'start'},
+
+  {from:'intake', to:'spec', kind:'fwd', label:'范围清楚', lx:430, ly:196},
+  {from:'spec', to:'design', kind:'fwd', label:'需求定型', lx:690, ly:196},
+  {from:'design', to:'build', kind:'fwd', label:'接缝选定', lx:950, ly:196},
+  {from:'build', to:'clean', kind:'fwd'},
+  {from:'clean', to:'review', kind:'fwd'},
+  {from:'review', to:'audit', kind:'fwd', label:'0 硬违规', lx:1198, ly:596, anchor:'end'},
+  {from:'audit', to:'accept', kind:'fwd', label:'0 must-fix', lx:1198, ly:752, anchor:'end'},
+  {from:'accept', to:'ship', kind:'fwd', label:'PASS', lx:1152, ly:880, anchor:'start'},
+  {from:'ship', to:'merge', kind:'fwd', label:'PR ready', lx:875, ly:876},
+  {from:'merge', to:'postmerge', kind:'fwd', label:'two-way / 批准', lx:605, ly:866},
+  {from:'postmerge', to:'closed', kind:'fwd', label:'冒烟 PASS', lx:352, ly:846},
+  {from:'closed', to:'learn', kind:'fwd', label:'已收尾', lx:256, ly:666, anchor:'start'},
+  {from:'learn', to:'intake', kind:'fwd', label:'教训回流', lx:330, ly:408, anchor:'start'},
+
+  {from:'review', to:'remediate', kind:'back', d:'M1130,510 C1040,510 930,512 842,516', label:'FIX', lx:985, ly:498},
+  {from:'audit', to:'remediate', kind:'back', d:'M1130,680 C1030,676 940,632 852,552', label:'must-fix / UNPROVEN', lx:1004, ly:650},
+  {from:'accept', to:'remediate', kind:'back', d:'M1130,820 C1020,820 918,752 862,592', label:'FAIL', lx:1002, ly:792},
+  {from:'remediate', to:'build', kind:'back', d:'M814,492 C900,420 982,320 1052,252', label:'代码修复', lx:942, ly:362},
+  {from:'remediate', to:'spec', kind:'back', d:'M690,490 C640,420 590,330 568,250', label:'SPEC 错', lx:608, ly:352},
+  {from:'remediate', to:'design', kind:'back', d:'M746,486 C752,400 782,300 812,250', label:'设计错', lx:818, ly:362},
+  {from:'remediate', to:'blocked', kind:'block', d:'M740,554 L740,700', label:'两轮用尽', lx:752, ly:632, anchor:'start'},
+  {from:'blocked', to:'spec', kind:'ghost', d:'M650,716 C540,690 470,560 460,430 C455,340 500,280 545,252', label:'前提查清 → 重定', lx:505, ly:642, anchor:'end'},
+  {from:'blocked', to:'wontfix', kind:'ghost', d:'M650,744 C622,800 620,900 620,995 L658,995', label:'放弃', lx:600, ly:934, anchor:'end'},
+];
+
+const KIND_NAME = { entry:'入口', align:'对齐', build:'构建', gate:'门禁', repair:'修复枢纽', ship:'交付', close:'收尾', terminal:'终止', block:'阻断' };
+
+const N = Object.fromEntries(STATES.map(s => [s.id, s]));
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('map');
+const panel = document.getElementById('panel');
+
+function el(name, attrs, parent){
+  const n = document.createElementNS(SVG_NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function defs(){
+  const d = el('defs', {}, svg);
+  const mk = (id, color) => {
+    const m = el('marker', {id, viewBox:'0 0 10 10', refX:8.4, refY:5,
+      markerWidth:7, markerHeight:7, orient:'auto-start-reverse'}, d);
+    el('path', {d:'M0,1 L9,5 L0,9 z', fill:color}, m);
+  };
+  mk('a-fwd','#7c8ba3'); mk('a-back','#fb923c'); mk('a-block','#fb7185'); mk('a-ghost','#5b6b86');
+}
+
+function anchor(a, b){
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const sx = dx ? (a.w/2) / Math.abs(dx) : Infinity;
+  const sy = dy ? (a.h/2) / Math.abs(dy) : Infinity;
+  const s = Math.min(sx, sy);
+  return { x: a.x + dx*s, y: a.y + dy*s };
+}
+
+let selected = null;
+
+function drawEdges(){
+  const g = el('g', {}, svg);
+  EDGES.forEach((e, i) => {
+    const a = N[e.from], b = N[e.to];
+    let d = e.d;
+    if (!d){
+      const p1 = anchor(a, b), p2 = anchor(b, a);
+      d = `M${p1.x.toFixed(1)},${p1.y.toFixed(1)} L${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+    }
+    const colorKey = e.kind;
+    const p = el('path', {
+      d, class:`edge ${e.kind}`, id:`e${i}`,
+      'data-from':e.from, 'data-to':e.to,
+      'marker-end':`url(#a-${colorKey})`
+    }, g);
+    if (e.both) p.setAttribute('marker-start', `url(#a-${colorKey})`);
+    if (e.label){
+      el('text', {x:e.lx, y:e.ly, class:`elabel ${e.kind}`,
+        'text-anchor': e.anchor || 'middle'}, g).textContent = e.label;
+    }
+  });
+}
+
+function drawNodes(){
+  const g = el('g', {}, svg);
+  STATES.forEach(s => {
+    const node = el('g', {
+      class:`node k-${s.kind}${s.id === selected ? ' sel' : ''}`,
+      transform:`translate(${s.x},${s.y})`,
+      'data-id':s.id, tabindex:0, role:'button',
+      'aria-label':`${s.title} ${s.en}，技能 ${s.skill}`
+    }, g);
+    el('title', {}, node).textContent = `${s.title} · ${s.skill}`;
+    el('rect', {class:'box', x:-s.w/2, y:-s.h/2, width:s.w, height:s.h}, node);
+    el('text', {class:'t', y:-3}, node).textContent = `${s.title} · ${s.en}`;
+    el('text', {class:'s', y:17}, node).textContent = s.skill;
+    if (s.badge){
+      const bw = s.badge.length * 11 + 14;
+      el('rect', {class:'badge-bg', x:s.w/2 - bw - 6, y:-s.h/2 - 10, width:bw, height:17, rx:8}, node);
+      el('text', {class:'badge', x:s.w/2 - bw/2 - 6, y:-s.h/2 + 2.5,
+        fill: s.badge === '待建' ? '#fbbf24' : '#94a3b8'}, node).textContent = s.badge;
+    }
+    node.addEventListener('click', () => select(s.id));
+    node.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select(s.id); }
+    });
+  });
+}
+
+function select(id){
+  selected = id;
+  document.querySelectorAll('.node').forEach(n =>
+    n.classList.toggle('sel', n.dataset.id === id));
+  document.querySelectorAll('.edge').forEach(e => {
+    if (!id){ e.classList.remove('on','dim'); return; }
+    const on = e.dataset.from === id || e.dataset.to === id;
+    e.classList.toggle('on', on);
+    e.classList.toggle('dim', !on);
+  });
+  if (id) renderPanel(id); else renderOverview();
+}
+
+function renderOverview(){
+  panel.innerHTML = `
+    <div class="p-kicker">总览</div>
+    <h2 class="p-title">怎么用这张图</h2>
+    <div class="p-en">17 states · 3 entry modes</div>
+    <div class="p-block" style="border-top:0;padding-top:0;margin-top:0">
+      <h3>三种入口，同一张图</h3>
+      <ul class="skills">
+        <li><code>/dev-loop</code><span class="src">hstack</span><span class="note">手动逐步，只告诉你下一步跑什么</span></li>
+        <li><code>/hstack-mode</code><span class="src">hstack</span><span class="note">自动迁移，计划门和不可逆操作前停</span></li>
+        <li><code>/hstack-auto-mode</code><span class="src">hstack</span><span class="note">全自动，只在硬阻塞或两轮预算用尽时停</span></li>
+      </ul>
+    </div>
+    <div class="p-block"><h3>读图</h3><p>节点下方是该状态要跑的命令。橙线是修复回边：代码错回 Build，Spec 错回 Spec，设计错回 Design。每次回边都改指纹，下游裁决作废，必须从最早被作废的门重跑。</p></div>
+    <div class="p-block"><h3>已知缺口</h3><p>Merge 没有技能，只能人工裁决；PostMerge 的 <code>--post-merge</code> 还没实现；Blocked 不是终态，前提查清后回 Spec。</p></div>
+    <div class="p-block"><h3>操作</h3><p>点击状态看它的进入、离开条件与产出证据；点空白处回到总览。</p></div>`;
+}
+
+function renderPanel(id){
+  const s = N[id];
+  const prev = EDGES.filter(e => e.kind === 'fwd' && e.to === id).map(e => e.from);
+  const next = EDGES.filter(e => e.kind === 'fwd' && e.from === id).map(e => e.to);
+  const backOut = EDGES.filter(e => e.kind !== 'fwd' && e.from === id).map(e => e.to);
+  const backIn  = EDGES.filter(e => e.kind !== 'fwd' && e.to === id).map(e => e.from);
+
+  const chip = t => `<button data-goto="${t}">${N[t].title}</button>`;
+  panel.innerHTML = `
+    <div class="p-kicker">${KIND_NAME[s.kind]}</div>
+    <h2 class="p-title">${s.title}</h2>
+    <div class="p-en">${s.en}${s.badge ? ' · ' + s.badge : ''}</div>
+    <div class="p-block" style="border-top:0;padding-top:0;margin-top:0">
+      <h3>这个状态用什么</h3>
+      <ul class="skills">
+        ${s.skills.map(k => `<li><code>${k.c}</code><span class="src">${k.s}</span><span class="note">${k.n}</span></li>`).join('')}
+      </ul>
+    </div>
+    <div class="p-block"><h3>为什么停在这里</h3><p>${s.purpose}</p></div>
+    <div class="p-block"><h3>进入条件</h3><p>${s.enter}</p></div>
+    <div class="p-block"><h3>离开条件</h3><p>${s.exit}</p></div>
+    <div class="p-block"><h3>产出证据</h3><p>${s.evidence}</p></div>
+    ${s.fail ? `<div class="p-block"><h3>失败去向</h3><p>${s.fail}</p></div>` : ''}
+    <div class="p-block">
+      <h3>连线</h3>
+      <p style="font-size:12.5px;color:#94a3b8">
+        ${s.start ? '起点。<br>' : ''}
+        ${prev.length ? '来自：' + prev.map(chip).join(' ') + '<br>' : ''}
+        ${backIn.length ? '回边进入：' + backIn.map(chip).join(' ') + '<br>' : ''}
+        ${next.length ? '去往：' + next.map(chip).join(' ') + '<br>' : ''}
+        ${backOut.length ? '回边去向：' + backOut.map(chip).join(' ') + '<br>' : ''}
+        ${s.terminal ? '终止。' : ''}
+      </p>
+    </div>
+    <div class="nav">
+      ${prev.slice(0,2).map(t => `<button data-goto="${t}">← ${N[t].title}</button>`).join('')}
+      ${next.slice(0,2).map(t => `<button data-goto="${t}">${N[t].title} →</button>`).join('')}
+    </div>`;
+  panel.querySelectorAll('[data-goto]').forEach(b =>
+    b.addEventListener('click', () => select(b.dataset.goto)));
+}
+
+defs();
+const bg = el('rect', {x:0, y:0, width:1440, height:1050, fill:'transparent'}, svg);
+bg.addEventListener('click', () => select(null));
+drawEdges();
+drawNodes();
+const deepLink = decodeURIComponent(location.hash.slice(1));
+select(N[deepLink] ? deepLink : null);
+</script>
+</body>
+</html>

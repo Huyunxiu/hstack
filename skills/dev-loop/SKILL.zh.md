@@ -20,6 +20,8 @@ disable-model-invocation: true
 
 ## 完整闭环地图（`mattpocock/skills` + `hstack`）
 
+这个顺序只是 `recipes/full-loop.json` 里的一条配方，不是强制要求。下面每个技能都能单独跑；配方只决定顺序和退出条件。技能契约见 `docs/skill-contracts.md`。
+
 1. **摸清存量代码** -> `/how-why`（`hstack`）：在动手改不熟悉的老代码前，只读理清现状机制与历史动机。
 2. **对齐需求与领域语言** -> `/grill-with-docs`（`matt`）；超大模糊工程用 `/wayfinder`，需要跑代码验证设计用 `/prototype`，外部一手资料调研用 `/research`。
 3. **拆解与实现** -> `/to-spec` -> `/to-tickets` -> `/implement` 或 `/implement-spec` 配合 `/tdd`（`matt`）。疑难杂症走 `/diagnosing-bugs`（`matt`）。
@@ -31,6 +33,12 @@ disable-model-invocation: true
 9. **人类同步简报** -> `/wrap-up`（`hstack`）：1 分钟大白话同步结果、待拍板清单与独立 Attention 风险盯防。
 10. **复盘与长期进化** -> `/retro`（`matt`）+ `/reflect`（`hstack`），定期配合 `/improve-codebase-architecture`（`matt`）。
 
+## 问题回流（Loop-back）
+
+`/code-review`、`/audit-tests`、`/accept` 都是只读的：只交发现，不动手修。当某条发现需要改代码时，跑 `/remediate`（`hstack`）。它会为每条发现给出处置结论，把修复派给全新上下文，用发现自己的检查逐条验证，并把上一份 diff 上的所有门禁裁决全部作废。不要照着审查报告直接打补丁，然后只重跑失败的那一道门禁。
+
+转交给 `/code-review` 时，必须带上 fixed point 和 spec 位置，例如「对 `docs/specs/export.md` 跑 `/code-review main`」。不给 spec 时，Spec 轴会退化成 `no spec available`，只剩 Standards 轴在查。
+
 ## 场景速查路由表
 
 | 当前场景 | 推荐下一步命令 | 来源 |
@@ -41,6 +49,7 @@ disable-model-invocation: true
 | 刚写完实现，觉得 diff 啰嗦或注释太多 | `/deslop` | `hstack` |
 | diff 已清理，准备审规范与需求匹配度 | `/code-review <基准>` | `matt` |
 | 单测已绿，但担心假绿、过度 mock 或漏爆炸半径 | `/audit-tests` | `hstack` |
+| 审查、审计或验收报出需要改代码的问题 | `/remediate` | `hstack` |
 | 合并或发 PR 前需要真实运行态端到端验收 | `/accept` | `hstack` |
 | 每次验收都要重复教 AI 怎么启动、造数据和操作应用 | `/setup-verify` | `hstack` |
 | 准备写 PR 描述并贴上实测证据 | `/pr` | `matt` |
