@@ -1,0 +1,5 @@
+interface:
+  display_name: "hstack Auto Mode"
+  short_description: "Autonomous orchestrator: plan, build, audit, accept, report"
+policy:
+  allow_implicit_invocation: false

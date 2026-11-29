@@ -10,6 +10,12 @@ Route any engineering situation to the right next step across `mattpocock/skills
 
 This is a **router**: inspect the user's current state, read the target skill's `SKILL.md` before recommending a step or shortcut, and tell the user which slash command to run next. Never invoke user-invoked skills directly via tool calls; present the command and a ready-to-send prompt so the human stays in control.
 
+## Entry Points
+
+- **`/dev-loop`**: step-by-step manual router (tells you what to run next; you trigger each step).
+- **`/hstack-mode`**: human-gated orchestrator (matches a playbook, pauses at the Plan Gate for confirmation, then builds and verifies).
+- **`/hstack-auto-mode`**: autonomous orchestrator (locks finish condition, runs the full loop end to end, pauses only on hard blockers or irreversible actions).
+
 ## The Full Closed Loop (`mattpocock/skills` + `hstack`)
 
 1. **Understand Existing Code** -> `/how-why` (`hstack`): read-only code mechanics and git/PR history before touching unfamiliar or legacy subsystems.

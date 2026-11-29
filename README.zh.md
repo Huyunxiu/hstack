@@ -6,6 +6,14 @@
 
 **完全自包含**：所有检查清单、证据阶梯与验收流程均已内联在各技能中，不依赖安装 `pstack`。
 
+## 三种总入口模式
+
+| 命令 | 风格 | 适用场景 | 示例 |
+| :--- | :--- | :--- | :--- |
+| `/dev-loop` | 手动分步指路器 | 你想掌控每一步节奏，只问“下一步该用 Matt 还是 hstack 的哪个技能” | `/dev-loop 我刚改完代码，接下来跑哪个？` |
+| `/hstack-mode` | 半自动人工把关编排 | 自动匹配 Playbook 摸底设计，在写代码前停下等你拍板，确认后一路做到验收 | `/hstack-mode 给导出接口加 --json，文本输出保持字节一致` |
+| `/hstack-auto-mode` | 全自动端到端编排 | 已给出明确可核验的完成条件，自主跑完规划、开发、去噪、审计与端到端验收 | `/hstack-auto-mode 修复重试重复写入 bug 并用真实样例实测证明` |
+
 ## 完整开发闭环（Matt + hstack）
 
 ```text
@@ -61,6 +69,8 @@
 | `/reframe` | 独立思考辅助 | 提炼问题的专家术语与相邻领域类比，并用专业术语重写需求 | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
 | `/technical-writing` | 写作与交付 | 按 Diataxis、Google 风格、STE 与去 AI 腔标准写或审技术文档与 PR | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
 | `/dev-loop` | 闭环总控 | Matt + hstack 联合路由器，按当前所处阶段推荐下一步该跑哪个技能 | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
+| `/hstack-mode` | 总控编排 | 半自动人工把关总控模式（Plan Gate 确认后推进构建、审计与实测验收） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+| `/hstack-auto-mode` | 总控编排 | 全自动端到端总控模式（锁定完成标准后自主跑通开发、把关门禁与验收） | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
 
 ## 安装与更新
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "hstack Mode"
+  short_description: "Human-gated orchestrator: plan, confirm, build, verify"
+policy:
+  allow_implicit_invocation: false

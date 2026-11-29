@@ -6,6 +6,14 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 **Fully self-contained**: all checklists, evidence ladders, and acceptance workflows are inlined in each skill with zero runtime dependency on `pstack`.
 
+## Three Entry Points
+
+| Command | Style | When to Use | Example |
+| :--- | :--- | :--- | :--- |
+| `/dev-loop` | Step-by-step manual router | You want full control between steps and only need to know which skill fits next | `/dev-loop I finished implementing, what next?` |
+| `/hstack-mode` | Human-gated orchestrator | You want one prompt to drive the loop, pausing at the Plan Gate before writing code | `/hstack-mode add --json output; keep text byte-identical` |
+| `/hstack-auto-mode` | Autonomous orchestrator | You have a clear checkable finish condition and want end-to-end execution through live acceptance | `/hstack-auto-mode fix retry duplicate bug and verify against sample input` |
+
 ## Closed-Loop Workflow (Matt + hstack)
 
 ```text
@@ -61,6 +69,8 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 | `/reframe` | Thinking helper | Surface expert terminology and neighboring-field analogies, then rewrite the brief | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
 | `/technical-writing` | Writing & docs | Write or review docs, RFCs, READMEs, and PRs with layered clarity rules | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
 | `/dev-loop` | Loop router | Joint router across `mattpocock/skills` and `hstack` recommending the next command | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
+| `/hstack-mode` | Orchestrator | Human-gated end-to-end orchestrator (Plan Gate -> build -> verify -> wrap-up) | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+| `/hstack-auto-mode` | Orchestrator | Autonomous end-to-end orchestrator running from goal lock through live acceptance | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
 
 ## Installation and Updates
 
