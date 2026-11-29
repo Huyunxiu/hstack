@@ -65,7 +65,9 @@
 | [`audit-only`](../skills/dev-loop/recipes/audit-only.json) | 只查测试是否假绿 | 是 | 单测全绿但心里没底 |
 | [`close-the-loop`](../skills/dev-loop/recipes/close-the-loop.json) | PR 之后的合并、冒烟、收尾与复盘 | 否 | PR 已开，准备合并 |
 
-配方里可以用 `manual` 代替 `skill` 表示人工门（目前是 `merge` 和 `postmerge`），`auto: true` 的配方不允许出现。`auto` 为真的配方不含 `handoff` 步骤，`/hstack-auto-mode` 可以一路跑完；其余的需要 `/hstack-mode`，遇到人工步骤会停下来把命令交给你，而不是假装做完了。
+配方里可以用 `manual` 代替 `skill` 表示人工门（目前是 `merge` 和 `postmerge`），`auto: true` 的配方不允许出现。状态图顶部可以选一条配方，只高亮它经过的状态（`docs/loop-state.html#recipe=full-loop` 可深链）。
+
+`auto` 为真的配方不含 `handoff` 步骤，`/hstack-auto-mode` 可以一路跑完；其余的需要 `/hstack-mode`，遇到人工步骤会停下来把命令交给你，而不是假装做完了。
 
 ```bash
 # 在 hstack 仓库根目录执行
