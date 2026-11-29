@@ -52,6 +52,8 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
                 Turn session friction into skills and lock repeated mistakes in architecture/types/lint/tests
 ```
 
+**Back-edge**: `/code-review`, `/audit-tests`, and `/accept` only report. When a finding needs code, run `/remediate` (`hstack`). It gives every finding a disposition, dispatches fixes to a fresh context, re-proves each fix against its own check, and invalidates every gate verdict made on the previous diff, so the loop re-enters at Build instead of re-running only the failed gate.
+
 ## Skills
 
 Every skill folder contains an authoritative English `SKILL.md` (loaded by agents) and a Chinese translation `SKILL.zh.md` (for human reference). All skills are user-invoked (`disable-model-invocation: true`), adding zero permanent context load and never interfering with `mattpocock/skills` auto-invocation.
@@ -61,6 +63,7 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 | `/how-why` | Before coding | Read-only walkthrough of how code works and git/PR history of why | [SKILL.md](skills/how-why/SKILL.md) | [SKILL.zh.md](skills/how-why/SKILL.zh.md) |
 | `/deslop` | Before review | Remove AI code bloat, narrating comments, unsafe suppressions, and prose slop | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
 | `/audit-tests` | After review | Audit surface match, counterfactual test effectiveness, blast radius, and benchmarks | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
+| `/remediate` | After review | Triage review, audit, and acceptance findings, then fix and re-gate the current diff | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
 | `/accept` | Before PR | Independent live end-to-end acceptance returning verdict and PR Evidence | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
 | `/setup-verify` | Repo setup / upkeep | Generate and end-to-end prove a local `verify-<app>` guide and feature map | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | Closing | Plain-language summary, decisions waiting on you, and Attention risk audit | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
@@ -69,7 +72,7 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 | `/reframe` | Thinking helper | Surface expert terminology and neighboring-field analogies, then rewrite the brief | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
 | `/technical-writing` | Writing & docs | Write or review docs, RFCs, READMEs, and PRs with layered clarity rules | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
 | `/dev-loop` | Loop router | Joint router across `mattpocock/skills` and `hstack` recommending the next command | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
-| `/hstack-mode` | Orchestrator | Human-gated end-to-end orchestrator (Plan Gate -> build -> verify -> wrap-up) | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+| `/hstack-mode` | Orchestrator | Human-gated end-to-end orchestrator (Plan Gate -> build -> review -> audit -> accept -> wrap-up) | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
 | `/hstack-auto-mode` | Orchestrator | Autonomous end-to-end orchestrator running from goal lock through live acceptance | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
 
 ## Installation and Updates

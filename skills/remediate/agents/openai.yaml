@@ -1,0 +1,5 @@
+interface:
+  display_name: "Remediate"
+  short_description: "Triage findings, dispatch fixes, and re-prove gates"
+policy:
+  allow_implicit_invocation: false

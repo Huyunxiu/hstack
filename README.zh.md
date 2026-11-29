@@ -52,6 +52,8 @@
                把会话教训沉淀进 skills，把重复错误锁进架构/类型/Lint/测试
 ```
 
+**回边**：`/code-review`、`/audit-tests`、`/accept` 只交报告，不修代码。当发现需要改代码时，跑 `/remediate`（`hstack`）。它为每条发现给出处置结论，把修复派给全新上下文，用发现自己的检查逐条验证，并把上一份 diff 上的所有门禁裁决作废，于是循环回到「拆解开发」，而不是只重跑失败的那一道门禁。
+
 ## 技能清单
 
 每个技能目录均包含英文原版 `SKILL.md`（供 Agent 实际加载）与中文翻译版 `SKILL.zh.md`（供人类对照阅读），且全部设为 User-invoked（仅由你手动输入 `/技能名` 触发，零常驻上下文开销，也不会干扰 `mattpocock/skills` 的自动触发）。
@@ -61,6 +63,7 @@
 | `/how-why` | 动手前 | 只读梳理代码运行机制（How）与 Git/PR 历史动机（Why） | [SKILL.md](skills/how-why/SKILL.md) | [SKILL.zh.md](skills/how-why/SKILL.zh.md) |
 | `/deslop` | 审查前 | 清理 AI 冗余代码、叙事废话注释、危险类型抑制与文档 AI 腔 | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
 | `/audit-tests` | 审查后 | 审计运行面匹配度、测试防错能力、爆炸半径证据阶梯与性能基准 | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
+| `/remediate` | 审查后 | 对审查、审计、验收的发现做分级，修完并按当前 diff 重新过门禁 | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
 | `/accept` | 发 PR 前 | 独立用户视角端到端实测验收，输出裁决与可直接贴进 PR 的证据 | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
 | `/setup-verify` | 项目初始化 / 维护 | 为当前仓库生成并实跑验证本地 `verify-<app>` 验收指南与功能地图 | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | 任务收尾 | 大白话结果简报、待你拍板的决策清单，以及过程风险 Attention 审计 | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
@@ -69,7 +72,7 @@
 | `/reframe` | 独立思考辅助 | 提炼问题的专家术语与相邻领域类比，并用专业术语重写需求 | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
 | `/technical-writing` | 写作与交付 | 按 Diataxis、Google 风格、STE 与去 AI 腔标准写或审技术文档与 PR | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
 | `/dev-loop` | 闭环总控 | Matt + hstack 联合路由器，按当前所处阶段推荐下一步该跑哪个技能 | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
-| `/hstack-mode` | 总控编排 | 半自动人工把关总控模式（Plan Gate 确认后推进构建、审计与实测验收） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+| `/hstack-mode` | 总控编排 | 半自动人工把关总控模式（Plan Gate 确认后推进构建、审查、审计与实测验收） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
 | `/hstack-auto-mode` | 总控编排 | 全自动端到端总控模式（锁定完成标准后自主跑通开发、把关门禁与验收） | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
 
 ## 安装与更新

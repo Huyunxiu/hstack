@@ -29,6 +29,12 @@ This is a **router**: inspect the user's current state, read the target skill's 
 9. **Human Closing Briefing** -> `/wrap-up` (`hstack`): 1-minute plain summary, pending decisions, and independent Attention risk audit.
 10. **Retro & Structural Lock-in** -> `/retro` (`matt`) + `/reflect` (`hstack`), plus periodic `/improve-codebase-architecture` (`matt`).
 
+## Problem Loop-back
+
+`/code-review`, `/audit-tests`, and `/accept` are read-only: they return findings and never fix them. When a finding requires code, run `/remediate` (`hstack`). It gives every finding a disposition, dispatches fixes to a fresh context, re-proves each fix against its own check, and voids every gate verdict made on the previous diff. Do not patch straight from a review report and then re-run only the gate that failed.
+
+When you hand off to `/code-review`, pass the fixed point and the spec location, for example `Run /code-review main against docs/specs/export.md`. Without a spec the Spec axis falls back to `no spec available` and only Standards gets checked.
+
 ## Quick Situation Router
 
 | Situation | Recommended Next Command | Source |
@@ -39,6 +45,7 @@ This is a **router**: inspect the user's current state, read the target skill's 
 | Finished implementing; diff feels noisy or comment-heavy | `/deslop` | `hstack` |
 | Diff is clean; want Standards + Spec review | `/code-review <base>` | `matt` |
 | Tests pass, want to verify they are not false greens or missing blast radius | `/audit-tests` | `hstack` |
+| Review, audit, or acceptance returned findings that need code changes | `/remediate` | `hstack` |
 | Need real running-app proof before merging or opening PR | `/accept` | `hstack` |
 | Repeating manual app-launch/test steps across PRs | `/setup-verify` | `hstack` |
 | Ready to write PR description with real evidence | `/pr` | `matt` |
