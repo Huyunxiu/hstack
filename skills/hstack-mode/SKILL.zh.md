@@ -18,6 +18,8 @@ disable-model-invocation: true
 - 满足该目标的最小合理改动是什么。
 - 明确可判定的完成标准（能在真实行为上判定通过或失败，绝不把“能编译”当完成条件）。
 
+指定配方（`/hstack-mode hotfix`）时它就是本次计划；否则用 `full-loop`。
+
 ## 2. 匹配 Playbook
 
 选定最合适的一条 Playbook，并在修改任何代码前把步骤放进待办清单：
@@ -63,13 +65,27 @@ disable-model-invocation: true
 - **测行为而非测实现**：断言公共边界输出与外部副作用，拒绝同义反复或重度依赖 mock 的测试。
 - **坦诚优先**：如果某个方案或追加需求风险过高、得不偿失，基于证据直说。
 
-## 5. 门禁与修复回边
+## 5. 配方与门禁
 
-门禁裁决只描述某一份具体的 diff，所以必须绑定指纹。第 1 道去噪让 diff 稳定后记录一次，此后每次编辑后重算：
+顺序是一条配方，不是规则。从 `dev-loop` 技能的 `recipes/` 目录读取用户指定的配方（默认 `full-loop.json`；从本技能看是 `../dev-loop/recipes/`），按步骤依次执行。
+
+### 执行配方
+
+1. 第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256`（Linux 上用 `sha256sum`）
 
-按顺序跑四道门禁。第 2 到第 4 道负责判断这份 diff，每道都交给**全新上下文窗口（fresh context window）**的 subagent，避免实现者先入为主；第 1 道是机械清理，可以内联执行：
+2. 逐步判断 `when`：`always` 必跑；`if-findings` 在登记表里有 OPEN 发现时跑；`optional` 只在用户要求或情况确实需要时跑。
+3. 读该步技能在 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `orchestrator` 字段：
+   - `inline`：自己动手，用下面的门禁目录。
+   - `handoff`：把确切命令交给用户并等待。绝不把人工步骤报告成已完成。
+4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
+
+不要添加配方里没有的步骤，也不要因为某个 `always` 步骤看起来多余就跳过。
+
+### 内联门禁目录
+
+第 2 到第 4 道负责判断这份 diff，每道都交给**全新上下文窗口（fresh context window）**的 subagent，避免实现者先入为主；第 1 道是机械清理，可以内联执行：
 
 1. **去噪**：清理无效防御分支、无用兼容层、叙事废话注释、危险类型/Lint 抑制（`@ts-ignore`、`eslint-disable`）与 AI 腔文案；重跑类型检查、lint 与受影响测试。
 2. **双轴审查**：Standards 与 Spec 两条轴各起一个全新上下文的并行 subagent。Standards 的每条发现都要引用成文规则，基线坏味道只算判断项；Spec 的每条发现要引用 spec 原文，并写明缺失、只做一半或做歪。若根本没有 spec，把该轴标为 `UNCOVERED`，不要静默跳过。

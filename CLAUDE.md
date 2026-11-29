@@ -12,10 +12,10 @@ Every skill lives under `skills/<name>/` and contains three files:
 
 `AGENTS.md` is a symlink to `CLAUDE.md`.
 
-Two directories sit outside `skills/`:
+Loop metadata lives in two places:
 
-- `docs/`: the loop state diagram (`loop-state.html`) and the skill contracts (`skill-contracts.md`, generated from `skill-contracts.json`).
-- `recipes/`: optional skill compositions as JSON. Validate them with `python3 scripts/check-contracts.py check`.
+- `skills/dev-loop/`: `contracts.json` and `recipes/*.json`, shipped with the skill and validated by `python3 scripts/check-contracts.py check`.
+- `docs/`: the loop state diagram (`loop-state.html`) and the human-readable contract table (`skill-contracts.md`, generated from `skills/dev-loop/contracts.json`).
 
 ## Invocation Policy
 

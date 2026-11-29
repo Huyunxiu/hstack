@@ -20,7 +20,7 @@ disable-model-invocation: true
 
 ## 完整闭环地图（`mattpocock/skills` + `hstack`）
 
-这个顺序只是 `recipes/full-loop.json` 里的一条配方，不是强制要求。下面每个技能都能单独跑；配方只决定顺序和退出条件。技能契约见 `docs/skill-contracts.md`。
+这个顺序只是本技能目录下 `recipes/full-loop.json` 的一条配方，不是强制要求。下面每个技能都能单独跑；配方只决定顺序和退出条件。技能契约见 `docs/skill-contracts.md`。
 
 1. **摸清存量代码** -> `/how-why`（`hstack`）：在动手改不熟悉的老代码前，只读理清现状机制与历史动机。
 2. **对齐需求与领域语言** -> `/grill-with-docs`（`matt`）；超大模糊工程用 `/wayfinder`，需要跑代码验证设计用 `/prototype`，外部一手资料调研用 `/research`。
@@ -39,6 +39,20 @@ disable-model-invocation: true
 
 转交给 `/code-review` 时，必须带上 fixed point 和 spec 位置，例如「对 `docs/specs/export.md` 跑 `/code-review main`」。不给 spec 时，Spec 轴会退化成 `no spec available`，只剩 Standards 轴在查。
 
+## 配方
+
+配方是对技能的一种可选排序；每个技能仍然能单独跑。
+
+| 配方 | 何时用 |
+| :--- | :--- |
+| `full-loop` | 新功能，从入口到 PR |
+| `build-and-ship` | spec 已定；唯一能全自动跑到交付的路径 |
+| `hotfix` | 有复现的缺陷，不写 spec |
+| `review-only` | 只审 diff，不动代码 |
+| `audit-only` | 只查测试，不动生产代码 |
+
+`/hstack-mode <配方>` 带计划门地执行；`/hstack-auto-mode <配方>` 只跑标了 `auto: true` 的。配方文件就在本技能目录的 `recipes/` 下，每个文件写明步骤与退出条件。
+
 ## 场景速查路由表
 
 | 当前场景 | 推荐下一步命令 | 来源 |
@@ -50,6 +64,7 @@ disable-model-invocation: true
 | diff 已清理，准备审规范与需求匹配度 | `/code-review <基准>` | `matt` |
 | 单测已绿，但担心假绿、过度 mock 或漏爆炸半径 | `/audit-tests` | `hstack` |
 | 审查、审计或验收报出需要改代码的问题 | `/remediate` | `hstack` |
+| 想按固定组合跑，而不是逐步挑技能 | `/hstack-mode <配方>` | `hstack` |
 | 合并或发 PR 前需要真实运行态端到端验收 | `/accept` | `hstack` |
 | 每次验收都要重复教 AI 怎么启动、造数据和操作应用 | `/setup-verify` | `hstack` |
 | 准备写 PR 描述并贴上实测证据 | `/pr` | `matt` |

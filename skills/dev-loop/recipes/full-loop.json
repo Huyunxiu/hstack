@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "full-loop",
   "goal": "从问题入口一路送到可合并的 PR",
+  "auto": false,
   "initial": ["request", "repo"],
   "steps": [
     { "skill": "triage", "when": "always", "note": "没有 issue tracker 时手工维护角色与 brief" },

@@ -19,6 +19,8 @@ disable-model-invocation: true
 
 如果提示词完全没有可检查的完成目标，且无法从仓库或 spec 安全推断，只问一个简短的澄清问题再动工；否则立即开始执行。
 
+默认配方从 `dev-loop` 技能的 `recipes/` 目录取：有 spec 用 `build-and-ship`，缺陷用 `hotfix`，只做检查用 `review-only` 或 `audit-only`。指定配方优先。
+
 ## 2. 全自动执行 Playbook
 
 匹配对应 Playbook（调研 / 修 Bug / 新功能 / 重构），把步骤写入工作清单：
@@ -30,13 +32,29 @@ disable-model-invocation: true
 
 在所有可逆步骤上全程自主推进，不在常规方案确认点停下等人。多步骤或长任务过程中，顺手维护一份简明**决策轨迹（Decision Trail：阶段 | 决策 | 原因 | 证据指针 | 结果）**，方便事后快速抽查。
 
-## 3. 门禁与修复回边
+## 3. 配方与门禁
 
-全自动不等于降标准。门禁裁决只描述某一份具体的 diff，所以必须绑定指纹。第 1 道去噪让 diff 稳定后记录一次，此后每次编辑后重算：
+全自动不等于降标准。
+
+### 选一条可跑的配方
+
+从 `dev-loop` 技能的 `recipes/` 目录（从本技能看是 `../dev-loop/recipes/`）读取用户指定的配方。没指定时：有 spec 用 `build-and-ship.json`，缺陷用 `hotfix.json`，只做检查用 `review-only.json` 或 `audit-only.json`。
+
+只跑 `auto` 为 `true` 的配方。为 `false` 时，点名它包含的人工步骤并停下：那些步骤属于用户。不得擅自换成另一条配方。
+
+### 执行配方
+
+1. 第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256`（Linux 上用 `sha256sum`）
 
-按顺序跑四道门禁。第 2 到第 4 道负责判断这份 diff，每道尽可能交给**全新上下文窗口（fresh context window）**的 subagent：
+2. 逐步判断 `when`：`always` 必跑；`if-findings` 在登记表里有 OPEN 发现时跑；`optional` 只在用户要求或情况确实需要时跑。
+3. 可自动配方里的每一步都是 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `inline`。若某步不是，停下并报告不一致，不要即兴发挥。
+4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
+
+### 内联门禁目录
+
+第 2 到第 4 道负责判断这份 diff，每道尽可能交给**全新上下文窗口（fresh context window）**的 subagent：
 
 1. **Diff 去噪**：清理无效防御分支、多余兼容层、叙事废话注释、危险类型/Lint 抑制与 AI 腔文案；重跑类型检查、lint 与受影响测试。
 2. **双轴审查**：Standards 与 Spec 两条轴各起一个全新上下文的并行 subagent。Standards 的每条发现都要引用成文规则，基线坏味道只算判断项；Spec 的每条发现要引用 spec 原文，并写明缺失、只做一半或做歪。若根本没有 spec，把该轴标为 `UNCOVERED`，不要静默跳过。
