@@ -64,7 +64,41 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 
 ## Installation and Updates
 
-Link all skills into `~/.claude/skills` and `~/.agents/skills`, or pass `--dest` (repeatable) to target custom directories:
+### Option 1: `npx skills` (Recommended for most agents)
+
+```bash
+# Interactive install of all or selected skills
+npx skills@latest add Huyunxiu/hstack
+
+# Install to a specific agent (claude-code, codex, cursor, etc.)
+npx skills@latest add Huyunxiu/hstack -a claude-code
+
+# Install specific skills only
+npx skills@latest add Huyunxiu/hstack --skill audit-tests --skill accept
+
+# Update installed skills
+npx skills@latest update
+```
+
+### Option 2: Plugin Marketplace (Claude Code & Codex)
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add Huyunxiu/hstack
+claude plugin install hstack@hstack
+```
+
+**Codex**
+
+```bash
+codex plugin marketplace add Huyunxiu/hstack
+codex plugin add hstack@hstack
+```
+
+### Option 3: Local Editable Symlinks (`link-skills.sh`)
+
+Clone this repository and link all skills into `~/.claude/skills` and `~/.agents/skills`, or pass `--dest` (repeatable) to target custom directories:
 
 ```bash
 # Preview symlinks without touching disk

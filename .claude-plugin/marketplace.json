@@ -1,0 +1,23 @@
+{
+  "name": "hstack",
+  "owner": {
+    "name": "HuYunXiu",
+    "url": "https://github.com/Huyunxiu"
+  },
+  "description": "Personal engineering loop skills built to pair with mattpocock/skills.",
+  "plugins": [
+    {
+      "name": "hstack",
+      "source": "./",
+      "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, closing briefings, and structural learning.",
+      "category": "engineering",
+      "keywords": [
+        "engineering",
+        "skills",
+        "verification",
+        "testing",
+        "acceptance"
+      ]
+    }
+  ]
+}

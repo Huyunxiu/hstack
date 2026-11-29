@@ -1,0 +1,34 @@
+{
+  "name": "hstack",
+  "version": "0.1.0",
+  "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, closing briefings, and structural learning.",
+  "author": {
+    "name": "HuYunXiu",
+    "url": "https://github.com/Huyunxiu"
+  },
+  "homepage": "https://github.com/Huyunxiu/hstack",
+  "repository": "https://github.com/Huyunxiu/hstack",
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "skills",
+    "verification",
+    "testing",
+    "acceptance",
+    "code-review",
+    "workflow"
+  ],
+  "skills": [
+    "./skills/accept",
+    "./skills/audit-tests",
+    "./skills/deslop",
+    "./skills/dev-loop",
+    "./skills/how-why",
+    "./skills/reflect",
+    "./skills/reframe",
+    "./skills/setup-verify",
+    "./skills/sharpen",
+    "./skills/technical-writing",
+    "./skills/wrap-up"
+  ]
+}

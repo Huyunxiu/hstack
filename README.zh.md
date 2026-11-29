@@ -64,7 +64,41 @@
 
 ## 安装与更新
 
-运行仓库自带的软链脚本，默认链接到 `~/.claude/skills` 与 `~/.agents/skills`，也可以通过 `--dest`（可重复传入）指定自定义目标目录：
+### 方式一：`npx skills`（最通用，推荐大多数 Agent 使用）
+
+```bash
+# 交互式安装全部或指定技能
+npx skills@latest add Huyunxiu/hstack
+
+# 安装到指定 Agent（如 claude-code、codex、cursor 等）
+npx skills@latest add Huyunxiu/hstack -a claude-code
+
+# 只安装指定几个技能
+npx skills@latest add Huyunxiu/hstack --skill audit-tests --skill accept
+
+# 后续更新
+npx skills@latest update
+```
+
+### 方式二：Plugin 插件市场安装（Claude Code & Codex）
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add Huyunxiu/hstack
+claude plugin install hstack@hstack
+```
+
+**Codex**
+
+```bash
+codex plugin marketplace add Huyunxiu/hstack
+codex plugin add hstack@hstack
+```
+
+### 方式三：本地可编辑软链（`link-skills.sh`）
+
+克隆本仓库后运行软链脚本，默认链接到 `~/.claude/skills` 与 `~/.agents/skills`，也可以通过 `--dest`（可重复传入）指定自定义目标目录：
 
 ```bash
 # 先预览将要创建的软链，不修改磁盘
