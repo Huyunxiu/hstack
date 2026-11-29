@@ -21,6 +21,7 @@ END = "<!-- contracts:end -->"
 
 WHEN = {"always", "optional", "if-unfamiliar", "if-findings", "if-spec", "if-repro"}
 ORCH = {"inline", "handoff"}
+MANUAL = {"merge", "postmerge"}
 ORCH_NAME = {"inline": "是", "handoff": "否"}
 ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "vocabulary", "orchestrator"]
 ROLE_NAME = {
@@ -114,9 +115,19 @@ def check_recipes(contracts):
         handoffs = []
         for i, step in enumerate(r["steps"], 1):
             name = step.get("skill")
+            manual = step.get("manual")
             when = step.get("when", "always")
             if when not in WHEN:
                 errors.append(f"{rel}: 第 {i} 步 when 未知: {when}")
+            if bool(name) == bool(manual):
+                errors.append(f"{rel}: 第 {i} 步必须且只能有 skill 或 manual")
+                continue
+            if manual:
+                if manual not in MANUAL:
+                    errors.append(f"{rel}: 第 {i} 步 manual 未知: {manual}")
+                if r.get("auto") is True:
+                    handoffs.append(manual)
+                continue
             skill = by_name.get(name)
             if not skill:
                 errors.append(f"{rel}: 第 {i} 步引用未登记技能 {name}")
@@ -176,7 +187,7 @@ def check():
 def list_recipes():
     for path in RECIPES:
         r = load(path)
-        steps = " -> ".join(s["skill"] for s in r["steps"])
+        steps = " -> ".join(s.get("skill") or f"[manual:{s['manual']}]" for s in r["steps"])
         auto = "可自动" if r.get("auto") else "需人工"
         print(f"{r['name']} [{auto}]: {steps}")
         if r.get("exit"):

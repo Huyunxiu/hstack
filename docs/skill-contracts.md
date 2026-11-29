@@ -20,13 +20,13 @@
 | 角色 | 技能 | 来源 | 需要 | 产出 | 编排器可代劳 | 缺前提时不能声称 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 入口 | `triage` | matt | `request` | `brief` | 否 | 没有 issue tracker 时只能手工维护角色 |
-| 规格 | `grill-with-docs` | matt | `request` | `spec` | 否 | 没有仓库可写 GLOSSARY.md 时退化为纯访谈 |
+| 规格 | `grill-with-docs` | matt | `request` | `brief` | 否 | 没有仓库可写 GLOSSARY.md 时退化为纯访谈 |
 | 规格 | `to-spec` | matt | `brief` | `spec` | 否 | 需求仍模糊时先回 grill-with-docs |
 | 规格 | `to-tickets` | matt | `spec` | `spec` | 否 | 单点改动不必拆票 |
 | 设计 | `domain-modeling` | matt | `request` | `notes` | 否 | 产出术语与 ADR，不产出代码 |
-| 设计 | `prototype` | matt | `request` | `spec` | 否 | 原型结论不等于可交付 spec |
+| 设计 | `prototype` | matt | `request` | `notes` | 否 | 原型结论不等于可交付 spec |
 | 设计 | `research` | matt | `request` | `brief` | 否 | 只给一手资料结论，不给实现 |
-| 设计 | `wayfinder` | matt | `request` | `spec` | 否 | 只适合大而模糊的范围 |
+| 设计 | `wayfinder` | matt | `request` | `notes` | 否 | 只适合大而模糊的范围 |
 | 构建 | `implement` | matt | `spec` 或 `brief` 或 `request` | `diff` | 是 | 没有完成标准时只能按字面实现 |
 | 构建 | `implement-spec` | matt | `spec` | `diff` | 否 | 工单图不完整时并发会撞车 |
 | 构建 | `tdd` | matt | `spec` 或 `brief` 或 `request` | `diff` | 是 | 没有接缝约定时测试会耦合实现 |
@@ -45,8 +45,8 @@
 | 收尾 | `wrap-up` | hstack | — | `summary` | 是 | 没有会话上下文时只能总结已有工件 |
 | 词汇 | `codebase-design` | matt | — | — | 否 | 只给词汇，不产出工件 |
 | 编排 | `dev-loop` | hstack | `request` | — | 否 | 只路由，不执行 |
-| 编排 | `hstack-auto-mode` | hstack | `request` | `diff` | 否 | 没有可检查完成标准时先问一句 |
-| 编排 | `hstack-mode` | hstack | `request` | `diff` | 否 | 配方未定义时停在计划门 |
+| 编排 | `hstack-auto-mode` | hstack | `request` | — | 否 | 没有可检查完成标准时先问一句 |
+| 编排 | `hstack-mode` | hstack | `request` | — | 否 | 配方未定义时停在计划门 |
 <!-- contracts:end -->
 
 ## 配方
@@ -60,8 +60,9 @@
 | [`hotfix`](../skills/dev-loop/recipes/hotfix.json) | 缺陷到最小修复的 PR | 是 | 线上问题、回归 |
 | [`review-only`](../skills/dev-loop/recipes/review-only.json) | 只审一份 diff | 是 | 已有分支想体检 |
 | [`audit-only`](../skills/dev-loop/recipes/audit-only.json) | 只查测试是否假绿 | 是 | 单测全绿但心里没底 |
+| [`close-the-loop`](../skills/dev-loop/recipes/close-the-loop.json) | PR 之后的合并、冒烟、收尾与复盘 | 否 | PR 已开，准备合并 |
 
-`auto` 为真的配方不含 `handoff` 步骤，`/hstack-auto-mode` 可以一路跑完；其余的需要 `/hstack-mode`，遇到人工步骤会停下来把命令交给你，而不是假装做完了。
+配方里可以用 `manual` 代替 `skill` 表示人工门（目前是 `merge` 和 `postmerge`），`auto: true` 的配方不允许出现。`auto` 为真的配方不含 `handoff` 步骤，`/hstack-auto-mode` 可以一路跑完；其余的需要 `/hstack-mode`，遇到人工步骤会停下来把命令交给你，而不是假装做完了。
 
 ```bash
 # 在 hstack 仓库根目录执行

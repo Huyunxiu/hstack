@@ -48,6 +48,7 @@ A recipe is one optional order over the skills; every skill still runs alone.
 | `hotfix` | Defect with a reproduction, no spec |
 | `review-only` | Review a diff without touching code |
 | `audit-only` | Check the tests without touching production code |
+| `close-the-loop` | After the PR: merge, post-merge smoke, wrap-up, retro |
 
 `/hstack-mode <recipe>` follows one with a plan gate; `/hstack-auto-mode <recipe>` runs the recipes marked `auto: true`. Recipe files live in `recipes/` next to this skill, and each one lists its steps and exit conditions.
 

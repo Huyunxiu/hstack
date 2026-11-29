@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 ## 2. 匹配 Playbook
 
-选定最合适的一条 Playbook，并在修改任何代码前把步骤放进待办清单：
+选择与本次工作匹配的 Playbook。Playbook 说明某一步怎么做，顺序由配方决定：
 
 ### 调研模式（Investigation，严格只读）
 1. 从源码梳理当前运行机制（入口、控制流与数据流、状态归属、`file:line`）。
@@ -71,15 +71,16 @@ disable-model-invocation: true
 
 ### 执行配方
 
-1. 第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
+1. 先检查配方的 `initial` 工件，缺了就停下并点名。然后在第一道判断性门禁之前记录 diff 指纹，此后每次编辑后重算：
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256`（Linux 上用 `sha256sum`）
 
 2. 逐步判断 `when`：`always` 必跑；`if-findings` 在登记表里有 OPEN 发现时跑；`optional` 只在用户要求或情况确实需要时跑。
 3. 读该步技能在 `dev-loop` 技能的 `contracts.json`（从本技能看是 `../dev-loop/contracts.json`）里的 `orchestrator` 字段：
-   - `inline`：自己动手，用下面的门禁目录。
+   - `inline`：自己动手；构建与诊断用 Playbook，检查用下面的门禁目录，`/pr` 用交付一节。
    - `handoff`：把确切命令交给用户并等待。绝不把人工步骤报告成已完成。
 4. 配方的 `exit` 条件全部满足时停止。某步失败时按修复纪律处理。
+5. 用 `manual` 代替 `skill` 的步骤是人工门（`merge`、`postmerge`）：把动作交给用户并等待，绝不报告成已完成。
 
 不要添加配方里没有的步骤，也不要因为某个 `always` 步骤看起来多余就跳过。
 
@@ -91,6 +92,10 @@ disable-model-invocation: true
 2. **双轴审查**：Standards 与 Spec 两条轴各起一个全新上下文的并行 subagent。Standards 的每条发现都要引用成文规则，基线坏味道只算判断项；Spec 的每条发现要引用 spec 原文，并写明缺失、只做一半或做歪。若根本没有 spec，把该轴标为 `UNCOVERED`，不要静默跳过。
 3. **测试完备性与爆炸半径**：核对运行面匹配度，对核心测试做反事实检验，追查 grep 之外的隐式契约（JSON 线协议、DB 字段、生命周期、下游消费者），通过实跑代码（`L4`）验证核心安全前提，未实跑一律标 `UNPROVEN`。涉及性能声称必须过性能 7 问（瓶颈、生产配置、物理上限、错误数、>=5 轮交替中位数与区间、E2E 占比、工作确实在计时内）。
 4. **独立端到端验收**：先做 Doctor 检查确认运行的是当前分支最新构建，再仅通过真实用户入口验证主路径、边界态、持久化副作用与回归（仓库若有 `verify-*` 指南则复用），清理自己启动的进程同时保留证据文件，给出 `PASS`、`PASS+NOTES`、`FAIL` 或 `BLOCKED`。
+
+### 交付
+
+走到 `/pr` 时，用证据写出 PR body：Summary、Evidence（改前/改后，各自标注指纹）、Merge Danger（单向门或双向门、爆炸半径）。单向门必须由人拍板，不要代替用户批准。
 
 ### 门禁失败时
 

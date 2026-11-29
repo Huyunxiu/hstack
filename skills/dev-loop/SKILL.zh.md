@@ -50,6 +50,7 @@ disable-model-invocation: true
 | `hotfix` | 有复现的缺陷，不写 spec |
 | `review-only` | 只审 diff，不动代码 |
 | `audit-only` | 只查测试，不动生产代码 |
+| `close-the-loop` | PR 之后：合并、合并后冒烟、收尾、复盘 |
 
 `/hstack-mode <配方>` 带计划门地执行；`/hstack-auto-mode <配方>` 只跑标了 `auto: true` 的。配方文件就在本技能目录的 `recipes/` 下，每个文件写明步骤与退出条件。
 

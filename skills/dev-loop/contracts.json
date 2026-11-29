@@ -38,7 +38,7 @@
         "request"
       ],
       "produces": [
-        "spec"
+        "brief"
       ],
       "degraded": "没有仓库可写 GLOSSARY.md 时退化为纯访谈",
       "orchestrator": "handoff"
@@ -86,7 +86,7 @@
         "request"
       ],
       "produces": [
-        "spec"
+        "notes"
       ],
       "degraded": "原型结论不等于可交付 spec",
       "orchestrator": "handoff"
@@ -99,7 +99,7 @@
         "request"
       ],
       "produces": [
-        "spec"
+        "notes"
       ],
       "degraded": "只适合大而模糊的范围",
       "orchestrator": "handoff"
@@ -371,9 +371,7 @@
       "requiresAny": [
         "request"
       ],
-      "produces": [
-        "diff"
-      ],
+      "produces": [],
       "degraded": "配方未定义时停在计划门",
       "orchestrator": "handoff"
     },
@@ -384,9 +382,7 @@
       "requiresAny": [
         "request"
       ],
-      "produces": [
-        "diff"
-      ],
+      "produces": [],
       "degraded": "没有可检查完成标准时先问一句",
       "orchestrator": "handoff"
     }
