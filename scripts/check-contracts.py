@@ -22,11 +22,11 @@ END = "<!-- contracts:end -->"
 WHEN = {"always", "optional", "if-unfamiliar", "if-findings", "if-spec", "if-repro"}
 ORCH = {"inline", "handoff"}
 ORCH_NAME = {"inline": "是", "handoff": "否"}
-ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "orchestrator"]
+ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "vocabulary", "orchestrator"]
 ROLE_NAME = {
     "entry": "入口", "spec": "规格", "design": "设计", "build": "构建",
     "check": "检查", "repair": "修复", "ship": "交付", "setup": "仓库设置",
-    "close": "收尾", "orchestrator": "编排",
+    "close": "收尾", "vocabulary": "词汇", "orchestrator": "编排",
 }
 
 
@@ -121,6 +121,8 @@ def check_recipes(contracts):
             if not skill:
                 errors.append(f"{rel}: 第 {i} 步引用未登记技能 {name}")
                 continue
+            if skill.get("role") in ("vocabulary", "orchestrator"):
+                errors.append(f"{rel}: 第 {i} 步 {name} 的 role 是 {skill['role']}，不能作为配方步骤")
             missing = [a for a in skill.get("requires", []) if a not in available]
             if missing:
                 errors.append(f"{rel}: 第 {i} 步 {name} 缺少 {', '.join(missing)}")

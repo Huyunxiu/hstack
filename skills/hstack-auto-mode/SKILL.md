@@ -63,9 +63,9 @@ Gates 2 to 4 judge the diff, so run each in a **fresh context window** subagent 
 
 Do not patch straight from a gate report. Apply the remediation discipline (the standalone equivalent is `/remediate`):
 
-- One disposition per finding: `FIX`, `FOLLOW-UP` (target and owner), `REJECT` (reason and decision-maker), or `EVIDENCE` (add an executable check for an `UNPROVEN` fact, or delete the claim). No silent drops, no severity downgrades.
+- One disposition per finding: `FIX`, `FOLLOW-UP` (target and owner), `REJECT` (reason and decision-maker), `EVIDENCE` (add an executable check for an `UNPROVEN` fact, or delete the claim), or `AMEND SPEC` / `REDESIGN` when the spec or the shape is what is wrong. No silent drops, no severity downgrades.
 - Dispatch fixes to a fresh-context subagent that sees only the findings, the diff base, and the relevant standards. Re-prove each fix by re-running the check that produced the finding. A changed file is not proof.
-- Recompute the fingerprint after the last edit. Verdicts from the previous fingerprint are `STALE`: production-code edits void all four gates, test-only edits void gates 2 to 4, comment or doc edits void gates 1 and 2. Re-run every voided gate, never only the failed one.
+- Recompute the fingerprint after the last edit. Verdicts from the previous fingerprint are `STALE`: production-code edits void all four gates, spec or design edits void gates 2 to 4, test-only edits void gates 2 to 4, comment or doc edits void gates 1 and 2. Re-run every voided gate, never only the failed one.
 
 Budget two remediation rounds per gate. A third failure on the same finding triggers the dead-end escape hatch in section 4, never another patch.
 

@@ -72,7 +72,7 @@
     {
       "name": "codebase-design",
       "source": "matt",
-      "role": "design",
+      "role": "vocabulary",
       "requires": [],
       "produces": [],
       "degraded": "只给词汇，不产出工件",
