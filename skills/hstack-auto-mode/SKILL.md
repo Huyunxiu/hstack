@@ -47,7 +47,7 @@ Run only a recipe whose `auto` is `true`. When it is `false`, name the handoff a
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
 
 2. Evaluate each step's `when`: `always` runs; `if-findings` runs when the register holds OPEN findings; `optional` runs only when the user asked for it or the situation clearly needs it.
-3. Every step in a runnable recipe is `inline` per the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` here) and none is `manual`. If a step is not, stop and report the mismatch instead of improvising. Execute an inline step with the playbook (build, diagnosis), the gate catalog (checks), or the Ship section (`/pr`).
+3. Every step in a runnable recipe is `inline` per the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` here) and none is `manual`. If a step is not, stop and report the mismatch instead of improvising. Execute an inline step with the playbook (build, diagnosis), the gate catalog (checks), or the Ship section (`/pr`). If `contracts.json` is missing, stop and report an incomplete install; never guess which steps are safe to run.
 4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
 
 ### Inline Gate Catalog

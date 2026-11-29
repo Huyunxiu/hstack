@@ -187,7 +187,7 @@
         "review-report",
         "findings"
       ],
-      "degraded": "没有 spec 时 Spec 轴标 UNCOVERED",
+      "degraded": "没有 spec 时 Spec 轴标 UNCOVERED；编排器内联版只覆盖两轴，不带完整 smell 基线",
       "orchestrator": "inline"
     },
     {
@@ -384,6 +384,41 @@
       ],
       "produces": [],
       "degraded": "没有可检查完成标准时先问一句",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "sharpen",
+      "source": "hstack",
+      "role": "helper",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "request"
+      ],
+      "degraded": "只改写任务表述，不补充事实",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "reframe",
+      "source": "hstack",
+      "role": "helper",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "notes"
+      ],
+      "degraded": "只给术语与类比，不给方案",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "technical-writing",
+      "source": "hstack",
+      "role": "helper",
+      "requires": [],
+      "produces": [],
+      "degraded": "只改表达，不验证内容",
       "orchestrator": "handoff"
     }
   ]

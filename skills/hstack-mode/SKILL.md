@@ -77,6 +77,9 @@ The order is a recipe, not a rule. Read the recipe the user named from the `dev-
 3. Read the step skill's `orchestrator` field in the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` from this skill):
    - `inline`: do the work yourself: the playbook for build and diagnosis steps, the gate catalog for check steps, the Ship section for `/pr`.
    - `handoff`: give the user the exact command and wait. Never report a handoff step as done.
+
+If `contracts.json` is missing because the orchestrator was installed without `dev-loop`, treat every step as `handoff` except the gates below, and say so.
+
 4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
 5. A step with `manual` instead of `skill` is a human gate (`merge`, `postmerge`). Present it, wait, and never report it done.
 

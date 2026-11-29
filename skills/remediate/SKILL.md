@@ -12,7 +12,7 @@ Remediation is a state transition, not a cleanup pass: every edit invalidates th
 
 ## Scope
 
-1. Consume findings from a gate that already ran. If no gate has run, run the gate first; never fix unreviewed guesses.
+1. Consume findings from a gate, a findings file, or a list the user pastes. When the origin is not a gate, still classify and fix them, but say in the output that no review pass produced them.
 2. Pin the base and compute the fingerprint of the diff the findings were made against:
    `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux).
 3. Record that fingerprint as `F0` before the first edit. A finding whose verdict was produced on a different fingerprint is `STALE` and must not be consumed.
