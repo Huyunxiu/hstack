@@ -1,0 +1,57 @@
+---
+name: accept
+description: "Run independent end-to-end live acceptance testing against the real running artifact."
+disable-model-invocation: true
+---
+
+# Accept
+
+Exercise the modified application as an independent end user and produce verifiable acceptance evidence before shipping.
+
+## Non-Negotiable Rules
+
+1. **Independent verifier**: if running inside the implementation session, spawn a subagent with a **fresh context window** to execute acceptance so author assumptions do not bias checks.
+2. **Never edit product code**: acceptance records findings and does not modify application logic, relax acceptance criteria, or patch around missing prerequisites.
+3. **Unit tests and green CI are not acceptance**: drive the live artifact through real user entry points (UI, CLI, HTTP/API, or public library boundary). Never use internal setters or test-only backdoors.
+4. **Fail closed**: report unverified or unreachable items honestly as `BLOCKED` or `INCONCLUSIVE`.
+
+## Steps
+
+### 1. Build a User-POV Acceptance Checklist
+
+- Read the originating requirement (spec, issue, or conversation agreement), `GLOSSARY.md` if present, and `git diff <base>...HEAD` (default `main`).
+- If the repository has a local verification guide (such as `.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, `.cursor/skills/verify-*/SKILL.md`, or `docs/verify-*.md`), follow its Launch, Doctor, Drive, Evidence, and Cleanup instructions first.
+- Cover four categories in the checklist:
+  1. **Core happy paths**: how a user triggers the feature, visible feedback, and final outcome.
+  2. **Error and edge states**: invalid input, empty states, failure messages, retries or cancellations, and missing prerequisites.
+  3. **Persisted side effects**: files written, database rows updated, outbound requests, exit codes, and logs read back from storage.
+  4. **Adjacent regressions and UX polish**: nearby existing flows still work, and error messages tell users what to do.
+
+### 2. Launch and Run a Doctor Check
+
+- Build or start the modified artifact using the project's real dev or production entry command.
+- Run a read-only **Doctor** check before testing: verify the running process, port, binary, or build output actually reflects the current branch's changes (not a stale server or cached build) and that seed data, auth, and dependencies are ready for real use.
+
+### 3. Drive Every Item and Capture Proof
+
+- Exercise each checklist item through its real user surface.
+- Capture both the action and the resulting state plus side effects: exact commands, verbatim key outputs, read-back values, response bodies, logs, or screenshot paths.
+- When testing a `--dry-run` or safe mode, verify by observation (files, git refs, network/logs) that no unintended side effect occurred.
+- If a path cannot be reached due to missing environment, credentials, entitlement, or external dependency, document the exact blocker and attempted route and mark it `BLOCKED`. Never weaken the journey to force a pass.
+
+### 4. Clean Up and Confirm Evidence Survives
+
+- Stop only processes, temporary files, and scratch data started during this acceptance run. Never kill unrelated processes by generic name.
+- After cleanup, verify that every saved screenshot, log, or transcript artifact referenced in the report still exists at its stated path.
+
+## Output Format
+
+1. **Acceptance Verdict** (choose one):
+   - `PASS`: every acceptance item ran live and passed with captured proof.
+   - `PASS+NOTES`: core behavior passed live; minor non-blocking UX or operational notes remain.
+   - `FAIL`: a real defect or unmet requirement was observed.
+   - `BLOCKED`: core paths could not run live due to stated environment or prerequisite blockers.
+2. **Acceptance Matrix**: Item | Category | Status (`PASS` / `FAIL` / `BLOCKED`) | Action & Captured Proof.
+3. **Findings** (if any, ordered `Blocker` then `Minor`): expected behavior, actual behavior, minimal reproduction steps, and raw error/output evidence.
+4. **Uncovered Scope**: state honestly what this run did not cover and why.
+5. **PR Evidence Block**: a concise Before / After (or live command output) snippet ready to paste into `/pr`.

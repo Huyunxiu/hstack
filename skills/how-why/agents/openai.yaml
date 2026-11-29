@@ -1,0 +1,5 @@
+interface:
+  display_name: "How & Why"
+  short_description: "Read-only code walkthrough and git/PR history archaeology"
+policy:
+  allow_implicit_invocation: false

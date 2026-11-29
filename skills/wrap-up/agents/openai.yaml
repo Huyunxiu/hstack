@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wrap Up"
+  short_description: "Plain summary, pending calls, and Attention audit"
+policy:
+  allow_implicit_invocation: false

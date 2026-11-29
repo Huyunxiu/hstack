@@ -1,0 +1,5 @@
+interface:
+  display_name: "Audit Tests"
+  short_description: "Audit test effectiveness, blast radius, and benchmarks"
+policy:
+  allow_implicit_invocation: false

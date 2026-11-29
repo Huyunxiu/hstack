@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Verify"
+  short_description: "Generate or maintain a live project verification guide"
+policy:
+  allow_implicit_invocation: false

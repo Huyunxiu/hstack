@@ -1,0 +1,5 @@
+interface:
+  display_name: "Accept"
+  short_description: "Run independent live end-to-end acceptance testing"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,39 @@
+# hstack
+
+Personal Agent Skills repository built to pair with `mattpocock/skills` and close the end-to-end engineering loop.
+
+## Repository Structure
+
+Every skill lives under `skills/<name>/` and contains three files:
+
+- `SKILL.md`: Authoritative English skill loaded by agents.
+- `SKILL.zh.md`: Synchronized Chinese translation for human reference.
+- `agents/openai.yaml`: Codex UI metadata (`display_name`, `short_description`, and `policy.allow_implicit_invocation`).
+
+`AGENTS.md` is a symlink to `CLAUDE.md`.
+
+## Invocation Policy
+
+All skills in this repository are user-invoked:
+
+- Set `disable-model-invocation: true` in `SKILL.md` frontmatter.
+- Set `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+- Write `description` as a concise human-facing one-line summary without trigger lists.
+
+This keeps permanent context load at zero and prevents hijacking `mattpocock/skills` auto-invocation. When referencing sibling user-invoked skills from `mattpocock/skills` or `hstack` (such as `/code-review`, `/pr`, `/retro`, `/setup-verify`), phrase them as instructions for the human to run rather than `Skill` tool calls.
+
+## Core Engineering Rules
+
+1. **Zero `pstack` dependency**: Every skill must be self-contained. Inline all checklists, rules, and workflows instead of referencing `pstack` skill names or commands.
+2. **Name hygiene**: Never collide with skill names in `mattpocock/skills` (`ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `retro`, `diagnosing-bugs`, `research`, `prototype`, `wayfinder`, `triage`, `improve-codebase-architecture`, `handoff`, `grill-me`, `grilling`, `domain-modeling`, `codebase-design`, `teach`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents`, `setup-matt-pocock-skills`).
+3. **Fresh context for subagents**: Whenever a skill dispatches a subagent for review, audit, acceptance, or exploration, state explicitly to start it with a fresh context window so author assumptions do not leak into the check.
+4. **Prose quality**: Keep steps concrete with verifiable completion criteria. Avoid filler, AI tells, and em-dashes.
+
+## Keeping Files in Sync
+
+Whenever you add, rename, or change the behavior of a skill:
+
+1. Update its `SKILL.zh.md` and `agents/openai.yaml`.
+2. Update `skills/dev-loop/SKILL.md` and `skills/dev-loop/SKILL.zh.md`.
+3. Update `README.md`.
+4. Re-run `./scripts/link-skills.sh` to refresh local symlinks.

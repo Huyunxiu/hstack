@@ -1,0 +1,5 @@
+interface:
+  display_name: "Dev Loop"
+  short_description: "Closed-loop router for mattpocock/skills and hstack"
+policy:
+  allow_implicit_invocation: false
