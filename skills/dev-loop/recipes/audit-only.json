@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "audit-only",
   "goal": "只查测试是否假绿、爆炸半径是否漏掉，不动生产代码",
+  "auto": true,
   "initial": ["diff"],
   "steps": [
     { "skill": "audit-tests", "when": "always" },

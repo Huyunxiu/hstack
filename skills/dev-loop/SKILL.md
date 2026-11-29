@@ -18,7 +18,7 @@ This is a **router**: inspect the user's current state, read the target skill's 
 
 ## The Full Closed Loop (`mattpocock/skills` + `hstack`)
 
-This order is one recipe (`recipes/full-loop.json`), not a requirement. Every skill below also runs on its own; the recipe only fixes an order and an exit condition. Contracts live in `docs/skill-contracts.md`.
+This order is one recipe (`recipes/full-loop.json` in this skill's folder), not a requirement. Every skill below also runs on its own; the recipe only fixes an order and an exit condition. Contracts live in `docs/skill-contracts.md`.
 
 1. **Understand Existing Code** -> `/how-why` (`hstack`): read-only code mechanics and git/PR history before touching unfamiliar or legacy subsystems.
 2. **Align Intent & Domain Model** -> `/grill-with-docs` (`matt`), or `/wayfinder` for huge foggy efforts, `/prototype` to answer design questions with code, `/research` for primary-source reading.
@@ -37,6 +37,20 @@ This order is one recipe (`recipes/full-loop.json`), not a requirement. Every sk
 
 When you hand off to `/code-review`, pass the fixed point and the spec location, for example `Run /code-review main against docs/specs/export.md`. Without a spec the Spec axis falls back to `no spec available` and only Standards gets checked.
 
+## Recipes
+
+A recipe is one optional order over the skills; every skill still runs alone.
+
+| Recipe | Use when |
+| :--- | :--- |
+| `full-loop` | New feature, from intake to PR |
+| `build-and-ship` | Spec already exists; the only fully autonomous path to a PR |
+| `hotfix` | Defect with a reproduction, no spec |
+| `review-only` | Review a diff without touching code |
+| `audit-only` | Check the tests without touching production code |
+
+`/hstack-mode <recipe>` follows one with a plan gate; `/hstack-auto-mode <recipe>` runs the recipes marked `auto: true`. Recipe files live in `recipes/` next to this skill, and each one lists its steps and exit conditions.
+
 ## Quick Situation Router
 
 | Situation | Recommended Next Command | Source |
@@ -48,6 +62,7 @@ When you hand off to `/code-review`, pass the fixed point and the spec location,
 | Diff is clean; want Standards + Spec review | `/code-review <base>` | `matt` |
 | Tests pass, want to verify they are not false greens or missing blast radius | `/audit-tests` | `hstack` |
 | Review, audit, or acceptance returned findings that need code changes | `/remediate` | `hstack` |
+| Want one fixed combination instead of picking step by step | `/hstack-mode <recipe>` | `hstack` |
 | Need real running-app proof before merging or opening PR | `/accept` | `hstack` |
 | Repeating manual app-launch/test steps across PRs | `/setup-verify` | `hstack` |
 | Ready to write PR description with real evidence | `/pr` | `matt` |

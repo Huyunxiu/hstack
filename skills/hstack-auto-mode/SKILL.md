@@ -17,6 +17,8 @@ Before writing code, restate:
 
 If the prompt gives no checkable outcome and none can be inferred safely from the repo or spec, ask one short clarifying question before starting. Otherwise begin execution immediately.
 
+Default recipe from the `dev-loop` skill's `recipes/`: `build-and-ship` when a spec exists, `hotfix` for a defect, `review-only` or `audit-only` for a check. A named recipe wins.
+
 ## 2. Autonomous Playbook Execution
 
 Select the matching playbook (Investigation, Bug Fix, Feature, or Refactoring) and put its steps into your checklist:
@@ -28,13 +30,29 @@ Select the matching playbook (Investigation, Bug Fix, Feature, or Refactoring) a
 
 Proceed autonomously across all reversible work without pausing at a routine Plan Gate. For multi-step or long runs, maintain a concise **Decision Trail** (Phase | Decision | Why | Evidence Pointer | Result) so the user can audit choices quickly.
 
-## 3. Gates and the Remediation Back-edge
+## 3. Recipes and Gates
 
-Autonomy never skips verification. Gate verdicts describe one specific diff, so record a fingerprint once gate 1 has settled the diff, and recompute it after every edit:
+Autonomy never skips verification.
+
+### Pick a Runnable Recipe
+
+Read the recipe the user named from the `dev-loop` skill's `recipes/` folder (`../dev-loop/recipes/` from this skill). If none, use `build-and-ship.json` when a spec exists, `hotfix.json` for a defect, and `review-only.json` or `audit-only.json` for a check.
+
+Run only a recipe whose `auto` is `true`. When it is `false`, name the handoff steps it contains and stop: those belong to the user. Never swap in a different recipe without saying so.
+
+### Run the Recipe
+
+1. Record the diff fingerprint before the first judging gate, and recompute it after every edit:
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
 
-Run the four gates in order. Gates 2 to 4 judge the diff, so run each in a **fresh context window** subagent where supported:
+2. Evaluate each step's `when`: `always` runs; `if-findings` runs when the register holds OPEN findings; `optional` runs only when the user asked for it or the situation clearly needs it.
+3. Every step in a runnable recipe is `inline` per the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` here). If a step is not, stop and report the mismatch instead of improvising.
+4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
+
+### Inline Gate Catalog
+
+Gates 2 to 4 judge the diff, so run each in a **fresh context window** subagent where supported:
 
 1. **Diff Cleanup**: strip impossible-state guards, dead shims, narrating comments, unsafe suppressions, and AI prose tells; rerun typecheck, lint, and affected tests.
 2. **Two-Axis Review**: Standards and Spec as parallel fresh-context subagents. Standards findings cite the documented rule; baseline smells stay judgement calls. Spec findings quote the spec line and name what is missing, partial, or wrong. With no spec, mark the axis `UNCOVERED` instead of skipping it silently.

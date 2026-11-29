@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "hotfix",
   "goal": "从缺陷报告到最小修复的 PR，不写 spec，不拆票",
+  "auto": true,
   "initial": ["request", "repo"],
   "steps": [
     { "skill": "diagnosing-bugs", "when": "always", "note": "先拿到改前必红的复现" },

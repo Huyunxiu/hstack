@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "build-and-ship",
+  "goal": "从已有 spec 一路做到可合并的 PR，可全自动跑",
+  "auto": true,
+  "initial": ["spec", "repo"],
+  "steps": [
+    { "skill": "implement", "when": "always" },
+    { "skill": "deslop", "when": "always" },
+    { "skill": "code-review", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "audit-tests", "when": "always" },
+    { "skill": "remediate", "when": "if-findings" },
+    { "skill": "accept", "when": "always" },
+    { "skill": "pr", "when": "always" }
+  ],
+  "exit": [
+    "当前 diff 指纹下四道门禁均为 PASS 或 PASS+NOTES",
+    "没有 OPEN 的 blocker"
+  ]
+}

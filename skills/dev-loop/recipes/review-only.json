@@ -2,6 +2,7 @@
   "schema": 1,
   "name": "review-only",
   "goal": "只审一份 diff，不动代码，除非发现问题需要修",
+  "auto": true,
   "initial": ["diff"],
   "steps": [
     { "skill": "code-review", "when": "always" },

@@ -12,14 +12,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTRACTS = ROOT / "docs" / "skill-contracts.json"
+CONTRACTS = ROOT / "skills" / "dev-loop" / "contracts.json"
 DOC = ROOT / "docs" / "skill-contracts.md"
-RECIPES = sorted((ROOT / "recipes").glob("*.json"))
+RECIPES = sorted((ROOT / "skills" / "dev-loop" / "recipes").glob("*.json"))
 
 BEGIN = "<!-- contracts:begin -->"
 END = "<!-- contracts:end -->"
 
 WHEN = {"always", "optional", "if-unfamiliar", "if-findings", "if-spec", "if-repro"}
+ORCH = {"inline", "handoff"}
+ORCH_NAME = {"inline": "是", "handoff": "否"}
 ROLE_ORDER = ["entry", "spec", "design", "build", "check", "repair", "ship", "setup", "close", "orchestrator"]
 ROLE_NAME = {
     "entry": "入口", "spec": "规格", "design": "设计", "build": "构建",
@@ -50,18 +52,19 @@ def table(contracts):
         key=lambda s: (ROLE_ORDER.index(s["role"]) if s["role"] in ROLE_ORDER else 99, s["name"]),
     )
     lines = [
-        "| 角色 | 技能 | 来源 | 需要 | 产出 | 缺前提时不能声称 |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        "| 角色 | 技能 | 来源 | 需要 | 产出 | 编排器可代劳 | 缺前提时不能声称 |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for s in skills:
         produces = " + ".join(f"`{a}`" for a in s.get("produces", [])) or "—"
         lines.append(
-            "| {} | `{}` | {} | {} | {} | {} |".format(
+            "| {} | `{}` | {} | {} | {} | {} | {} |".format(
                 ROLE_NAME.get(s["role"], s["role"]),
                 s["name"],
                 s["source"],
                 needs_cell(s),
                 produces,
+                ORCH_NAME.get(s.get("orchestrator"), "?"),
                 s.get("degraded", ""),
             )
         )
@@ -79,6 +82,8 @@ def check_contracts(contracts):
         names.add(name)
         if s.get("role") not in ROLE_ORDER:
             errors.append(f"contracts: {name} 的 role 未知: {s.get('role')}")
+        if s.get("orchestrator") not in ORCH:
+            errors.append(f"contracts: {name} 的 orchestrator 未知: {s.get('orchestrator')}")
         for field in ("requires", "optional", "requiresAny", "produces"):
             for a in s.get(field, []):
                 if a not in known:
@@ -92,9 +97,11 @@ def check_recipes(contracts):
     for path in RECIPES:
         r = load(path)
         rel = path.relative_to(ROOT)
-        for field in ("schema", "name", "goal", "initial", "steps", "exit"):
+        for field in ("schema", "name", "goal", "auto", "initial", "steps", "exit"):
             if field not in r:
                 errors.append(f"{rel}: 缺少 {field}")
+        if not isinstance(r.get("auto"), bool):
+            errors.append(f"{rel}: auto 必须是 true 或 false")
         if not r.get("steps"):
             errors.append(f"{rel}: steps 为空")
             continue
@@ -104,6 +111,7 @@ def check_recipes(contracts):
             if a not in known_artifacts:
                 errors.append(f"{rel}: initial 引用了未知工件 {a}")
         by_name = {s["name"]: s for s in contracts["skills"]}
+        handoffs = []
         for i, step in enumerate(r["steps"], 1):
             name = step.get("skill")
             when = step.get("when", "always")
@@ -119,7 +127,11 @@ def check_recipes(contracts):
             any_req = skill.get("requiresAny")
             if any_req and not any(a in available for a in any_req):
                 errors.append(f"{rel}: 第 {i} 步 {name} 需要 {', '.join(any_req)} 之一")
+            if skill.get("orchestrator") == "handoff":
+                handoffs.append(name)
             available.update(skill.get("produces", []))
+        if r.get("auto") is True and handoffs:
+            errors.append(f"{rel}: auto=true 但含人工步骤: {', '.join(handoffs)}")
         if not r.get("exit"):
             errors.append(f"{rel}: 缺少 exit 条件")
     return errors, warnings
@@ -163,8 +175,10 @@ def list_recipes():
     for path in RECIPES:
         r = load(path)
         steps = " -> ".join(s["skill"] for s in r["steps"])
-        print(f"{r['name']}: {steps}")
-        print(f"  exit: {'; '.join(r['exit'])}")
+        auto = "可自动" if r.get("auto") else "需人工"
+        print(f"{r['name']} [{auto}]: {steps}")
+        if r.get("exit"):
+            print(f"  exit: {'; '.join(r['exit'])}")
 
 
 if __name__ == "__main__":

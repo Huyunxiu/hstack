@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "artifacts": {
+    "request": "待处理的问题、需求或工单",
+    "repo": "当前仓库，初始状态，不由技能产出",
+    "brief": "可执行的任务简报",
+    "spec": "完成标准与工单图",
+    "notes": "只读调研或领域笔记",
+    "diff": "相对基准的改动",
+    "findings": "归一化后的待处理问题",
+    "review-report": "Standards 与 Spec 双轴报告",
+    "audit-report": "运行面矩阵与证据阶梯",
+    "acceptance-report": "端到端验收矩阵与证据",
+    "verify-guide": "仓库级 verify-<app> 指南",
+    "pr-body": "PR 描述与 Merge Danger",
+    "summary": "收尾简报",
+    "lessons": "可落地的教训"
+  },
+  "skills": [
+    {
+      "name": "triage",
+      "source": "matt",
+      "role": "entry",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "brief"
+      ],
+      "degraded": "没有 issue tracker 时只能手工维护角色",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "grill-with-docs",
+      "source": "matt",
+      "role": "spec",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "spec"
+      ],
+      "degraded": "没有仓库可写 GLOSSARY.md 时退化为纯访谈",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "to-spec",
+      "source": "matt",
+      "role": "spec",
+      "requires": [
+        "brief"
+      ],
+      "produces": [
+        "spec"
+      ],
+      "degraded": "需求仍模糊时先回 grill-with-docs",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "to-tickets",
+      "source": "matt",
+      "role": "spec",
+      "requires": [
+        "spec"
+      ],
+      "produces": [
+        "spec"
+      ],
+      "degraded": "单点改动不必拆票",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "codebase-design",
+      "source": "matt",
+      "role": "design",
+      "requires": [],
+      "produces": [],
+      "degraded": "只给词汇，不产出工件",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "prototype",
+      "source": "matt",
+      "role": "design",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "spec"
+      ],
+      "degraded": "原型结论不等于可交付 spec",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "wayfinder",
+      "source": "matt",
+      "role": "design",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "spec"
+      ],
+      "degraded": "只适合大而模糊的范围",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "research",
+      "source": "matt",
+      "role": "design",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "brief"
+      ],
+      "degraded": "只给一手资料结论，不给实现",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "domain-modeling",
+      "source": "matt",
+      "role": "design",
+      "requires": [
+        "request"
+      ],
+      "produces": [
+        "notes"
+      ],
+      "degraded": "产出术语与 ADR，不产出代码",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "implement",
+      "source": "matt",
+      "role": "build",
+      "requiresAny": [
+        "spec",
+        "brief",
+        "request"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "没有完成标准时只能按字面实现",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "implement-spec",
+      "source": "matt",
+      "role": "build",
+      "requires": [
+        "spec"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "工单图不完整时并发会撞车",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "tdd",
+      "source": "matt",
+      "role": "build",
+      "requiresAny": [
+        "spec",
+        "brief",
+        "request"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "没有接缝约定时测试会耦合实现",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "code-review",
+      "source": "matt",
+      "role": "check",
+      "requires": [
+        "diff"
+      ],
+      "optional": [
+        "spec"
+      ],
+      "produces": [
+        "review-report",
+        "findings"
+      ],
+      "degraded": "没有 spec 时 Spec 轴标 UNCOVERED",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "audit-tests",
+      "source": "hstack",
+      "role": "check",
+      "requires": [
+        "diff"
+      ],
+      "optional": [
+        "spec"
+      ],
+      "produces": [
+        "audit-report",
+        "findings"
+      ],
+      "degraded": "没有 spec 时不能声称需求覆盖",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "accept",
+      "source": "hstack",
+      "role": "check",
+      "requires": [
+        "diff"
+      ],
+      "produces": [
+        "acceptance-report",
+        "findings"
+      ],
+      "degraded": "没有可运行的构建时只能报 BLOCKED",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "how-why",
+      "source": "hstack",
+      "role": "check",
+      "requires": [
+        "repo"
+      ],
+      "produces": [
+        "notes"
+      ],
+      "degraded": "只解释现状，不判断对错",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "deslop",
+      "source": "hstack",
+      "role": "repair",
+      "requires": [
+        "diff"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "只去噪音，不改行为",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "remediate",
+      "source": "hstack",
+      "role": "repair",
+      "requires": [
+        "findings"
+      ],
+      "optional": [
+        "diff"
+      ],
+      "produces": [
+        "diff",
+        "findings"
+      ],
+      "degraded": "没有 diff 指纹时不能声称下游裁决已作废",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "source": "matt",
+      "role": "repair",
+      "requiresAny": [
+        "request",
+        "diff"
+      ],
+      "produces": [
+        "findings"
+      ],
+      "degraded": "只定位根因，不负责修复",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "source": "matt",
+      "role": "repair",
+      "requires": [
+        "repo"
+      ],
+      "produces": [
+        "findings"
+      ],
+      "degraded": "结构性建议，不替代具体改动",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "pr",
+      "source": "matt",
+      "role": "ship",
+      "requires": [
+        "diff"
+      ],
+      "optional": [
+        "acceptance-report"
+      ],
+      "produces": [
+        "pr-body"
+      ],
+      "degraded": "没有验收证据时只能写「未验证」",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "setup-verify",
+      "source": "hstack",
+      "role": "setup",
+      "requires": [
+        "repo"
+      ],
+      "produces": [
+        "verify-guide"
+      ],
+      "degraded": "只覆盖实际跑过的路径",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "wrap-up",
+      "source": "hstack",
+      "role": "close",
+      "requires": [],
+      "produces": [
+        "summary"
+      ],
+      "degraded": "没有会话上下文时只能总结已有工件",
+      "orchestrator": "inline"
+    },
+    {
+      "name": "retro",
+      "source": "matt",
+      "role": "close",
+      "requires": [],
+      "produces": [
+        "lessons"
+      ],
+      "degraded": "只反思过程，不改代码",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "reflect",
+      "source": "hstack",
+      "role": "close",
+      "requires": [],
+      "produces": [
+        "lessons"
+      ],
+      "degraded": "写进 skill 前需要人工确认范围",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "dev-loop",
+      "source": "hstack",
+      "role": "orchestrator",
+      "requires": [
+        "request"
+      ],
+      "produces": [],
+      "degraded": "只路由，不执行",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "hstack-mode",
+      "source": "hstack",
+      "role": "orchestrator",
+      "requiresAny": [
+        "request"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "配方未定义时停在计划门",
+      "orchestrator": "handoff"
+    },
+    {
+      "name": "hstack-auto-mode",
+      "source": "hstack",
+      "role": "orchestrator",
+      "requiresAny": [
+        "request"
+      ],
+      "produces": [
+        "diff"
+      ],
+      "degraded": "没有可检查完成标准时先问一句",
+      "orchestrator": "handoff"
+    }
+  ]
+}

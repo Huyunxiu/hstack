@@ -16,6 +16,8 @@ Restate in 2 to 4 plain sentences:
 - The smallest sound change that satisfies it.
 - The explicit, checkable finish condition (pass or fail on real behavior, never "it compiles").
 
+Naming a recipe (`/hstack-mode hotfix`) makes it the plan; otherwise use `full-loop`.
+
 ## 2. Match a Playbook
 
 Pick one playbook and write its steps into your working checklist before editing any code:
@@ -61,13 +63,27 @@ Pick one playbook and write its steps into your working checklist before editing
 - **Test Behavior, Not Implementation**: assert public seam outcomes and external side effects; reject tautological or mock-heavy tests.
 - **Candor Over Sycophancy**: if an approach or requested scope adds risk without earning its keep, say so plainly with evidence.
 
-## 5. Gates and the Remediation Back-edge
+## 5. Recipes and Gates
 
-Gate verdicts describe one specific diff, so bind them to a fingerprint. Record it once gate 1 has settled the diff, and recompute it after every edit:
+The order is a recipe, not a rule. Read the recipe the user named from the `dev-loop` skill's `recipes/` folder (default `full-loop.json`; from this skill that is `../dev-loop/recipes/`) and run its steps in order.
+
+### Run the Recipe
+
+1. Record the diff fingerprint before the first judging gate, and recompute it after every edit:
 
 `git diff $(git merge-base <base> HEAD)...HEAD | shasum -a 256` (use `sha256sum` on Linux)
 
-Run the four gates in order. Gates 2 to 4 judge the diff, so run each in a subagent with a **fresh context window** so author assumptions do not leak into judgment; gate 1 is mechanical and may run inline.
+2. Evaluate each step's `when`: `always` runs; `if-findings` runs when the register holds OPEN findings; `optional` runs only when the user asked for it or the situation clearly needs it.
+3. Read the step skill's `orchestrator` field in the `dev-loop` skill's `contracts.json` (`../dev-loop/contracts.json` from this skill):
+   - `inline`: do the work yourself, using the catalog below.
+   - `handoff`: give the user the exact command and wait. Never report a handoff step as done.
+4. Stop when the recipe's `exit` conditions hold. When a step fails, apply the remediation rules.
+
+Do not add steps the recipe does not name, and do not skip an `always` step because it looks redundant.
+
+### Inline Gate Catalog
+
+Gates 2 to 4 judge the diff, so run each in a subagent with a **fresh context window** so author assumptions do not leak into judgment; gate 1 is mechanical and may run inline.
 
 1. **Diff Clean**: strip dead guards, unused shims, narrating comments, unsafe suppressions (`@ts-ignore`, `eslint-disable`), and AI prose tells; rerun typecheck, lint, and affected tests.
 2. **Two-Axis Review**: Standards and Spec as parallel fresh-context subagents. Standards findings cite the documented rule; baseline smells stay judgement calls. Spec findings quote the spec line and name what is missing, partial, or wrong. If no spec exists, mark the axis `UNCOVERED` instead of silently skipping it.
