@@ -61,3 +61,11 @@ List every real human call (omit this section if nothing waits on the user). For
 
 - Lead with the reviewer tag (`reviewed by <model>` or `self-audited`).
 - List 2 to 4 sharp risk flags pointing to specific files, checks, or skipped steps (or `No flags`).
+
+## Handoff Contract
+
+- **Consumes**: session tasks, gate verdicts (`/code-review`, `/audit-tests`, `/accept`, `/remediate`), existing visuals/proofs, and `PR Evidence Block`.
+- **Produces**: `Opening Line`, `What Happened (<100 words)`, `Decisions Waiting on You`, and fresh-context `Attention` flags.
+- **Next**:
+  - Critical unmitigated `Attention` flag before merge -> `/remediate`, then re-run invalidated gates.
+  - Completed or paused effort with rework, friction, or `Attention` flags -> `/reflect` (and `/retro` if using `mattpocock/skills`).

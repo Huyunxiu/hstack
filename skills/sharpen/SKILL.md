@@ -25,3 +25,9 @@ Include two explicit rules in the rewritten prompt:
 
 - Prototype or test any choice an experiment can settle, and recommend an option based on observed results.
 - Leave product or preference decisions that no experiment can settle for the user to choose.
+
+## Handoff Contract
+
+- **Consumes**: raw task prompt.
+- **Produces**: `Rewritten Prompt` covering expert standard, rawest primary source, specific craft, and objective proof.
+- **Next**: pass the `Rewritten Prompt` into `/how-why`, `/grill-with-docs`, `/hstack-mode`, or `/hstack-auto-mode`.

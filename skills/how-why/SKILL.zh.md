@@ -49,3 +49,9 @@ disable-model-invocation: true
 2. **How（现状机制）**：运行流程、状态归属与关键边界（附 `file:line`）。
 3. **Why（历史动机）**：起源与演进、记录事实 vs 推断 vs 未知项，以及原前提如今是否还成立。
 4. **动手前必须注意的约束**：列出改前必须守住的 3 条关键约束、不变量或回归陷阱。
+
+## 交接契约
+
+- **消费输入（Consumes）**：目标模块/文件（可选接收 `/sharpen` 的 `Rewritten Prompt` 或 `/reframe` 的 `Rewritten Description`）。
+- **产出结果（Produces）**：`Mental Model Summary`、`How`、`Why` 与 `Watch-outs Before Editing`（Top 3 关键约束）。
+- **下一步（Next）**：将 `Watch-outs Before Editing` 作为强制约束带入需求对齐（`/grill-with-docs` 或 Plan Gate）、开发实现、`/deslop`、`/code-review` 与 `/remediate`。

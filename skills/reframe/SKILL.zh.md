@@ -32,3 +32,9 @@ disable-model-invocation: true
 4. **重写后的描述**：用这组精准术语重写一遍用户的原始需求描述。
 
 每条内容都要具体实在，不凑废话；严禁编造引用或 URL。
+
+## 交接契约
+
+- **消费输入（Consumes）**：模糊的问题描述及相关仓库文件。
+- **产出结果（Produces）**：`Expert Terms`、`Neighboring Fields`、`Missing Concerns` 与 `Rewritten Description`。
+- **下一步（Next）**：将 `Rewritten Description` 与 `Missing Concerns` 传入 `/grill-with-docs`、`/how-why` 或 `/hstack-mode`。

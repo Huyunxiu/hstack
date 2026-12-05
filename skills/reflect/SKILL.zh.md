@@ -19,6 +19,7 @@ disable-model-invocation: true
    - 用户手动补充、其实 Agent 自己就能查到的上下文。
    - 被跳过或跑在错误运行面上的验证步骤。
    - 本该用到或遵守得不够到位的现有 skill。
+   - 如有下游产出则一并纳入：`/wrap-up` 的 `Attention` 风险旗标、`/audit-tests` 的 `Follow-Up Leverage`、`/accept` 的 `Uncovered Scope` / `BLOCKED` 说明，以及 `/deslop` 的约束固化建议。
 3. **过“六个月有效性”筛子**：只保留同时满足三条的候选：六个月后依然成立、能切实改变未来 Agent 的动作、目标文件里尚未写清楚。剔除一次性细节（commit SHA、数量统计、临时版本号）。
 4. **机械规则别往文档塞**：凡是能用 linter、类型系统、测试或脚本强制拦截的规则，一律分流到轨道二或 Backlog，不写成废话规则。
 5. **先审批再改文件**：整理输出三栏：
@@ -39,3 +40,9 @@ disable-model-invocation: true
    4. **文档或规则（最后兜底）**：仅把确实无法程序化判定的判断准则留给文档。
 3. **证明每条新护栏真的有效**：必须实测证明新加的 lint、类型检查或测试**在真实历史错误（或其最小复现）上会失败**，并在干净代码上通过。
 4. **维护“规则与强制手段对照表”**：如果仓库中有 `AGENTS.md` / `CLAUDE.md` 规则表，把每条规则与它的自动检查手段配对；若某条纯文档规则再次失效，按上述阶梯升级为硬检查。
+
+## 交接契约
+
+- **消费输入（Consumes）**：会话记录、`/wrap-up` 的 `Attention` 风险旗标、`/audit-tests` 的 `Follow-Up Leverage`、`/accept` 的 `Uncovered Scope` / `BLOCKED` 说明，以及 `/deslop` 的约束固化建议。
+- **产出结果（Produces）**：轨道一提案（`Accepted` / `Rejected` / `Backlog`）和/或轨道二经过实证的结构化护栏及规则对照表更新。
+- **下一步（Next）**：经批准的修改落地到 skills、仓库护栏或 `verify-<app>`，直接加固下一轮工程闭环。

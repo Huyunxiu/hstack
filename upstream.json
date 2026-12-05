@@ -27,7 +27,7 @@
       "role": "Source of the pstack skills rewritten into self-contained hstack skills. Ignore harness/pstack, a generated copy of pstack/."
     }
   ],
-  "$adaptedFrom": "Maps each hstack skill to the pstack skills it rewrites (folders under pstack/skills in cursor/plugins). Skills missing here (dev-loop, hstack-mode, hstack-auto-mode) have no upstream counterpart.",
+  "$adaptedFrom": "Maps each hstack skill to the pstack skills it rewrites (folders under pstack/skills in cursor/plugins). Skills missing here (dev-loop, hstack-mode, hstack-auto-mode, remediate) have no upstream counterpart.",
   "adaptedFrom": {
     "accept": ["principle-prove-it-works"],
     "audit-tests": ["blast-radius", "benchmark-checklist"],

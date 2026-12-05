@@ -58,3 +58,9 @@ disable-model-invocation: true
 ## 输出报告
 
 按以下条目汇报：删除的代码冗余、按文件统计的注释删除数量、保留的注释及命中的白名单条款、已实施的最小重构与抑制修复、约束固化建议，以及验证命令的原始通过输出。
+
+## 交接契约
+
+- **消费输入（Consumes）**：作用域内的 diff（`git diff <base>...HEAD` + 工作区改动）以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
+- **产出结果（Produces）**：去噪后的 diff 与 `Cleanup Report`（删除清单、抑制修复、约束固化建议与验证原始输出）。
+- **下一步（Next）**：进入 `/code-review`（或 Standards + Spec 静态审查）；将尚未固化的约束建议带入 `/reflect` 轨道二。

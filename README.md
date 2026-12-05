@@ -10,47 +10,53 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 | Command | Style | When to Use | Example |
 | :--- | :--- | :--- | :--- |
-| `/dev-loop` | Step-by-step manual router | You want full control between steps and only need to know which skill fits next | `/dev-loop I finished implementing, what next?` |
-| `/hstack-mode` | Human-gated orchestrator | You want one prompt to drive the loop, pausing at the Plan Gate before writing code | `/hstack-mode add --json output; keep text byte-identical` |
-| `/hstack-auto-mode` | Autonomous orchestrator | You have a clear checkable finish condition and want end-to-end execution through live acceptance | `/hstack-auto-mode fix retry duplicate bug and verify against sample input` |
+| `/dev-loop` | Step-by-step manual router | You want full control between steps across all 7 recipes and back-edges | `/dev-loop I finished implementing, what next?` |
+| `/hstack-mode` | Human-gated recipe orchestrator | You want one prompt to match a recipe, pause at the Plan Gate, and gate through acceptance + remediation loops | `/hstack-mode add --json output; keep text byte-identical` |
+| `/hstack-auto-mode` | Autonomous recipe orchestrator | You have a clear checkable finish condition and want end-to-end execution with automatic remediation loops | `/hstack-auto-mode fix retry duplicate bug and verify against sample input` |
 
-## Closed-Loop Workflow (Matt + hstack)
+## Closed-Loop Workflow (`mattpocock/skills` + `hstack`)
 
 ```text
-[0. Frame]      /sharpen | /reframe (hstack, optional)   Deepen shallow tasks and surface expert terms
-      │
-      ▼
-[1. Understand] /how-why (hstack)              Read-only runtime walkthrough and git/PR history
-      │
-      ▼
-[2. Align]      /grill-with-docs (matt)        Sharpen requirements into GLOSSARY.md and ADRs
-      │         (+ /wayfinder /prototype /research)
-      ▼
-[3. Build]      /to-spec -> /to-tickets -> /implement or /implement-spec (+ /tdd) (matt)
-      │         (/diagnosing-bugs for hard defects)
-      ▼
-[4. Clean]      /deslop (hstack)               Strip AI code bloat, narrating comments, and prose slop
-      │
-      ▼
-[5. Review]     /code-review (matt)            Static Standards + Spec diff review
-      │
-      ▼
-[6. Audit]      /audit-tests (hstack)          Surface match + test effectiveness + blast radius + benchmarks
-      │
-      ▼
-[7. Accept]     /accept (hstack)               Independent live end-to-end acceptance + PR proof
-      │         (run /setup-verify once per repo to generate and verify local verify-<app> guides)
-      ▼
-[8. Ship]       /pr (matt)                     Write PR body reusing verified Evidence from /accept
-      │
-      ▼
-[9. Wrap Up]    /wrap-up (hstack)              1-minute plain summary + pending calls + Attention audit
-      │
-      ▼
-[10. Evolve]    /retro (matt) + /reflect (hstack)
-                + periodic /improve-codebase-architecture (matt)
-                Turn session friction into skills and lock repeated mistakes in architecture/types/lint/tests
+  ┌────────────────────────── Evolve Feedback Loop ───────────────────────────┐
+  ▼                                                                           │
+[0. Frame]      /sharpen | /reframe (hstack, optional)                        │
+  │                                                                           │
+  ▼                                                                           │
+[1. Understand] /how-why (hstack) -> Watch-outs Before Editing                │
+  │                                                                           │
+  ▼                                                                           │
+[2. Align]      /grill-with-docs (matt or fallback) (+ /wayfinder /prototype) │
+  │             [Plan Gate in /hstack-mode]                                   │
+  ▼                                                                           │
+[3. Build]      /to-spec -> /to-tickets -> /implement + /tdd (or fallback)    │
+  │             (/diagnosing-bugs for hard defects)                           │
+  │                                                                           │
+  │   ┌─────── Gate / CI / Attention Back-Edge (/remediate, max 2x) ───────┐  │
+  ▼   ▼        Invalidates stale gates -> resumes at earliest stale step   │  │
+[4. Clean]      /deslop (hstack)                                           │  │
+  │                                                                        │  │
+  ▼                                                                        │  │
+[5. Review]     /code-review (matt or fresh-context fallback) ─────────────┤  │
+  │                                                                        │  │
+  ▼                                                                        │  │
+[6. Audit]      /audit-tests (hstack) ─────────────────────────────────────┤  │
+  │               └── Follow-Up Leverage ──┐                               │  │
+  ▼                                        ▼                               │  │
+[7. Accept]     /accept (hstack) <── /setup-verify (hstack, drift loop) ───┤  │
+  │               └── PR Evidence Block                                    │  │
+  ▼                                                                        │  │
+[8. Ship]       /pr (matt or /technical-writing fallback) ─────────────────┤  │
+  │                                                                        │  │
+  ▼                                                                        │  │
+[9. Wrap Up]    /wrap-up (hstack) -> <100w + Decisions + Attention ────────┘  │
+  │                                                                           │
+  ▼                                                                           │
+[10. Evolve]    /reflect (hstack) + /retro (matt) ────────────────────────────┘
+                Turns Attention flags, Uncovered Scope, & Follow-Up Leverage
+                into updated skills, lints, types, tests, and verify-<app>
 ```
+
+**7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. Both `/hstack-mode` and `/hstack-auto-mode` resolve sibling `SKILL.md` files on disk and include standalone fallbacks when `mattpocock/skills` is not installed.
 
 ## Skills
 
@@ -62,15 +68,16 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 | `/deslop` | Before review | Remove AI code bloat, narrating comments, unsafe suppressions, and prose slop | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
 | `/audit-tests` | After review | Audit surface match, counterfactual test effectiveness, blast radius, and benchmarks | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
 | `/accept` | Before PR | Independent live end-to-end acceptance returning verdict and PR Evidence | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
+| `/remediate` | Gate back-edge | Fix findings from gates, CI, or PR reviews at root cause and compute invalidated gates | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
 | `/setup-verify` | Repo setup / upkeep | Generate and end-to-end prove a local `verify-<app>` guide and feature map | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | Closing | Plain-language summary, decisions waiting on you, and Attention risk audit | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
 | `/reflect` | Retro & lock-in | Mine durable session learnings for skills and structurally lock repeated mistakes | [SKILL.md](skills/reflect/SKILL.md) | [SKILL.zh.md](skills/reflect/SKILL.zh.md) |
 | `/sharpen` | Thinking helper | Deepen a task to expert standards without widening scope, then rewrite the prompt | [SKILL.md](skills/sharpen/SKILL.md) | [SKILL.zh.md](skills/sharpen/SKILL.zh.md) |
 | `/reframe` | Thinking helper | Surface expert terminology and neighboring-field analogies, then rewrite the brief | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
 | `/technical-writing` | Writing & docs | Write or review docs, RFCs, READMEs, and PRs with layered clarity rules | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
-| `/dev-loop` | Loop router | Joint router across `mattpocock/skills` and `hstack` recommending the next command | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
-| `/hstack-mode` | Orchestrator | Human-gated end-to-end orchestrator (Plan Gate -> build -> verify -> wrap-up) | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
-| `/hstack-auto-mode` | Orchestrator | Autonomous end-to-end orchestrator running from goal lock through live acceptance | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
+| `/dev-loop` | Loop router | Closed-loop router mapping all stages, back-edges, recipes, and fallbacks | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
+| `/hstack-mode` | Orchestrator | Human-gated recipe orchestrator with Plan Gate, gates, remediation loops, and resume state | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+| `/hstack-auto-mode` | Orchestrator | Autonomous recipe orchestrator with Decision Trail, remediation loops, and live proof | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
 
 ## Installation and Updates
 
@@ -179,4 +186,13 @@ Clean git diff main...HEAD (including working tree changes) before review:
 2. Comments and suppressions: keep only license headers, public API docs, external dependency/platform quirks, issue/RFC constraint links, and style-only formatter ignores. Delete narrating comments and dead commented code; replace our-code surprise comments with minimal clarifying refactors; fix correctness suppressions; trace git history on constraint comments and propose type/test/lint encodings.
 3. Prose slop: strip AI filler, inflated vocabulary, decorative emojis, and vague wrap-ups.
 Re-run typecheck, lint, and affected tests, then report deletions, fixes, and verbatim check results.
+```
+
+### 6. Gate Remediation & Evidence Invalidation (`/remediate`)
+
+```text
+Triage and fix these findings at the root cause (never weaken tests or acceptance criteria; max 2 rounds on the same premise):
+1. Classify each finding: Product Defect, Missing/Weak Test, Spec Ambiguity, Environment Blocker, or Disputed Note (decline with file:line/runtime proof).
+2. Fix confirmed defects/tests/local setup cleanly and verify locally.
+3. Compute which prior gates are now stale (Clean / Review / Audit / Accept) and tell me the exact earliest gate to resume from.
 ```

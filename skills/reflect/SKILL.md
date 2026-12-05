@@ -17,6 +17,7 @@ Turn hard-won session friction into durable skill improvements and structural re
    - Context the user supplied that the agent could have fetched itself.
    - Verification steps that were skipped or ran on the wrong surface.
    - Existing skills that should have been consulted or followed more tightly.
+   - Downstream artifacts when present: `/wrap-up` `Attention` flags, `/audit-tests` `Follow-Up Leverage`, `/accept` `Uncovered Scope` or `BLOCKED` notes, and `/deslop` constraint-encoding proposals.
 3. **Apply the six-month filter**: keep a candidate only if it will still be true in six months, changes what a future agent actually does, and is not already stated clearly in the target file. Drop one-off details (commit SHAs, counts, transient versions).
 4. **Route mechanical fixes away from prose**: anything a linter, type, test, or script can enforce belongs in Track 2 or the Backlog, not as another sentence in a prompt.
 5. **Present proposals before editing**: group findings into:
@@ -37,3 +38,9 @@ When the same mistake appears twice in this repository, fix the repository so ag
    4. **Docs or rules (last resort)**: reserve steering files strictly for judgment calls that no deterministic check can express.
 3. **Prove every new guardrail**: demonstrate that each new lint, type check, or test **fails on a real historical mistake** (or scratch reproduction of it) and passes on clean code.
 4. **Maintain a Rule-to-Enforcement table**: if the repository has an `AGENTS.md` / `CLAUDE.md` rule table, pair each rule with what enforces it; if a rule has no enforcement and recurs, promote it up the ladder above.
+
+## Handoff Contract
+
+- **Consumes**: session transcript, `/wrap-up` `Attention` flags, `/audit-tests` `Follow-Up Leverage`, `/accept` `Uncovered Scope` / `BLOCKED` notes, and `/deslop` constraint-encoding proposals.
+- **Produces**: Track 1 proposals (`Accepted` / `Rejected` / `Backlog`) and/or Track 2 proven structural guardrails plus Rule-to-Enforcement updates.
+- **Next**: approved edits land in skills, repo guardrails, or `verify-<app>`, tightening the next loop cycle.

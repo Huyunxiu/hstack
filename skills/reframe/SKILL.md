@@ -30,3 +30,9 @@ If the user's description could refer to more than one distinct problem:
 4. **Rewritten Description**: rewrite the user's original description using the sharpened vocabulary.
 
 Keep every line concrete and cut padding. Never fabricate citations or URLs.
+
+## Handoff Contract
+
+- **Consumes**: fuzzy problem description and relevant repository files.
+- **Produces**: `Expert Terms`, `Neighboring Fields`, `Missing Concerns`, and `Rewritten Description`.
+- **Next**: pass `Rewritten Description` and `Missing Concerns` into `/grill-with-docs`, `/how-why`, or `/hstack-mode`.

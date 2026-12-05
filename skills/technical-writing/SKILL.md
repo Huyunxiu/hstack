@@ -58,3 +58,9 @@ Remove common AI prose tells from every doc, README, RFC, commit message, and PR
 - Remove trailing `-ing` filler clauses ("highlighting...", "ensuring..."), forced triads, `not just X, but Y` framing, decorative emojis, excessive bolding, and generic wrap-up conclusions.
 - Keep PR descriptions under a one-minute briefing; link raw logs, SHA lists, and metric tables instead of pasting them inline.
 - Verify every file path, count, and command in the document is accurate at the commit that lands it.
+
+## Handoff Contract
+
+- **Consumes**: target document, RFC, README, or PR body, plus `PR Evidence Block` from `/accept` when shaping PR descriptions.
+- **Produces**: clarity-reviewed or rewritten document with verified paths, counts, and commands.
+- **Next**: for PR descriptions -> Ship (`/pr`); for repository docs -> `/deslop` (prose check) or `/wrap-up`.

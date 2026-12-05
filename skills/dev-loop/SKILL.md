@@ -1,62 +1,87 @@
 ---
 name: dev-loop
-description: "Router mapping the full engineering closed loop combining mattpocock/skills and hstack."
+description: "Closed-loop router mapping all stages, back-edges, and recipes across mattpocock/skills and hstack."
 disable-model-invocation: true
 ---
 
 # Dev Loop
 
-Route any engineering situation to the right next step across `mattpocock/skills` and `hstack`.
+Route any engineering situation to the exact next command or feedback edge across `mattpocock/skills` and `hstack`.
 
-This is a **router**: inspect the user's current state, read the target skill's `SKILL.md` before recommending a step or shortcut, and tell the user which slash command to run next. Never invoke user-invoked skills directly via tool calls; present the command and a ready-to-send prompt so the human stays in control.
+This is a **router**: inspect the user's current state, read the target skill's `SKILL.md` before recommending a step or shortcut, and give the user the next slash command plus a ready-to-send prompt. Never invoke user-invoked skills directly via the `Skill` tool; keep the human in control.
 
 ## Entry Points
 
-- **`/dev-loop`**: step-by-step manual router (tells you what to run next; you trigger each step).
-- **`/hstack-mode`**: human-gated orchestrator (matches a playbook, pauses at the Plan Gate for confirmation, then builds and verifies).
-- **`/hstack-auto-mode`**: autonomous orchestrator (locks finish condition, runs the full loop end to end, pauses only on hard blockers or irreversible actions).
+- **`/dev-loop`**: step-by-step manual router (recommends the exact next command or back-edge).
+- **`/hstack-mode`**: human-gated recipe orchestrator (frames goal, runs the matching recipe, pauses at Plan Gate, enforces gates and remediation loops, wraps up).
+- **`/hstack-auto-mode`**: autonomous recipe orchestrator (locks checkable finish condition, executes end to end with bounded remediation loops, pauses only on hard stops).
 
-## The Full Closed Loop (`mattpocock/skills` + `hstack`)
+## The Closed Loop (`mattpocock/skills` + `hstack`)
 
-1. **Understand Existing Code** -> `/how-why` (`hstack`): read-only code mechanics and git/PR history before touching unfamiliar or legacy subsystems.
-2. **Align Intent & Domain Model** -> `/grill-with-docs` (`matt`), or `/wayfinder` for huge foggy efforts, `/prototype` to answer design questions with code, `/research` for primary-source reading.
-3. **Specify & Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` with `/tdd` (`matt`). For stubborn defects, use `/diagnosing-bugs` (`matt`).
-4. **Clean Before Review** -> `/deslop` (`hstack`): strip AI bloat, narrating comments, unsafe suppressions, and prose slop from the diff.
-5. **Static Code Review** -> `/code-review` (`matt`): two-axis Standards + Spec diff review.
-6. **Audit Test Completeness** -> `/audit-tests` (`hstack`): check surface match, counterfactual test effectiveness, blast radius evidence ladder, and benchmark validity.
-7. **Live End-to-End Acceptance** -> `/accept` (`hstack`), backed by `/setup-verify` (`hstack`) for repeatable project verification guides.
-8. **Open PR** -> `/pr` (`matt`): reuse `/accept`'s verified Evidence block.
-9. **Human Closing Briefing** -> `/wrap-up` (`hstack`): 1-minute plain summary, pending decisions, and independent Attention risk audit.
-10. **Retro & Structural Lock-in** -> `/retro` (`matt`) + `/reflect` (`hstack`), plus periodic `/improve-codebase-architecture` (`matt`).
+### Forward Chain (0 to 10)
+0. **Frame** (optional) -> `/sharpen` or `/reframe` (`hstack`): sharpen a shallow prompt or surface expert domain terms before diving in.
+1. **Understand** -> `/how-why` (`hstack`): read-only runtime mechanics and git/PR archaeology; produces `Watch-outs Before Editing`.
+2. **Align** -> `/grill-with-docs` (`matt`), plus `/wayfinder`, `/prototype`, or `/research` (`matt`): turn `Watch-outs` and goals into `GLOSSARY.md` and ADRs.
+3. **Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` + `/tdd` (`matt`), or `/diagnosing-bugs` (`matt`) for hard defects.
+4. **Clean** -> `/deslop` (`hstack`): strip AI bloat, narrating comments, unsafe suppressions, and prose slop.
+5. **Review** -> `/code-review` (`matt`): two-axis Standards + Spec diff review.
+6. **Audit** -> `/audit-tests` (`hstack`): check surface match, counterfactual test effectiveness, blast radius evidence ladder, and 7-point benchmark validity.
+7. **Accept** -> `/accept` (`hstack`), backed by `/setup-verify` (`hstack`): live end-to-end verification producing verdict and `PR Evidence Block`.
+8. **Ship** -> `/pr` (`matt`, shaped with `/technical-writing` when needed): open PR reusing `PR Evidence Block`.
+9. **Wrap Up** -> `/wrap-up` (`hstack`): <100-word summary, pending decisions, and independent fresh-context `Attention` risk audit.
+10. **Evolve** -> `/retro` (`matt`) + `/reflect` (`hstack`), plus periodic `/improve-codebase-architecture` (`matt`).
 
-## Quick Situation Router
+### Back-Edges and Feedback Loops
+- **Gate / CI / Attention Back-Edge**: any defect or gap from `/code-review`, `/audit-tests` (`Must Fix` / `INSUFFICIENT` / `UNPROVEN`), `/accept` (`FAIL` / local `BLOCKED`), `/wrap-up` critical `Attention` flags, or CI / PR reviews -> run **`/remediate`** (`hstack`) -> apply its **Evidence Invalidation Matrix** -> resume at the earliest invalidated gate (max 2 rounds per finding class before escalating).
+- **Verification Drift Loop**: `/accept` or `/audit-tests` spots stale or missing verification steps -> run **`/setup-verify`** (`hstack`, Maintain or Create Mode) -> re-run `/accept`.
+- **Evolution Feedback Loop**: `/wrap-up` `Attention` flags + `/audit-tests` `Follow-Up Leverage` + `/accept` `Uncovered Scope` + `/deslop` deferred constraint proposals -> feed into **`/reflect`** (`hstack`) + `/retro` (`matt`) to upgrade skills, lints, types, tests, and `verify-<app>` for the next cycle.
+
+## Quick Situation Router (All 14 `hstack` Skills + `matt`)
 
 | Situation | Recommended Next Command | Source |
 | :--- | :--- | :--- |
-| About to edit unfamiliar legacy code | `/how-why <target>` | `hstack` |
-| Starting a new feature or clarifying fuzzy requirements | `/grill-with-docs` | `matt` |
+| Prompt feels shallow or missing an objective bar | `/sharpen` | `hstack` |
+| Idea feels fuzzy or lacks exact domain terminology | `/reframe` | `hstack` |
+| About to edit unfamiliar or legacy code | `/how-why <target>` | `hstack` |
+| Ready to align requirements, glossary, or ADRs | `/grill-with-docs` | `matt` |
 | Hard or intermittent bug with unclear root cause | `/diagnosing-bugs` | `matt` |
-| Finished implementing; diff feels noisy or comment-heavy | `/deslop` | `hstack` |
-| Diff is clean; want Standards + Spec review | `/code-review <base>` | `matt` |
-| Tests pass, want to verify they are not false greens or missing blast radius | `/audit-tests` | `hstack` |
-| Need real running-app proof before merging or opening PR | `/accept` | `hstack` |
-| Repeating manual app-launch/test steps across PRs | `/setup-verify` | `hstack` |
-| Ready to write PR description with real evidence | `/pr` | `matt` |
-| Work finished or paused; want plain summary + decisions + risk audit | `/wrap-up` | `hstack` |
-| Session taught a lesson or same mistake happened twice | `/retro` or `/reflect` | `matt` / `hstack` |
+| Finished coding; diff has bloat, comments, or prose slop | `/deslop` | `hstack` |
+| Diff is clean; need Standards + Spec static review | `/code-review <base>` | `matt` |
+| Tests pass; need surface match, blast radius, or perf audit | `/audit-tests` | `hstack` |
+| Need live running-app acceptance proof before PR | `/accept` | `hstack` |
+| Gate, CI, PR review, or `Attention` flagged defects/gaps | `/remediate` | `hstack` |
+| Repeating manual launch/drive checks or `verify-*` drifted | `/setup-verify` | `hstack` |
+| Writing or reviewing READMEs, RFCs, technical docs, or PR text | `/technical-writing` | `hstack` |
+| Ready to open PR using `/accept`'s `PR Evidence Block` | `/pr` | `matt` |
+| Ready to brief the user + run `Attention` risk audit | `/wrap-up` | `hstack` |
+| Friction, `Attention` flags, or repeated repo mistakes occurred | `/reflect` or `/retro` | `hstack` / `matt` |
+| Want one command to run a gated or autonomous recipe end to end | `/hstack-mode` or `/hstack-auto-mode` | `hstack` |
 
-## Standalone Thinking & Writing Helpers
+## Choosing Rigor (7 Named Recipes)
 
-- **`/sharpen`** (`hstack`): when a prompt feels shallow; deepens the task to expert standards before running it.
-- **`/reframe`** (`hstack`): when an idea feels fuzzy; surfaces expert terminology and neighboring-field analogies before `/grill-with-docs`.
-- **`/technical-writing`** (`hstack`): when drafting or reviewing READMEs, RFCs, technical docs, or PR bodies.
+| Recipe | Stages to Run |
+| :--- | :--- |
+| `Tiny Change` | `/implement` (or direct edit) -> light `/deslop` -> `/code-review` -> targeted live/command check -> `/pr` / `/wrap-up` |
+| `Investigation` | `/how-why` -> `/wrap-up` (edit zero product files) |
+| `Bug Fix` | `/how-why` (if unfamiliar) -> `/diagnosing-bugs` -> fix + regression test -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up` -> `/reflect` (if tricky) |
+| `Feature` | `/how-why` -> `/grill-with-docs` -> `/to-spec` + `/to-tickets` (if multi-session) -> `/implement` (`+ /tdd`) -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up` -> `/reflect` |
+| `Refactoring` | `/how-why` -> pin observable behavior -> subtract dead code -> incremental units -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up` |
+| `Performance` | `/how-why` -> profile limiter & baseline -> optimize -> `/deslop` -> `/code-review` -> `/audit-tests` (7-point benchmark check) -> `/accept` -> `/pr` -> `/wrap-up` |
+| `Docs / Verify Setup` | Docs: verify repo paths -> `/technical-writing` -> `/deslop` (prose) -> `/wrap-up`. Verify guide: `/setup-verify` -> `/accept` |
 
-## Choosing Rigor (Skip Ceremony When Appropriate)
+## Standalone Fallbacks (When `mattpocock/skills` Is Not Installed)
 
-- **Tiny, isolated change** (typo, single obvious fix with clear local test): `/implement` -> `/code-review` -> `/accept` (or quick command check) -> `/pr`. Skip `/how-why`, `/to-spec`, and `/setup-verify`.
-- **Standard feature or non-trivial bug in existing code**: `/how-why` (if unfamiliar) -> `/grill-with-docs` -> `/implement` -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up`.
-- **Multi-session or high-risk change**: use `/to-spec` + `/to-tickets`, run `/setup-verify` once, enforce the full loop, and close with `/reflect` to lock lessons into repo guardrails.
+If a `mattpocock/skills` command above is absent, keep moving without breaking the loop:
+- Missing `/grill-with-docs`: align goal, boundaries, data shapes, and edge cases directly (update `GLOSSARY.md`/ADRs if present).
+- Missing `/diagnosing-bugs`: repro failing-before on the real surface, binary-search with runtime evidence, test shared premise after 2 failures.
+- Missing `/tdd` or `/implement`: build in small vertical red-green behavioral slices behind the public seam.
+- Missing `/code-review`: use a fresh-context read-only subagent to review `git diff <base>...HEAD` across Standards and Spec.
+- Missing `/pr` or `/retro`: apply `/technical-writing` + `/accept`'s `PR Evidence Block` for PRs, and `/reflect` for retros.
+
+## Phase Boundaries & Pausing Mid-Loop
+
+When context nears its smart limit or work spans sessions, choose explicitly at a phase boundary (`Continue`, `/clear`, `/compact`, `/handoff`, or `Subagent` for heavy reads/reviews) and write a compact **Resume State** (`Goal & Recipe | Current Stage | Completed Gates & Evidence | Open Findings/Blockers | Next Step`) before pausing.
 
 ## Output
 
-State where the user currently sits in the loop, recommend the exact next slash command (plus one optional fallback if two paths make sense), and give a one-line prompt they can paste immediately.
+State the user's current stage and recipe, name the exact next slash command (plus any triggered back-edge like `/remediate` or `/setup-verify`), and provide a ready-to-paste one-line prompt.

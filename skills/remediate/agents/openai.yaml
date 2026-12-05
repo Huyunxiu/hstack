@@ -1,0 +1,5 @@
+interface:
+  display_name: "Remediate"
+  short_description: "Fix gate or review findings at the root cause and invalidate stale evidence"
+policy:
+  allow_implicit_invocation: false

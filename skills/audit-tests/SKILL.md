@@ -87,3 +87,12 @@ Flag manual checks or one-off commands used during development that should be ca
 4. **Test Gaps (Prioritized)**: split into **Must Fix Before Merge** and **Follow-Up Leverage**. For each gap, state what real bug could slip through and the cheapest test or check that catches it.
 
 Hard rule: never mark an unexecuted command as passed, and cite only observed files, lines, and command outputs.
+
+## Handoff Contract
+
+- **Consumes**: cleaned diff (`git diff <base>...HEAD`), originating requirement or spec, and `Watch-outs Before Editing` from `/how-why` if present.
+- **Produces**: `Verdict` (`PASS` / `PASS WITH GAPS` / `INCONCLUSIVE` / `INSUFFICIENT`), `Surface Coverage Table`, `Core Safety Facts`, and `Test Gaps` (`Must Fix Before Merge` + `Follow-Up Leverage`).
+- **Next**:
+  - `PASS` (or `PASS WITH GAPS` with zero Must-Fix items) -> `/accept`.
+  - `PASS WITH GAPS` (with `Must Fix Before Merge`), `INCONCLUSIVE`, or `INSUFFICIENT` -> `/remediate`, then re-run invalidated gates.
+  - `Follow-Up Leverage` naming repeatable manual checks -> `/setup-verify` or `/reflect` Track 2.

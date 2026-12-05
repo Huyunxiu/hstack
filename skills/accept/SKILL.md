@@ -53,5 +53,15 @@ Exercise the modified application as an independent end user and produce verifia
    - `BLOCKED`: core paths could not run live due to stated environment or prerequisite blockers.
 2. **Acceptance Matrix**: Item | Category | Status (`PASS` / `FAIL` / `BLOCKED`) | Action & Captured Proof.
 3. **Findings** (if any, ordered `Blocker` then `Minor`): expected behavior, actual behavior, minimal reproduction steps, and raw error/output evidence.
-4. **Uncovered Scope**: state honestly what this run did not cover and why.
+4. **Uncovered Scope**: state honestly what this run did not cover and why, including any observed drift or missing coverage in local `verify-<app>` guides.
 5. **PR Evidence Block**: a concise Before / After (or live command output) snippet ready to paste into `/pr`.
+
+## Handoff Contract
+
+- **Consumes**: originating requirement or spec, `git diff <base>...HEAD`, local `verify-<app>` guide (if present), and `Surface Coverage Table` from `/audit-tests`.
+- **Produces**: `Acceptance Verdict` (`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`), `Acceptance Matrix`, `Findings`, `Uncovered Scope` (including any `verify-<app>` drift), and `PR Evidence Block`.
+- **Next**:
+  - `PASS` or `PASS+NOTES` -> `/pr` (reuse `PR Evidence Block`) and `/wrap-up`.
+  - `FAIL` -> `/remediate`, then re-run invalidated gates.
+  - `BLOCKED` -> fix local prerequisites via `/remediate` or escalate missing external prerequisites via `/wrap-up`.
+  - Stale or missing `verify-<app>` guide -> `/setup-verify` (Maintain or Create Mode), then re-run `/accept`.

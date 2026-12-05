@@ -63,3 +63,11 @@ disable-model-invocation: true
 
 - 首行标注审计者来源（`reviewed by <模型名>` 或 `self-audited`）。
 - 列出 2 到 4 条精准指向具体文件、检查项或跳过步骤的风险盯防点（或 `No flags`）。
+
+## 交接契约
+
+- **消费输入（Consumes）**：本次会话任务列表、各门禁结论（`/code-review`、`/audit-tests`、`/accept`、`/remediate`）、已有截图/证据以及 `PR Evidence Block`。
+- **产出结果（Produces）**：`开场一句话`、`发生了什么（<100 字）`、`待你拍板的事项` 与独立视角的 `Attention` 风险旗标。
+- **下一步（Next）**：
+  - 存在合入前必须化解的高危 `Attention` 旗标 -> `/remediate`，按矩阵重跑失效门禁。
+  - 任务完成或暂停且出现返工、摩擦或 `Attention` 旗标 -> `/reflect`（配合 `/retro` 如已安装）。

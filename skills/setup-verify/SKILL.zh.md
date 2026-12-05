@@ -64,3 +64,11 @@ disable-model-invocation: true
 2. **源码核对功能地图**：检查索引是否有遗漏或死链。若功能较多，可并发拉起多个**全新上下文窗口（fresh context window）**的只读 subagent（每个功能一个）对照源码核对入口并标出文档漂移。
 3. **执行一轮完整实测**：Launch、开测前与失败后均跑 Doctor、逐一实跑已登记功能、留存证据并清理现场（保留证据）。确实因前提缺失无法触达的功能标为 `BLOCKED`，写明缺失的前置条件与尝试过的路径。
 4. **输出结论**：`clean`（全覆盖且无漂移）、`changed`（已修正指南或脚本并实跑复验通过）或 `blocked`（写明阻塞原因或发现的产品回归）。
+
+## 交接契约
+
+- **消费输入（Consumes）**：目标仓库源码、现有 `verify-*` 指南（Maintain Mode），以及 `/accept` 或 `/audit-tests` 标出的指南漂移或 `Follow-Up Leverage`。
+- **产出结果（Produces）**：经过端到端实跑证明的 `.agents/skills/verify-<app>/SKILL.md`、`features/` 功能地图与结论（`clean` / `changed` / `blocked`）。
+- **下一步（Next）**：
+  - `clean` 或 `changed` -> `/accept` 按新指南验收当前分支改动。
+  - `blocked`（产品回归）-> `/remediate` 修复产品缺陷后再重跑 `/setup-verify` 或 `/accept`。

@@ -1,0 +1,65 @@
+---
+name: remediate
+description: "Fix findings from review, test audit, live acceptance, Attention flags, CI, or PR reviews and compute which gates must re-run."
+disable-model-invocation: true
+---
+
+# Remediate
+
+Close the loop after any gate or review failure by fixing findings at the root cause, refusing criterion weakening, and computing which prior verification evidence is now stale.
+
+## Accepted Finding Sources
+
+- `/code-review` (Standards or Spec violations)
+- `/audit-tests` (`Must Fix Before Merge` items or `UNPROVEN` core premises)
+- `/accept` (`FAIL` or locally fixable `BLOCKED` findings)
+- `/wrap-up` (critical `Attention` flags raised before merge)
+- CI check failures and PR review or bot comments
+
+## Rules
+
+1. **Fix at the root cause**: address the underlying defect, gap, or missing boundary check. Never weaken assertions, relax acceptance criteria, silence type or lint rules, or add symptom-only guards for impossible states.
+2. **Respect prior constraints**: keep `Watch-outs Before Editing` from `/how-why` (if present) in force and scope edits strictly to confirmed findings.
+3. **Retry budget and Premise Attack**: allow at most 2 remediation rounds on the same gate or finding class. If two fixes fail on the same premise, stop patching, write that shared premise down explicitly, and run a minimal direct test against it before attempting anything else. If the premise holds false or remains blocked, stop cleanly and escalate to the user.
+
+## Steps
+
+### 1. Triage Every Finding
+
+Classify each incoming item into one of five classes before editing:
+
+- **`Product Defect`**: real bug, wrong behavior, or unmet requirement -> apply the smallest root-cause fix plus a focused behavioral regression test.
+- **`Missing or Weak Test`**: false-green test, tautological assertion, excessive mocking, or unverified blast radius contract -> add or tighten a behavioral test or executable L4 script.
+- **`Spec or Design Ambiguity`**: requirements conflict, unclear priority, or a product/UX tradeoff no experiment can settle -> stop and escalate to the user (or Alignment) instead of guessing.
+- **`Environment or Prerequisite Blocker`**: stale build, missing local seed/env var, or drifted `verify-<app>` guide -> fix local setup or route guide drift to `/setup-verify` (Maintain Mode); escalate external credentials, permissions, or third-party access.
+- **`Non-Blocking Note or Disputed Comment`**: low-value style nit or mistaken review/bot comment -> decline explicitly with `file:line` or runtime evidence instead of adding churn.
+
+### 2. Apply Fixes and Local Checks
+
+- Implement minimal root-cause changes for confirmed `Product Defect`, `Missing or Weak Test`, and local `Environment or Prerequisite Blocker` items.
+- Run typecheck, linter, targeted behavioral tests, and the failing reproduction (if applicable) to confirm every addressed finding passes locally.
+
+### 3. Compute Evidence Invalidation Matrix (Mandatory)
+
+Determine which earlier gates became stale based on the actual files touched:
+
+| What Changed | Invalidated Gates | Earliest Re-run Entry Point |
+| :--- | :--- | :--- |
+| Product code changed (with or without tests/docs) | `Clean` (`/deslop`), `Review` (`/code-review`), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Start at `Clean` (`/deslop`) |
+| Only test files changed | `Clean` (touched test files), `Audit` (`/audit-tests`); plus `Accept` (`/accept`) only if fixtures or runtime harnesses changed | Start at `Clean` (scoped to tests) -> `Audit` |
+| Only docs or PR text changed | `Clean` (prose), `Review` (docs); plus `Accept` (`/accept`) only if runnable commands or guides changed | Start at `Clean` (prose) -> `Review` |
+| Only local `verify-<app>` guide changed | Guide proof only | Run `/setup-verify` (Maintain Mode) -> `Accept` |
+| Only environment or prerequisite changed (zero repo edits) | Previous blocked/stale live run | Re-run `Accept` (`/accept`) only |
+
+## Output Format (`Remediation Report`)
+
+1. **Findings Table**: Finding | Source | Class | Action Taken or Evidence-Backed Decline | Verification Output.
+2. **Files Changed**: grouped by category (product / tests / docs / verify guide / none).
+3. **Invalidated Gates & Re-run Entry Point**: exact gates invalidated by the matrix above and the single step to resume from.
+4. **Round Counter & Escalations**: current round (`1/2` or `2/2` per gate/finding class), any Premise Attack result, and any item waiting on human judgment or external access.
+
+## Handoff Contract
+
+- **Consumes**: findings from `/code-review`, `/audit-tests`, `/accept`, critical `/wrap-up` `Attention` flags, CI, or PR reviews, plus `Watch-outs Before Editing` from `/how-why` if present.
+- **Produces**: `Remediation Report` with `Invalidated Gates` and `Re-run Entry Point`.
+- **Next**: resume the loop from the stated `Re-run Entry Point`; if `Round Counter` hits `2/2` on the same premise or an external/spec blocker remains, stop cleanly and surface to the user via `/wrap-up`.

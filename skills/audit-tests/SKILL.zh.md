@@ -89,3 +89,12 @@ disable-model-invocation: true
 4. **测试缺口清单（按优先级排序）**：分为**合并前必须补齐**与**后续工程杠杆**两栏。每条说明会漏掉什么真 bug，以及能抓到该 bug 的最便宜具体测试/检查方式。
 
 硬性约束：没有实际运行并亲眼看到输出的命令严禁标为通过；只陈述实际读取过的文件、行号与命令输出。
+
+## 交接契约
+
+- **消费输入（Consumes）**：去噪后的 diff（`git diff <base>...HEAD`）、原始需求/规格以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
+- **产出结果（Produces）**：`Verdict`（`PASS` / `PASS WITH GAPS` / `INCONCLUSIVE` / `INSUFFICIENT`）、`Surface Coverage Table`、`Core Safety Facts` 与 `Test Gaps`（`Must Fix Before Merge` + `Follow-Up Leverage`）。
+- **下一步（Next）**：
+  - `PASS`（或不含 Must-Fix 项的 `PASS WITH GAPS`）-> `/accept`。
+  - 存在 `Must Fix Before Merge` 的 `PASS WITH GAPS`、`INCONCLUSIVE` 或 `INSUFFICIENT` -> `/remediate`，按矩阵重跑失效门禁。
+  - `Follow-Up Leverage` 中提炼出的可重复手工检查 -> `/setup-verify` 或 `/reflect` 轨道二。

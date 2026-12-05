@@ -20,7 +20,7 @@ All skills in this repository are user-invoked:
 - Set `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
 - Write `description` as a concise human-facing one-line summary without trigger lists.
 
-This keeps permanent context load at zero and prevents hijacking `mattpocock/skills` auto-invocation. When referencing sibling user-invoked skills from `mattpocock/skills` or `hstack` (such as `/code-review`, `/pr`, `/retro`, `/setup-verify`), phrase them as instructions for the human to run rather than `Skill` tool calls.
+This keeps permanent context load at zero and prevents hijacking `mattpocock/skills` auto-invocation. When referencing sibling user-invoked skills (`mattpocock/skills` or `hstack`), `dev-loop` phrases them as commands for the human to run, while orchestrators (`hstack-mode`, `hstack-auto-mode`) resolve and read the installed `SKILL.md` files on disk (with inline fallbacks) instead of calling the `Skill` tool on user-invoked skills.
 
 ## Core Engineering Rules
 
@@ -28,6 +28,7 @@ This keeps permanent context load at zero and prevents hijacking `mattpocock/ski
 2. **Name hygiene**: Never collide with skill names in `mattpocock/skills` (`ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `retro`, `diagnosing-bugs`, `research`, `prototype`, `wayfinder`, `triage`, `improve-codebase-architecture`, `handoff`, `grill-me`, `grilling`, `domain-modeling`, `codebase-design`, `teach`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents`, `setup-matt-pocock-skills`).
 3. **Fresh context for subagents**: Whenever a skill dispatches a subagent for review, audit, acceptance, or exploration, state explicitly to start it with a fresh context window so author assumptions do not leak into the check.
 4. **Prose quality**: Keep steps concrete with verifiable completion criteria. Avoid filler, AI tells, and em-dashes.
+5. **Closed-loop contracts**: Every leaf skill defines a `## Handoff Contract` (`Consumes`, `Produces`, `Next`), and gate or review failures route through `/remediate` with explicit evidence invalidation rather than ad-hoc retries.
 
 ## Upstream Sources
 

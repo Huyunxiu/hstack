@@ -27,3 +27,9 @@ disable-model-invocation: true
 
 - 凡是能靠实验验证的方案选择，先做小原型或实测对比，再基于实测结果给出推荐选项。
 - 无法靠实验决定的产品取舍或个人偏好，保留给用户来拍板。
+
+## 交接契约
+
+- **消费输入（Consumes）**：原始任务提示词。
+- **产出结果（Produces）**：包含专家标准、最原始一手材料、具体方法与客观判定依据的 `Rewritten Prompt`。
+- **下一步（Next）**：将 `Rewritten Prompt` 直接传入 `/how-why`、`/grill-with-docs`、`/hstack-mode` 或 `/hstack-auto-mode`。

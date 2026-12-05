@@ -55,5 +55,15 @@ disable-model-invocation: true
    - `BLOCKED`：因明确的环境或前置条件阻塞，核心路径未能完成真实运行态验收。
 2. **验收结果明细表**：验收项 | 类别 | 状态（`PASS` / `FAIL` / `BLOCKED`） | 实测动作与留存证据。
 3. **发现的问题**（如有，按 `Blocker` 在前、`Minor` 在后排序）：预期行为、实际表现、最小复现步骤与原始报错/输出证据。
-4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因。
+4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因，并点明本地 `verify-<app>` 指南中发现的任何漂移或覆盖缺口。
 5. **可直接贴进 PR 的 Evidence 摘要**：整理成简短的 Before / After（或关键实测输出）片段，方便直接放进 `/pr`。
+
+## 交接契约
+
+- **消费输入（Consumes）**：原始需求或规格、`git diff <base>...HEAD`、本地 `verify-<app>` 指南（如有），以及 `/audit-tests` 的 `Surface Coverage Table`。
+- **产出结果（Produces）**：`Acceptance Verdict`（`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`）、`Acceptance Matrix`、`Findings`、`Uncovered Scope`（含 `verify-<app>` 漂移）与 `PR Evidence Block`。
+- **下一步（Next）**：
+  - `PASS` 或 `PASS+NOTES` -> `/pr`（复用 `PR Evidence Block`）与 `/wrap-up`。
+  - `FAIL` -> `/remediate`，按矩阵重跑失效门禁。
+  - `BLOCKED` -> 本地前提缺失走 `/remediate`，外部权限/资源缺失交 `/wrap-up` 上报。
+  - 发现 `verify-<app>` 过时或缺失 -> `/setup-verify`（Maintain 或 Create Mode），完成后重跑 `/accept`。

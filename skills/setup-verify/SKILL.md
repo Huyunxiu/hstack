@@ -62,3 +62,11 @@ Fix any failure in the guide and re-run Cleanup after failed attempts so no stra
 2. **Audit feature map vs source**: check the index for missing or dead entries. If the map has multiple features, spawn parallel read-only subagents with **fresh context windows** (one per feature) to verify entry points and flag doc drift.
 3. **Run one live pass**: Launch, Doctor before driving (and after any failure), exercise every mapped feature, capture proof, and clean up without deleting proof. Mark genuinely unreachable features `BLOCKED` with the exact missing prerequisite and attempted route.
 4. **Report verdict**: `clean` (full coverage, no drift), `changed` (proven guide or helper corrections applied and re-verified live), or `blocked` (names the exact blocker or product regression found).
+
+## Handoff Contract
+
+- **Consumes**: repository codebase, existing `verify-*` guide (Maintain Mode), and guide drift or `Follow-Up Leverage` flagged by `/accept` or `/audit-tests`.
+- **Produces**: end-to-end proven `.agents/skills/verify-<app>/SKILL.md`, `features/` map, and verdict (`clean` / `changed` / `blocked`).
+- **Next**:
+  - `clean` or `changed` -> `/accept` to verify branch changes using the updated guide.
+  - `blocked` (product regression) -> `/remediate` to fix the product defect before re-running `/setup-verify` or `/accept`.

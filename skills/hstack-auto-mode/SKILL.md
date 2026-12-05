@@ -1,54 +1,83 @@
 ---
 name: hstack-auto-mode
-description: "Autonomous end-to-end orchestrator that plans, builds, audits tests, runs live acceptance, and reports."
+description: "Autonomous recipe orchestrator: lock finish condition, build, gate with remediation loops, and report."
 disable-model-invocation: true
 ---
 
 # hstack Auto Mode
 
-Autonomous end-to-end orchestrator. Given a goal and checkable finish condition, execute the full engineering loop without stopping at routine planning gates, while enforcing all verification gates and irreversible-action rails.
+Autonomous end-to-end orchestrator. Lock a checkable finish condition, run the matching named recipe across `hstack` and `mattpocock/skills` (with built-in fallbacks), enforce verification gates with bounded remediation back-edges, pause only on hard stops, and deliver an auditable briefing.
 
 ## 1. Lock the Finish Condition
 
-Before writing code, restate:
+Before touching any file, restate:
 
 - The goal and smallest sound scope.
-- Concrete, executable pass/fail checks that define done (real command outputs, persisted state, or live UI behavior).
+- Concrete, executable pass/fail checks that define done (command outputs, persisted readback, or live UI behavior).
 
-If the prompt gives no checkable outcome and none can be inferred safely from the repo or spec, ask one short clarifying question before starting. Otherwise begin execution immediately.
+If the prompt gives no checkable outcome and none can be inferred safely from the repo or spec, ask one short clarifying question before starting. Otherwise start immediately.
 
-## 2. Autonomous Playbook Execution
+## 2. Select & Run a Named Recipe Autonomously
 
-Select the matching playbook (Investigation, Bug Fix, Feature, or Refactoring) and put its steps into your checklist:
+Match one recipe, copy its stages into your checklist, and proceed across all reversible steps without pausing at a routine Plan Gate:
 
-- **Investigation (Read-Only)**: trace runtime mechanics (`file:line`) and git/PR history (facts vs inferences vs unknowns); edit nothing.
-- **Bug Fix**: reproduce failing-before on the real surface -> binary-search root cause with runtime evidence (if two fixes fail on one premise, test the premise directly) -> apply smallest fix + focused regression test -> verify passing-after on the same surface -> run Verification Gates.
-- **Feature**: trace subsystem, `GLOSSARY.md`, and ADRs (in a read-only subagent with a **fresh context window** for large areas) -> pick data shape and seam -> settle open technical forks by building a quick prototype or experiment instead of asking -> build in small vertical TDD slices -> run Verification Gates.
-- **Refactoring**: pin observable behavior before moving code -> subtract dead code before adding -> restructure in small verifiable units -> prove parity after each unit -> run Verification Gates.
+| Recipe | Stages Executed |
+| :--- | :--- |
+| `Tiny Change` | Build -> Clean (light) -> Review (quick) -> Targeted Live/Command Check -> Wrap Up |
+| `Investigation` | Understand (`how-why`) -> Wrap Up (strictly read-only) |
+| `Bug Fix` | Understand (if unfamiliar) -> Repro & Root Cause (`diagnosing-bugs` fallback) -> Fix + Regression Test -> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
+| `Feature` | Understand (`how-why`) -> Inline/Doc Alignment + Prototype Technical Forks -> Build (TDD slices; `to-spec` + `to-tickets` if multi-step) -> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
+| `Refactoring` | Understand -> Pin behavior -> Subtract dead weight -> Incremental units + parity checks -> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
+| `Performance` | Understand -> Profile limiter + baseline -> Optimize -> Clean -> Review -> Audit (7-point benchmark check) -> Accept (E2E check) -> Wrap Up -> Evolve Check |
+| `Docs / Verify Setup` | Docs: Understand (verify real paths) -> `technical-writing` -> Clean (prose) -> Verify links/commands -> Wrap Up. Harness: `setup-verify` (proven E2E) -> Wrap Up |
 
-Proceed autonomously across all reversible work without pausing at a routine Plan Gate. For multi-step or long runs, maintain a concise **Decision Trail** (Phase | Decision | Why | Evidence Pointer | Result) so the user can audit choices quickly.
+Settle open technical forks with quick throwaway experiments in scratch space instead of asking the user. For multi-step or long runs, maintain a compact **Decision Trail** (`Phase | Decision | Why | Evidence Pointer | Result`).
 
-## 3. Non-Negotiable Verification Gates
+## 3. Skill Resolution & Standalone Fallbacks
 
-Autonomy never skips verification. Before reporting completion, run all three checks using **fresh context window** subagents where supported:
+Never call the `Skill` tool on user-invoked skills. Resolve each step's `SKILL.md` on disk (`../<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`) and follow its full checklist and `Handoff Contract`.
 
-1. **Diff Cleanup**: strip impossible-state guards, dead shims, narrating comments, unsafe suppressions, and AI prose tells; rerun typecheck, lint, and affected tests.
-2. **Test Effectiveness and Blast Radius Audit**: verify surface match, check key tests for tautologies or implementation coupling, trace non-grep contracts (wire JSON, DB schema, lifecycle, downstream callers), and verify the 1 to 2 core safety premises by running real code (`L4`). Apply 7-point benchmark vetting to any perf claim. Mark unverified premises `UNPROVEN`.
-3. **Independent Live Acceptance**: verify the running artifact matches current branch changes (Doctor check), drive core flows, edge cases, persisted side effects, and adjacent regressions via real user entry points only (reusing any local `verify-*` guide), clean up only processes you started while preserving proof artifacts, and record `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
+Run independent read-only stages (`how-why`, `deslop` Phase 1, `code-review`, `audit-tests`, `accept`, and `wrap-up` Attention) in subagents with a **fresh context window**, passing the resolved `SKILL.md` path, diff/spec pointers, and `Watch-outs Before Editing`.
 
-## 4. Safety Rails and Escape Hatch
+When a paired skill (`mattpocock/skills`) is missing locally, use its inline fallback:
 
-- **Never relax the finish condition**: do not weaken assertions, skip checks, or redefine failure as success.
-- **Fail closed**: report unverified checks as `INCONCLUSIVE` and unreachable paths as `BLOCKED`.
-- **Pause only for hard stops**: stop before irreversible external actions unless explicitly pre-authorized in the prompt (force-pushing shared branches, production deploys, destructive data deletion, sending external messages, or missing credentials), or product tradeoffs no experiment can settle.
-- **Dead-end escape hatch**: if two or more serious attempts fail and the root cause or environment remains blocked, stop cleanly, revert unproductive scratch edits, and report what was tried, what was ruled out, and the exact blocker.
+| Missing Skill | Inline Fallback Behavior |
+| :--- | :--- |
+| `grill-with-docs` | Align goal, invariants, data shapes, and edge cases from repo/spec; update `GLOSSARY.md` or ADRs if present. |
+| `diagnosing-bugs` | Capture failing-before repro on real surface, binary-search with runtime evidence, and test shared premise directly after 2 failed fixes. |
+| `tdd` / `implement` | Implement in vertical red-green behavioral slices behind the public seam. |
+| `code-review` | Fresh-context read-only subagent reviewing `git diff <base>...HEAD` across **Standards** and **Spec** (including `Watch-outs Before Editing`). |
+| `pr` | Draft a <1-minute PR body with `technical-writing` clarity rules and `accept`'s `PR Evidence Block` (do not push or open PR without pre-authorization). |
+| `retro` | Include concrete `reflect` Track 1 / Track 2 proposals in the closing Evolve Trigger. |
 
-## 5. Closing Delivery
+## 4. Non-Negotiable Gates & Remediation Back-Edge
+
+Autonomy never skips verification. Run the recipe's required gates in order:
+
+`Clean` (`deslop`) -> `Review` (`code-review` or fallback) -> `Audit` (`audit-tests`) -> `Accept` (`accept`)
+
+If any gate fails (`Review` finds defects, `Audit` returns `INSUFFICIENT` / `UNPROVEN` core premise / Must-Fix gaps, `Accept` returns `FAIL` or locally fixable `BLOCKED`, or pre-delivery `Attention` spots a critical risk):
+
+1. Invoke `remediate` (`../remediate/SKILL.md`), fix root causes without weakening criteria, and compute the **Evidence Invalidation Matrix**.
+2. Re-run automatically from the **earliest invalidated gate** (`Clean`, `Review`, `Audit`, or `Accept`). Never reuse stale gate verdicts after edits.
+3. If `Accept` or `Audit` finds `verify-<app>` drift, run `setup-verify` (Maintain Mode) and re-run `Accept`.
+4. **Loop Guard (max 2 rounds)**: stop patching after 2 failed remediation rounds on the same gate or finding class, execute a direct Premise Attack test, and if still failing or blocked, trigger the Escape Hatch below.
+
+## 5. Safety Rails, Escape Hatch & Resume State
+
+- **Never relax the finish condition**: do not weaken assertions, skip gates, or redefine failure as success.
+- **Fail closed**: mark unverified checks `INCONCLUSIVE` and unreachable paths `BLOCKED`.
+- **Pause only for hard stops**: stop before irreversible external actions unless explicitly pre-authorized in the prompt (pushing shared branches, force-pushing, opening/merging PRs, deploying, destructive data deletion, sending external messages, or missing credentials), or unresolvable product tradeoffs.
+- **Dead-end escape hatch**: if two serious remediation attempts fail and the root cause or environment stays blocked, stop cleanly, revert unproductive scratch edits, and report what was tried, what was ruled out, and the exact blocker.
+- **Resume State on any stop**: whenever stopping on a hard blocker, irreversible action, or context limit, output a compact **Resume State** block (`Goal & Recipe | Current Stage | Completed Gates & Evidence | Open Findings/Blockers | Next Action`).
+
+## 6. Closing Delivery & Evolve Trigger
 
 Deliver:
 1. **Verdict**: `PASS`, `PASS+NOTES`, `FAIL`, or `BLOCKED`.
-2. **Plain Summary (<100 words)**: user-facing outcome, bugs caught and fixed along the way, and visuals/screenshots if produced.
-3. **Decision Trail** (for multi-step runs): compact table of key forks, reasons, evidence pointers, and outcomes.
-4. **Live Proof & PR Evidence Block**: exact commands, outputs, or artifact paths ready to paste into a PR.
+2. **Plain Summary (<100 words)**: user-facing outcome, bugs caught and fixed along the way, and existing visuals/screenshots.
+3. **Decision Trail** (for multi-step runs): compact table of key choices, reasons, evidence pointers, and outcomes.
+4. **Live Proof & PR Evidence Block**: exact commands, outputs, or artifact paths ready to paste into `/pr`.
 5. **Decisions Waiting on You**: any irreversible step or product call remaining (with recommendation, impact, evidence, and risk).
-6. **Attention**: 2 to 4 concrete risk flags from an independent fresh-context audit of actual session work and evidence (or `No flags`).
+6. **Attention**: 2 to 4 concrete risk flags from an independent **fresh context window** audit of actual session work and evidence (or `No flags`).
+7. **Evolve Trigger (Conditional)**: if any remediation round ran, `Attention` flags are non-empty, `Follow-Up Leverage` or `Uncovered Scope` exists, or `verify-<app>` drifted, end with a ready-to-send `/reflect` (and `/setup-verify` if needed) prompt pre-loaded with those findings.
