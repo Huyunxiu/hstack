@@ -57,6 +57,7 @@ disable-model-invocation: true
 3. **发现的问题**（如有，按 `Blocker` 在前、`Minor` 在后排序）：预期行为、实际表现、最小复现步骤与原始报错/输出证据。
 4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因，并点明本地 `verify-<app>` 指南中发现的任何漂移或覆盖缺口。
 5. **可直接贴进 PR 的 Evidence 摘要**：整理成简短的 Before / After（或关键实测输出）片段，方便直接放进 `/pr`。
+6. **下一步建议（Recommended Next Step）**：根据 `Acceptance Verdict` 点明精确的下一跳 slash command（`PASS` / `PASS+NOTES` 走 `/pr` + `/wrap-up`；`FAIL` 或本地可解 `BLOCKED` 走 `/remediate`；`verify-<app>` 漂移走 `/setup-verify`；外部阻塞走 `/wrap-up`），并提供一行引用具体发现或 `PR Evidence Block` 的粘贴即用提示词。
 
 ## 交接契约
 

@@ -57,6 +57,7 @@ Determine which earlier gates became stale based on the actual files touched:
 2. **Files Changed**: grouped by category (product / tests / docs / verify guide / none).
 3. **Invalidated Gates & Re-run Entry Point**: exact gates invalidated by the matrix above and the single step to resume from.
 4. **Round Counter & Escalations**: current round (`1/2` or `2/2` per gate/finding class), any Premise Attack result, and any item waiting on human judgment or external access.
+5. **Recommended Next Step**: name the exact slash command for `Re-run Entry Point` (or `/wrap-up` if `Round Counter` hits `2/2` on the same premise or an external/spec blocker remains) and provide one paste-ready prompt naming the exact changed files or checks to re-verify.
 
 ## Handoff Contract
 

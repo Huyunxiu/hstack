@@ -41,6 +41,10 @@ disable-model-invocation: true
 3. **证明每条新护栏真的有效**：必须实测证明新加的 lint、类型检查或测试**在真实历史错误（或其最小复现）上会失败**，并在干净代码上通过。
 4. **维护“规则与强制手段对照表”**：如果仓库中有 `AGENTS.md` / `CLAUDE.md` 规则表，把每条规则与它的自动检查手段配对；若某条纯文档规则再次失效，按上述阶梯升级为硬检查。
 
+## 下一步建议（Recommended Next Step）
+
+末尾固定输出**下一步建议**：给出明确的用户确认答复形式或后续命令（如围绕验证基建落地 `/setup-verify`，或在已批准的技能与仓库护栏落地后开启下一轮开发闭环）。
+
 ## 交接契约
 
 - **消费输入（Consumes）**：会话记录、`/wrap-up` 的 `Attention` 风险旗标、`/audit-tests` 的 `Follow-Up Leverage`、`/accept` 的 `Uncovered Scope` / `BLOCKED` 说明，以及 `/deslop` 的约束固化建议。

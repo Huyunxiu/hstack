@@ -30,6 +30,7 @@ disable-model-invocation: true
    - 有哪些好用的术语值得借回当前问题。
 3. **被遗漏的关键点**：点出用户没提、但这个问题下必须关心的核心边界、不变量或常见陷阱。
 4. **重写后的描述**：用这组精准术语重写一遍用户的原始需求描述。
+5. **下一步建议（Recommended Next Step）**：点明精确的下一跳 slash command（`/grill-with-docs`、`/how-why` 或 `/hstack-mode`），并提供一行融入 `Rewritten Description` 与 `Missing Concerns` 的粘贴即用提示词。
 
 每条内容都要具体实在，不凑废话；严禁编造引用或 URL。
 

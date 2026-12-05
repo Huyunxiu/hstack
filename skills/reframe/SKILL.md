@@ -28,6 +28,7 @@ If the user's description could refer to more than one distinct problem:
    - Which useful terms carry back into this work.
 3. **Missing Concerns**: name the critical edge cases, invariants, or failure modes the user did not mention but should care about.
 4. **Rewritten Description**: rewrite the user's original description using the sharpened vocabulary.
+5. **Recommended Next Step**: name the exact next slash command (`/grill-with-docs`, `/how-why`, or `/hstack-mode`) and provide one paste-ready prompt using `Rewritten Description` and `Missing Concerns`.
 
 Keep every line concrete and cut padding. Never fabricate citations or URLs.
 

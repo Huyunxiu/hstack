@@ -39,6 +39,10 @@ When the same mistake appears twice in this repository, fix the repository so ag
 3. **Prove every new guardrail**: demonstrate that each new lint, type check, or test **fails on a real historical mistake** (or scratch reproduction of it) and passes on clean code.
 4. **Maintain a Rule-to-Enforcement table**: if the repository has an `AGENTS.md` / `CLAUDE.md` rule table, pair each rule with what enforces it; if a rule has no enforcement and recurs, promote it up the ladder above.
 
+## Recommended Next Step
+
+End with **Recommended Next Step**: state the exact approval reply or follow-up command (`/setup-verify` for verification-guide leverage, or the first command of the next loop cycle once approved skill edits and repo guardrails land).
+
 ## Handoff Contract
 
 - **Consumes**: session transcript, `/wrap-up` `Attention` flags, `/audit-tests` `Follow-Up Leverage`, `/accept` `Uncovered Scope` / `BLOCKED` notes, and `/deslop` constraint-encoding proposals.

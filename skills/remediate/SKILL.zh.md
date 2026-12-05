@@ -59,6 +59,7 @@ disable-model-invocation: true
 2. **变更文件清单（Files Changed）**：按产品代码 / 测试 / 文档 / 验证指南 / 无改动分组列出。
 3. **失效门禁与重跑起点（Invalidated Gates & Re-run Entry Point）**：按矩阵写清失效门禁与唯一恢复起点。
 4. **轮次计数与升级项（Round Counter & Escalations）**：当前轮次（按门禁/问题类计为 `1/2` 或 `2/2`）、前提攻击结果，以及需要人类决策或外部权限的阻塞项。
+5. **下一步建议（Recommended Next Step）**：点明对应 `Re-run Entry Point` 的精确 slash command（若同一前提 `Round Counter` 达 `2/2` 或仍存外部/需求阻塞则推荐 `/wrap-up`），并附带一行指明具体改动文件或待复核检查项的粘贴即用提示词。
 
 ## 交接契约
 

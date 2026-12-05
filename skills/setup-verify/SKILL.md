@@ -63,6 +63,10 @@ Fix any failure in the guide and re-run Cleanup after failed attempts so no stra
 3. **Run one live pass**: Launch, Doctor before driving (and after any failure), exercise every mapped feature, capture proof, and clean up without deleting proof. Mark genuinely unreachable features `BLOCKED` with the exact missing prerequisite and attempted route.
 4. **Report verdict**: `clean` (full coverage, no drift), `changed` (proven guide or helper corrections applied and re-verified live), or `blocked` (names the exact blocker or product regression found).
 
+## Recommended Next Step
+
+End with **Recommended Next Step**: name `/accept` (when Create Mode succeeds or Maintain Mode returns `clean` / `changed`) or `/remediate` (when Maintain Mode returns `blocked` on a product regression), plus one paste-ready prompt referencing the guide path or regression.
+
 ## Handoff Contract
 
 - **Consumes**: repository codebase, existing `verify-*` guide (Maintain Mode), and guide drift or `Follow-Up Leverage` flagged by `/accept` or `/audit-tests`.

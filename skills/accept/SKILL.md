@@ -55,6 +55,7 @@ Exercise the modified application as an independent end user and produce verifia
 3. **Findings** (if any, ordered `Blocker` then `Minor`): expected behavior, actual behavior, minimal reproduction steps, and raw error/output evidence.
 4. **Uncovered Scope**: state honestly what this run did not cover and why, including any observed drift or missing coverage in local `verify-<app>` guides.
 5. **PR Evidence Block**: a concise Before / After (or live command output) snippet ready to paste into `/pr`.
+6. **Recommended Next Step**: name the exact next slash command matching `Acceptance Verdict` (`/pr` + `/wrap-up` on `PASS` or `PASS+NOTES`, `/remediate` on `FAIL` or local `BLOCKED`, `/setup-verify` on `verify-<app>` drift, or `/wrap-up` on external `BLOCKED`) and provide one paste-ready prompt referencing the concrete findings or `PR Evidence Block`.
 
 ## Handoff Contract
 

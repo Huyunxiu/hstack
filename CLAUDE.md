@@ -28,7 +28,7 @@ This keeps permanent context load at zero and prevents hijacking `mattpocock/ski
 2. **Name hygiene**: Never collide with skill names in `mattpocock/skills` (`ask-matt`, `grill-with-docs`, `to-spec`, `to-tickets`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `retro`, `diagnosing-bugs`, `research`, `prototype`, `wayfinder`, `triage`, `improve-codebase-architecture`, `handoff`, `grill-me`, `grilling`, `domain-modeling`, `codebase-design`, `teach`, `to-questionnaire`, `wait-what`, `wizard`, `writing-for-agents`, `setup-matt-pocock-skills`).
 3. **Fresh context for subagents**: Whenever a skill dispatches a subagent for review, audit, acceptance, or exploration, state explicitly to start it with a fresh context window so author assumptions do not leak into the check.
 4. **Prose quality**: Keep steps concrete with verifiable completion criteria. Avoid filler, AI tells, and em-dashes.
-5. **Closed-loop contracts**: Every leaf skill defines a `## Handoff Contract` (`Consumes`, `Produces`, `Next`), and gate or review failures route through `/remediate` with explicit evidence invalidation rather than ad-hoc retries.
+5. **Closed-loop contracts**: Every leaf skill defines a `## Handoff Contract` (`Consumes`, `Produces`, `Next`) and ends its output with a `Recommended Next Step` naming the next slash command plus a paste-ready prompt, and gate or review failures route through `/remediate` with explicit evidence invalidation rather than ad-hoc retries.
 
 ## Upstream Sources
 

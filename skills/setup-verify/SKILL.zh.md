@@ -65,6 +65,10 @@ disable-model-invocation: true
 3. **执行一轮完整实测**：Launch、开测前与失败后均跑 Doctor、逐一实跑已登记功能、留存证据并清理现场（保留证据）。确实因前提缺失无法触达的功能标为 `BLOCKED`，写明缺失的前置条件与尝试过的路径。
 4. **输出结论**：`clean`（全覆盖且无漂移）、`changed`（已修正指南或脚本并实跑复验通过）或 `blocked`（写明阻塞原因或发现的产品回归）。
 
+## 下一步建议（Recommended Next Step）
+
+末尾固定输出**下一步建议**：在 Create Mode 成功或 Maintain Mode 返回 `clean` / `changed` 时推荐 `/accept`，在 Maintain Mode 因产品回归返回 `blocked` 时推荐 `/remediate`，并附上一行引用具体指南路径或回归问题的粘贴即用提示词。
+
 ## 交接契约
 
 - **消费输入（Consumes）**：目标仓库源码、现有 `verify-*` 指南（Maintain Mode），以及 `/accept` 或 `/audit-tests` 标出的指南漂移或 `Follow-Up Leverage`。

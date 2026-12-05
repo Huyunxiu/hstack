@@ -85,6 +85,7 @@ Flag manual checks or one-off commands used during development that should be ca
 2. **Surface Coverage Table**: Changed Behavior | Current Verification | Required Real Surface | Status (`PROVEN` / `MISMATCH` / `UNEXECUTED`).
 3. **Core Safety Facts**: each premise, its current evidence rung (`L1` to `L5` or `UNPROVEN`), and exact `file:line` or command output.
 4. **Test Gaps (Prioritized)**: split into **Must Fix Before Merge** and **Follow-Up Leverage**. For each gap, state what real bug could slip through and the cheapest test or check that catches it.
+5. **Recommended Next Step**: name the exact next slash command matching `Verdict` and the `Handoff Contract` (`/remediate` if any `Must Fix Before Merge`, `INCONCLUSIVE`, or `INSUFFICIENT`; `/accept` if `PASS`; plus `/setup-verify` when `Follow-Up Leverage` flags repeatable manual checks) and provide one paste-ready prompt citing the concrete gap IDs or premises from this report.
 
 Hard rule: never mark an unexecuted command as passed, and cite only observed files, lines, and command outputs.
 

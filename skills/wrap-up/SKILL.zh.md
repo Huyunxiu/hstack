@@ -64,6 +64,10 @@ disable-model-invocation: true
 - 首行标注审计者来源（`reviewed by <模型名>` 或 `self-audited`）。
 - 列出 2 到 4 条精准指向具体文件、检查项或跳过步骤的风险盯防点（或 `No flags`）。
 
+### 5. 下一步建议（Recommended Next Step）
+
+- 若存在合入前高危 `Attention` 旗标则推荐 `/remediate`；若本轮经历过返工、摩擦或留有 `Attention` 旗标则推荐 `/reflect`（已装 `matt` 技能可配合 `/retro`）；一切干净则直说无需后续技能，并附上一行预填好具体旗标的粘贴即用提示词。
+
 ## 交接契约
 
 - **消费输入（Consumes）**：本次会话任务列表、各门禁结论（`/code-review`、`/audit-tests`、`/accept`、`/remediate`）、已有截图/证据以及 `PR Evidence Block`。

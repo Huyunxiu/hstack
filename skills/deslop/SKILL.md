@@ -55,7 +55,7 @@ Run the repository's typecheck, linter, and affected tests after cleanup to prov
 
 ## Report
 
-Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results.
+Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results. End with **Recommended Next Step**: name `/code-review <base>` (plus `/reflect` if deferred constraint-encoding proposals remain) and provide one paste-ready prompt.
 
 ## Handoff Contract
 

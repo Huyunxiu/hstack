@@ -26,6 +26,10 @@ Include two explicit rules in the rewritten prompt:
 - Prototype or test any choice an experiment can settle, and recommend an option based on observed results.
 - Leave product or preference decisions that no experiment can settle for the user to choose.
 
+## Recommended Next Step
+
+Name the exact next slash command (`/how-why`, `/grill-with-docs`, `/hstack-mode`, or `/hstack-auto-mode`) and present the `Rewritten Prompt` directly in a copyable block ready to paste.
+
 ## Handoff Contract
 
 - **Consumes**: raw task prompt.

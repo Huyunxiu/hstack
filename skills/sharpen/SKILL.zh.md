@@ -28,6 +28,10 @@ disable-model-invocation: true
 - 凡是能靠实验验证的方案选择，先做小原型或实测对比，再基于实测结果给出推荐选项。
 - 无法靠实验决定的产品取舍或个人偏好，保留给用户来拍板。
 
+## 下一步建议（Recommended Next Step）
+
+点明精确的下一跳 slash command（`/how-why`、`/grill-with-docs`、`/hstack-mode` 或 `/hstack-auto-mode`），并把 `Rewritten Prompt` 放在可直接复制发送的代码块里交付给用户。
+
 ## 交接契约
 
 - **消费输入（Consumes）**：原始任务提示词。

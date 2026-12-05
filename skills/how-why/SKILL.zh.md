@@ -49,6 +49,7 @@ disable-model-invocation: true
 2. **How（现状机制）**：运行流程、状态归属与关键边界（附 `file:line`）。
 3. **Why（历史动机）**：起源与演进、记录事实 vs 推断 vs 未知项，以及原前提如今是否还成立。
 4. **动手前必须注意的约束**：列出改前必须守住的 3 条关键约束、不变量或回归陷阱。
+5. **下一步建议（Recommended Next Step）**：按交接契约点明精确的下一跳 slash command（`/grill-with-docs`、`/diagnosing-bugs`、`/hstack-mode` 或 `/implement`），并提供一行已带上上述 Top 3 `Watch-outs Before Editing` 约束的粘贴即用提示词。
 
 ## 交接契约
 

@@ -61,6 +61,10 @@ disable-model-invocation: true
 - PR 描述控制在 1 分钟能读完的简报长度；原始日志、SHA 列表和指标表格用链接代替直接大段粘贴。
 - 核对文档中的每一个文件路径、数量统计和命令，确保在当前提交落地时全部真实有效。
 
+## 下一步建议（Recommended Next Step）
+
+末尾固定输出**下一步建议**：编写或润色 PR 说明时推荐 `/pr`，仓库文档则推荐 `/deslop` 或 `/wrap-up`，并附上一行粘贴即用提示词。
+
 ## 交接契约
 
 - **消费输入（Consumes）**：目标文档、RFC、README 或 PR 正文；编写 PR 描述时接收 `/accept` 的 `PR Evidence Block`。

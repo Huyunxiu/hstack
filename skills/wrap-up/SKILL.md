@@ -62,6 +62,10 @@ List every real human call (omit this section if nothing waits on the user). For
 - Lead with the reviewer tag (`reviewed by <model>` or `self-audited`).
 - List 2 to 4 sharp risk flags pointing to specific files, checks, or skipped steps (or `No flags`).
 
+### 5. Recommended Next Step
+
+- Name `/remediate` if any critical pre-merge `Attention` flag exists, `/reflect` (plus `/retro` if installed) if the session had rework, friction, or `Attention` flags, or state that no further skill is needed when clean; include one paste-ready prompt naming those exact flags.
+
 ## Handoff Contract
 
 - **Consumes**: session tasks, gate verdicts (`/code-review`, `/audit-tests`, `/accept`, `/remediate`), existing visuals/proofs, and `PR Evidence Block`.

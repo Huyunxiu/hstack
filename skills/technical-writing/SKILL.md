@@ -59,6 +59,10 @@ Remove common AI prose tells from every doc, README, RFC, commit message, and PR
 - Keep PR descriptions under a one-minute briefing; link raw logs, SHA lists, and metric tables instead of pasting them inline.
 - Verify every file path, count, and command in the document is accurate at the commit that lands it.
 
+## Recommended Next Step
+
+End with **Recommended Next Step**: name `/pr` (for PR descriptions) or `/deslop` / `/wrap-up` (for repository docs), plus one paste-ready prompt.
+
 ## Handoff Contract
 
 - **Consumes**: target document, RFC, README, or PR body, plus `PR Evidence Block` from `/accept` when shaping PR descriptions.
