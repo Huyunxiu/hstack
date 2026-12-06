@@ -22,9 +22,9 @@ This is a **router**: inspect the user's current state, read the target skill's 
 0. **Frame** (optional) -> `/sharpen` or `/reframe` (`hstack`): sharpen a shallow prompt or surface expert domain terms before diving in.
 1. **Understand** -> `/how-why` (`hstack`): read-only runtime mechanics and git/PR archaeology; produces `Watch-outs Before Editing`.
 2. **Align** -> `/grill-with-docs` (`matt`), plus `/wayfinder`, `/prototype`, or `/research` (`matt`): turn `Watch-outs` and goals into `GLOSSARY.md` and ADRs.
-3. **Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` + `/tdd` (`matt`), or `/diagnosing-bugs` (`matt`) for hard defects.
+3. **Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` + `/tdd` (`matt`), or `/diagnosing-bugs` (`matt`) for hard defects. Note: `/implement` and `/implement-spec` already run an internal `/code-review` at the end (and `/implement-spec` may mark an existing draft PR ready for review, so keep PRs draft until `/audit-tests` and `/accept` pass).
 4. **Clean** -> `/deslop` (`hstack`): strip AI bloat, narrating comments, unsafe suppressions, and prose slop.
-5. **Review** -> `/code-review` (`matt`): two-axis Standards + Spec diff review.
+5. **Review** -> `/code-review` (`matt`): two-axis Standards + Spec diff review. Shortcut when Stage 3 used `/implement` or `/implement-spec`: skip repeating full `/code-review` if `/deslop` only removed comments, prose, or dead lines (go straight to `6. Audit`); run a delta `/code-review <pre-deslop-sha>` only if `/deslop` made structural or suppression fixes.
 6. **Audit** -> `/audit-tests` (`hstack`): check surface match, counterfactual test effectiveness, blast radius evidence ladder, and 7-point benchmark validity.
 7. **Accept** -> `/accept` (`hstack`), backed by `/setup-verify` (`hstack`): live end-to-end verification producing verdict and `PR Evidence Block`.
 8. **Ship** -> `/pr` (`matt`, shaped with `/technical-writing` when needed): open PR reusing `PR Evidence Block`.
@@ -46,7 +46,7 @@ This is a **router**: inspect the user's current state, read the target skill's 
 | Ready to align requirements, glossary, or ADRs | `/grill-with-docs` | `matt` |
 | Hard or intermittent bug with unclear root cause | `/diagnosing-bugs` | `matt` |
 | Finished coding; diff has bloat, comments, or prose slop | `/deslop` | `hstack` |
-| Diff is clean; need Standards + Spec static review | `/code-review <base>` | `matt` |
+| Diff is clean; need Standards + Spec static review (skip if `/implement` already reviewed and `/deslop` was comments/prose/dead-code only -> go to `/audit-tests`) | `/code-review <base>` | `matt` |
 | Tests pass; need surface match, blast radius, or perf audit | `/audit-tests` | `hstack` |
 | Need live running-app acceptance proof before PR | `/accept` | `hstack` |
 | Gate, CI, PR review, or `Attention` flagged defects/gaps | `/remediate` | `hstack` |
@@ -68,6 +68,8 @@ This is a **router**: inspect the user's current state, read the target skill's 
 | `Refactoring` | `/how-why` -> pin observable behavior -> subtract dead code -> incremental units -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up` |
 | `Performance` | `/how-why` -> profile limiter & baseline -> optimize -> `/deslop` -> `/code-review` -> `/audit-tests` (7-point benchmark check) -> `/accept` -> `/pr` -> `/wrap-up` |
 | `Docs / Verify Setup` | Docs: verify repo paths -> `/technical-writing` -> `/deslop` (prose) -> `/wrap-up`. Verify guide: `/setup-verify` -> `/accept` |
+
+When `Build` ran `/implement` or `/implement-spec` (which already include `/code-review`), still run `/deslop`, then jump directly to `/audit-tests` if cleanup only removed comments, prose, or dead lines (or run a delta `/code-review <pre-deslop-sha>` if `/deslop` applied structural or suppression fixes).
 
 ## Standalone Fallbacks (When `mattpocock/skills` Is Not Installed)
 

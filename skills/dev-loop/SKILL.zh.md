@@ -24,9 +24,9 @@ disable-model-invocation: true
 0. **破局思考（可选）** -> `/sharpen` 或 `/reframe`（`hstack`）：先把浅需求打深，或提炼专家领域术语再开工。
 1. **理解现状** -> `/how-why`（`hstack`）：只读梳理运行机制与 Git/PR 历史动机，产出 `Watch-outs Before Editing`。
 2. **需求对齐** -> `/grill-with-docs`（`matt`），按需配合 `/wayfinder`、`/prototype`、`/research`（`matt`）：沉淀为 `GLOSSARY.md` 与 ADR。
-3. **拆解实现** -> `/to-spec` -> `/to-tickets` -> `/implement` 或 `/implement-spec` + `/tdd`（`matt`）；顽固缺陷走 `/diagnosing-bugs`（`matt`）。
+3. **拆解实现** -> `/to-spec` -> `/to-tickets` -> `/implement` 或 `/implement-spec` + `/tdd`（`matt`）；顽固缺陷走 `/diagnosing-bugs`（`matt`）。注意：`/implement` 与 `/implement-spec` 末尾已内置一次 `/code-review`（且 `/implement-spec` 若建了草稿 PR 可能会顺手标为 ready for review，务必等 `/audit-tests` 与 `/accept` 通过后再标 ready）。
 4. **审查前去噪** -> `/deslop`（`hstack`）：清理 AI 冗余代码、叙事废话注释、危险抑制与 AI 腔文案。
-5. **静态双轴审查** -> `/code-review`（`matt`）：围绕 Standards 与 Spec 双轴审查 diff。
+5. **静态双轴审查** -> `/code-review`（`matt`）：围绕 Standards 与 Spec 双轴审查 diff。若阶段 3 已走 `/implement` 或 `/implement-spec`，且 `/deslop` 只清除了注释、文案或死代码，则跳过重复全量审查直达 `6. Audit`；仅当 `/deslop` 做了结构重构或抑制根因修复时，跑增量 `/code-review <pre-deslop-sha>`。
 6. **测试完备性审计** -> `/audit-tests`（`hstack`）：审计运行面匹配、测试反事实有效性、爆炸半径证据阶梯与性能 7 问。
 7. **端到端实测验收** -> `/accept`（`hstack`），配合 `/setup-verify`（`hstack`）：产出裁决与 `PR Evidence Block`。
 8. **PR 交付** -> `/pr`（`matt`，必要时配合 `/technical-writing`）：直接复用 `/accept` 的 `PR Evidence Block` 开 PR。
@@ -48,7 +48,7 @@ disable-model-invocation: true
 | 准备把需求边界、术语表和 ADR 聊透对齐 | `/grill-with-docs` | `matt` |
 | 遇到顽固或间歇性复现的疑难 Bug | `/diagnosing-bugs` | `matt` |
 | 刚写完代码，diff 里有废话注释、兜底或 AI 腔 | `/deslop` | `hstack` |
-| diff 已清理干净，准备做规范与需求双轴审查 | `/code-review <基准>` | `matt` |
+| diff 已清理干净，准备做规范与需求双轴审查（若 `/implement` 已审且 `/deslop` 仅清注释/文案/死代码，跳过此步直达 `/audit-tests`） | `/code-review <基准>` | `matt` |
 | 单测已绿，但担心虚绿、过度 mock、漏爆炸半径或性能测假了 | `/audit-tests` | `hstack` |
 | 合并或发 PR 前需要真实运行态端到端验收证据 | `/accept` | `hstack` |
 | 门禁不通过、CI 挂了、PR 被提评审意见或 `Attention` 标出高危风险 | `/remediate` | `hstack` |
@@ -70,6 +70,8 @@ disable-model-invocation: true
 | `Refactoring` | `/how-why` -> 钉死当前行为 -> 先减后加 -> 分步迁移 -> `/deslop` -> `/code-review` -> `/audit-tests` -> `/accept` -> `/pr` -> `/wrap-up` |
 | `Performance` | `/how-why` -> 剖析瓶颈与基线 -> 优化 -> `/deslop` -> `/code-review` -> `/audit-tests`（强制过性能 7 问）-> `/accept` -> `/pr` -> `/wrap-up` |
 | `Docs / Verify Setup` | 文档：核实仓库真实路径 -> `/technical-writing` -> `/deslop`（散文）-> `/wrap-up`。验收基建：`/setup-verify` -> `/accept` |
+
+若 `Build` 阶段已走 `/implement` 或 `/implement-spec`（末尾自带 `/code-review`），之后仍需运行 `/deslop`；若本次去噪仅清理注释、文案或死代码，可跳过重复全量 `/code-review` 直达 `/audit-tests`（若 `/deslop` 动了结构重构或抑制修复，则补跑增量 `/code-review <pre-deslop-sha>`）。
 
 ## 未安装 `mattpocock/skills` 时的独立兜底
 

@@ -27,7 +27,7 @@ Pick one recipe and copy its stages into your working checklist before modifying
 | `Tiny Change` | Single-file fix or typo with clear local check | Build -> Clean (light) -> Review (quick) -> Targeted Live/Command Check -> Wrap Up |
 | `Investigation` | Read-only diagnosis, architecture walkthrough, or history check | Understand (`how-why`) -> Wrap Up (edit zero product files) |
 | `Bug Fix` | Defect or regression with unclear or clear cause | Understand (if unfamiliar) -> Repro & Root Cause (`diagnosing-bugs` fallback) -> **Plan Gate** -> Fix + Regression Test -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
-| `Feature` | New behavior or multi-module capability | Understand (`how-why`) -> Align (`grill-with-docs` fallback; `GLOSSARY.md`/ADR; prototype forks) -> **Plan Gate** -> Build (TDD slices; `to-spec` + `to-tickets` if large) -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
+| `Feature` | New behavior or multi-module capability | Understand (`how-why`) -> Align (`grill-with-docs` fallback; `GLOSSARY.md`/ADR; prototype forks) -> **Plan Gate** -> Build (`tdd` vertical slices; `to-spec` + `to-tickets` if large) -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Refactoring` | Structural cleanup preserving external behavior | Understand -> Pin observable behavior -> Subtract dead weight -> **Plan Gate** -> Incremental units + parity checks -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Performance` | Speedup, latency, memory, or throughput claim | Understand -> Profile limiter + baseline -> **Plan Gate** -> Optimize -> Clean -> Review -> Audit (mandatory 7-point benchmark check) -> Accept (E2E measurement) -> Ship -> Wrap Up -> Evolve Check |
 | `Docs / Verify Setup` | README/RFC/PR docs OR repeatable live verification guide | Docs: Understand (verify real paths) -> `technical-writing` -> Clean (prose) -> Verify links/commands -> Wrap Up. Harness: `setup-verify` (proven E2E) -> Wrap Up |
@@ -37,6 +37,8 @@ Pick one recipe and copy its stages into your working checklist before modifying
 Never call the `Skill` tool on user-invoked skills. Resolve each step's `SKILL.md` on disk in order (`../<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`) and follow its full checklist and `Handoff Contract`.
 
 For independent read-only stages (`how-why`, `deslop` Phase 1, `code-review`, `audit-tests`, `accept`, and `wrap-up` Attention), dispatch a subagent with a **fresh context window** carrying the resolved `SKILL.md` path, diff/spec pointers, and `Watch-outs Before Editing` from `how-why`.
+
+During Build, drive `tdd` vertical slices directly rather than running `implement` or `implement-spec`'s bundled `code-review` and PR-ready tail. This preserves `Build -> Clean -> Review -> Audit -> Accept` without duplicate reviews or marking a draft PR ready before `Audit` and `Accept` pass. If resuming after `implement` already ran, run `deslop` and apply its post-`implement` shortcut (jump to `Audit` if cleanup only removed comments, prose, or dead lines; run delta `code-review <pre-deslop-sha>` if structural or suppression fixes ran).
 
 If a paired skill (such as `mattpocock/skills`) is not installed locally, use its inline fallback below:
 

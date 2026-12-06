@@ -58,6 +58,8 @@
 
 **7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 与 `/hstack-auto-mode` 会直接按磁盘路径组合兄弟技能，并在未安装 `mattpocock/skills` 时自动启用内置兜底路径，单装 `hstack` 也能完整闭环。
 
+> **走 `/implement` 或 `/implement-spec` 后的分流捷径**：这两个 `mattpocock/skills` 命令末尾已内置一次 `code-review`。跑完它们后仍需运行 `/deslop` 清理，若仅清除了注释、AI 腔文案或死代码，可跳过重复全量 `/code-review` 直达 `/audit-tests`（仅当 `/deslop` 做了结构重构或抑制修复时补跑增量 `/code-review <pre-deslop-sha>`）。编排器（`/hstack-mode`、`/hstack-auto-mode`）则直接按 `/tdd` 切片推进，避免重复审查。
+
 ## 技能清单
 
 每个技能目录均包含英文原版 `SKILL.md`（供 Agent 实际加载）与中文翻译版 `SKILL.zh.md`（供人类对照阅读），且全部设为 User-invoked（仅由你手动输入 `/技能名` 触发，零常驻上下文开销，也不会干扰 `mattpocock/skills` 的自动触发）。

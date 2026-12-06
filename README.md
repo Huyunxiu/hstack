@@ -58,6 +58,8 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 **7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. Both `/hstack-mode` and `/hstack-auto-mode` resolve sibling `SKILL.md` files on disk and include standalone fallbacks when `mattpocock/skills` is not installed.
 
+> **Shortcut after `/implement` or `/implement-spec`**: because those two `mattpocock/skills` commands already run an internal `code-review` at the end, still run `/deslop` afterward, then jump straight to `/audit-tests` if cleanup only removed comments, prose, or dead lines (or run a delta `/code-review <pre-deslop-sha>` if `/deslop` applied structural or suppression fixes). Orchestrators (`/hstack-mode`, `/hstack-auto-mode`) drive `/tdd` slices directly to avoid duplicate reviews.
+
 ## Skills
 
 Every skill folder contains an authoritative English `SKILL.md` (loaded by agents) and a Chinese translation `SKILL.zh.md` (for human reference). All skills are user-invoked (`disable-model-invocation: true`), adding zero permanent context load and never interfering with `mattpocock/skills` auto-invocation.

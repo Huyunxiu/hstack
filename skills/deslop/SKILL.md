@@ -55,10 +55,13 @@ Run the repository's typecheck, linter, and affected tests after cleanup to prov
 
 ## Report
 
-Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results. End with **Recommended Next Step**: name `/code-review <base>` (plus `/reflect` if deferred constraint-encoding proposals remain) and provide one paste-ready prompt.
+Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results. End with **Recommended Next Step**:
+- If the diff has not been reviewed yet (such as after `/tdd`, `/diagnosing-bugs`, `/remediate`, or direct edits): name `/code-review <base>`.
+- If `/implement` or `/implement-spec` already ran its bundled `code-review`: name `/audit-tests` when cleanup only removed comments, prose slop, or unused dead lines (no behavioral or structural edits), or name a delta `/code-review <pre-deslop-sha>` followed by `/audit-tests` when Phase 2 applied structural refactors or suppression root-cause fixes.
+- In either case, also mention `/reflect` if deferred constraint-encoding proposals remain, and provide one paste-ready prompt.
 
 ## Handoff Contract
 
 - **Consumes**: scoped diff (`git diff <base>...HEAD` + working tree) and `Watch-outs Before Editing` from `/how-why` if present.
 - **Produces**: cleaned diff and `Cleanup Report` (deletions, suppression fixes, constraint-encoding proposals, and verbatim check results).
-- **Next**: proceed to `/code-review` (or Static Standards + Spec review); carry any deferred constraint-encoding proposals into `/reflect` Track 2.
+- **Next**: unreviewed diff -> `/code-review <base>`; already reviewed by `/implement` or `/implement-spec` -> `/audit-tests` (if comments, prose, or dead-code cleanup only) or delta `/code-review <pre-deslop-sha>` -> `/audit-tests` (if Phase 2 made structural or suppression fixes); carry any deferred constraint-encoding proposals into `/reflect` Track 2.

@@ -28,7 +28,7 @@ disable-model-invocation: true
 | `Tiny Change` | Build -> Clean（轻量）-> Review（快速）-> 目标命令/实跑校验 -> Wrap Up |
 | `Investigation` | Understand（`how-why`）-> Wrap Up（严格只读） |
 | `Bug Fix` | Understand（不熟时）-> 复现与根因定位（`diagnosing-bugs` 兜底）-> 最小修复 + 回归测试 -> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
-| `Feature` | Understand（`how-why`）-> 需求/领域对齐 + 原型验证技术分叉 -> Build（TDD 小切片；大需求走 `to-spec` + `to-tickets`）-> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
+| `Feature` | Understand（`how-why`）-> 需求/领域对齐 + 原型验证技术分叉 -> Build（`tdd` 垂直切片；大需求走 `to-spec` + `to-tickets`）-> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
 | `Refactoring` | Understand -> 钉死当前行为 -> 先减后加 -> 小步重构与等价性校验 -> Clean -> Review -> Audit -> Accept -> Wrap Up -> Evolve Check |
 | `Performance` | Understand -> 剖析瓶颈与基线 -> 优化 -> Clean -> Review -> Audit（性能 7 问）-> Accept（E2E 实测）-> Wrap Up -> Evolve Check |
 | `Docs / Verify Setup` | 文档：Understand（核实真实路径）-> `technical-writing` -> Clean（散文）-> 校验链接与命令 -> Wrap Up。验收基建：`setup-verify`（端到端实跑通过）-> Wrap Up |
@@ -40,6 +40,8 @@ disable-model-invocation: true
 严禁对 user-invoked 技能调用 `Skill` 工具。按顺序查找磁盘上的 `SKILL.md`（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），遵循其完整清单与交接契约。
 
 独立只读阶段（`how-why`、`deslop` 第一阶段、`code-review`、`audit-tests`、`accept`、`wrap-up` 的 Attention 审计）拉起**全新上下文窗口（fresh context window）**的 subagent，传入对应 `SKILL.md` 路径、diff/需求指针以及 `Watch-outs Before Editing`。
+
+在 Build 阶段直接按 `tdd` 垂直切片推进，不触发 `implement` 或 `implement-spec` 末尾内置的 `code-review` 与标 PR ready 收尾，保证 `Build -> Clean -> Review -> Audit -> Accept` 顺序清晰、不重复审查且不在 `Audit`/`Accept` 通过前提前将草稿 PR 标为 ready。若在 `implement` 之后中途接入，先跑 `deslop` 并按其分流规则执行（仅清注释/文案/死代码直达 `Audit`，有结构或抑制修复则跑增量 `code-review <pre-deslop-sha>`）。
 
 当配对技能（`mattpocock/skills`）未安装时按以下兜底执行：
 

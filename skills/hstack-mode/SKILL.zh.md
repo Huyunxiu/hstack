@@ -29,7 +29,7 @@ disable-model-invocation: true
 | `Tiny Change` | 单文件明显小修或错别字，且有清晰本地校验 | Build -> Clean（轻量）-> Review（快速）-> 目标命令/实跑校验 -> Wrap Up |
 | `Investigation` | 纯只读排查、架构走读或历史考古 | Understand（`how-why`）-> Wrap Up（全程不改业务文件） |
 | `Bug Fix` | 已知或待查根因的故障与回归问题 | Understand（不熟时）-> 复现与根因定位（`diagnosing-bugs` 兜底）-> **Plan Gate** -> 最小修复 + 回归测试 -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
-| `Feature` | 新功能或跨模块能力建设 | Understand（`how-why`）-> Align（`grill-with-docs` 兜底；维护 `GLOSSARY.md`/ADR；原型定夺分叉）-> **Plan Gate** -> Build（垂直 TDD 切片；大需求走 `to-spec` + `to-tickets`）-> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
+| `Feature` | 新功能或跨模块能力建设 | Understand（`how-why`）-> Align（`grill-with-docs` 兜底；维护 `GLOSSARY.md`/ADR；原型定夺分叉）-> **Plan Gate** -> Build（`tdd` 垂直切片；大需求走 `to-spec` + `to-tickets`）-> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Refactoring` | 保持外部行为不变的结构重构 | Understand -> 钉死可观测行为 -> 先减后加 -> **Plan Gate** -> 小步迁移与等价性校验 -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Performance` | 涉及提速、延迟、内存或吞吐量声称 | Understand -> 剖析瓶颈与基线 -> **Plan Gate** -> 优化 -> Clean -> Review -> Audit（强制过性能 7 问）-> Accept（端到端实测）-> Ship -> Wrap Up -> Evolve Check |
 | `Docs / Verify Setup` | 文档/RFC/PR 写作 或 搭建本地实测验收指南 | 文档：Understand（核实真实路径）-> `technical-writing` -> Clean（散文）-> 校验链接与命令 -> Wrap Up。验收基建：`setup-verify`（端到端实跑通过）-> Wrap Up |
@@ -39,6 +39,8 @@ disable-model-invocation: true
 严禁对 user-invoked 技能调用 `Skill` 工具。请按顺序在磁盘上查找对应技能文件（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），读取后严格遵循其检查清单与交接契约。
 
 凡属独立只读阶段（`how-why`、`deslop` 第一阶段、`code-review`、`audit-tests`、`accept`、`wrap-up` 的 Attention 审计），一律拉起**全新上下文窗口（fresh context window）**的 subagent 执行，并把目标 `SKILL.md` 路径、diff/需求指针及 `how-why` 产出的 `Watch-outs Before Editing` 传给它。
+
+在 Build 阶段直接按 `tdd` 垂直切片推进，不执行 `implement` 或 `implement-spec` 末尾内置的 `code-review` 与标 PR ready 收尾，从而保持清晰的 `Build -> Clean -> Review -> Audit -> Accept` 门禁顺序，避免重复审查或在 `Audit`/`Accept` 通过前提前把草稿 PR 标成 ready。若用户是在跑完 `implement` 后中途接入，则先跑 `deslop`，再按其分流规则处理（仅清注释/文案/死代码时直达 `Audit`，做了结构或抑制修复时补跑增量 `code-review <pre-deslop-sha>`）。
 
 如果配对技能（尤其是 `mattpocock/skills`）未在本地安装，按以下兜底规则执行：
 
