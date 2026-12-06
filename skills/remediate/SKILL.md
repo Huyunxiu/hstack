@@ -32,12 +32,14 @@ Classify each incoming item into one of five classes before editing:
 - **`Missing or Weak Test`**: false-green test, tautological assertion, excessive mocking, or unverified blast radius contract -> add or tighten a behavioral test or executable L4 script.
 - **`Spec or Design Ambiguity`**: requirements conflict, unclear priority, or a product/UX tradeoff no experiment can settle -> stop and escalate to the user (or Alignment) instead of guessing.
 - **`Environment or Prerequisite Blocker`**: stale build, missing local seed/env var, or drifted `verify-<app>` guide -> fix local setup or route guide drift to `/setup-verify` (Maintain Mode); escalate external credentials, permissions, or third-party access.
+- **`Base Defect (main or another branch)`**: the failing check is already broken on the base branch, or on a branch this one merely merged -> do not patch it here. Compare with the base branch's recent runs for the same check, fix it on the base in its own PR, then rebase.
 - **`Non-Blocking Note or Disputed Comment`**: low-value style nit or mistaken review/bot comment -> decline explicitly with `file:line` or runtime evidence instead of adding churn.
 
 ### 2. Apply Fixes and Local Checks
 
 - Implement minimal root-cause changes for confirmed `Product Defect`, `Missing or Weak Test`, and local `Environment or Prerequisite Blocker` items.
 - Run typecheck, linter, targeted behavioral tests, and the failing reproduction (if applicable) to confirm every addressed finding passes locally.
+- For a failing CI check, download the run artifacts and read the failure's own page snapshot or trace first; an accessible-name or moved-control mismatch is visible there, not in the log line.
 
 ### 3. Compute Evidence Invalidation Matrix (Mandatory)
 
@@ -50,6 +52,7 @@ Determine which earlier gates became stale based on the actual files touched:
 | Only docs or PR text changed | `Clean` (prose), `Review` (docs); plus `Accept` (`/accept`) only if runnable commands or guides changed | Start at `Clean` (prose) -> `Review` |
 | Only local `verify-<app>` guide changed | Guide proof only | Run `/setup-verify` (Maintain Mode) -> `Accept` |
 | Only environment or prerequisite changed (zero repo edits) | Previous blocked/stale live run | Re-run `Accept` (`/accept`) only |
+| The base branch moved (rebase or merge of `main`) | CI checks only | Rebase onto the base and push; PR checks run on the merge commit |
 
 ## Output Format (`Remediation Report`)
 

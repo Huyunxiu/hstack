@@ -36,7 +36,7 @@ Create `.agents/skills/verify-<app>/SKILL.md` with YAML frontmatter (`name: veri
 - **Launch**: start from a clean/empty data dir through migrations and seeding until usable (not just listening on a port). Include exact readiness signals.
 - **Doctor**: one read-only check proving the instance is worth driving (process up, current build/version, expected port/dir, valid auth).
 - **Drive**: exact commands or stable selectors (ARIA labels, data attributes, subcommands, routes), never brittle screen coordinates.
-- **Evidence**: where artifacts are saved and what counts as proof (real user path, action plus resulting state plus persisted side effects, verifying `--dry-run` skips side effects).
+- **Evidence**: where artifacts are saved and what counts as proof (real user path, action plus resulting state plus persisted side effects, verifying `--dry-run` skips side effects). Every proof must be able to fail: state the observation that changes if the behavior disappears. A probe that passes with the behavior removed is drift, not proof.
 - **Cleanup**: tear down only processes and scratch data started by the run, never blanket-kill by process name, and never delete saved evidence.
 - **Helpers**: any helper scripts placed in `scripts/` must be executable and documented with exact invocations.
 
@@ -60,7 +60,7 @@ Fix any failure in the guide and re-run Cleanup after failed attempts so no stra
 
 1. **Never edit product code**: edit only the verification guide directory (`SKILL.md`, `features/`, and its own helpers). If live testing catches a broken app behavior, report it as a product regression instead of editing the guide to hide it.
 2. **Audit feature map vs source**: check the index for missing or dead entries. If the map has multiple features, spawn parallel read-only subagents with **fresh context windows** (one per feature) to verify entry points and flag doc drift.
-3. **Run one live pass**: Launch, Doctor before driving (and after any failure), exercise every mapped feature, capture proof, and clean up without deleting proof. Mark genuinely unreachable features `BLOCKED` with the exact missing prerequisite and attempted route.
+3. **Run one live pass**: Launch, Doctor before driving (and after any failure), exercise every mapped feature, capture proof, and clean up without deleting proof. Before recording a pass, confirm the driver reached the event under test: a PASS written before the action proves nothing. Mark genuinely unreachable features `BLOCKED` with the exact missing prerequisite and attempted route.
 4. **Report verdict**: `clean` (full coverage, no drift), `changed` (proven guide or helper corrections applied and re-verified live), or `blocked` (names the exact blocker or product regression found).
 
 ## Recommended Next Step

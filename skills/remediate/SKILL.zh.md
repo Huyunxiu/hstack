@@ -34,11 +34,13 @@ disable-model-invocation: true
 - **`Missing or Weak Test`（测试缺失或虚绿）**：虚绿测试、同义反复断言、过度 mock 或未覆盖的爆炸半径契约 -> 新增/收紧行为测试或可执行 L4 脚本。
 - **`Spec or Design Ambiguity`（需求或设计歧义）**：需求冲突，或无法靠实验决断的产品/UX 权衡 -> 停止并升级给人类（或回到需求对齐），不要凭空猜测。
 - **`Environment or Prerequisite Blocker`（环境或前提阻塞）**：运行的是旧构建、缺本地种子数据/环境变量，或 `verify-<app>` 指南已过时 -> 修复本地环境，或将指南漂移路由到 `/setup-verify`（Maintain Mode）；外部凭证/权限缺失则上报升级。
+- **`Base Defect (main or another branch)`（基线缺陷）**：失败的检查在基线分支上就已经坏了，或坏在本分支只是合并进来的另一分支上 -> 不要在本分支里补。先与该基线上同一检查的近期运行结果对照确认，再在其自己的 PR 里修基线，最后 rebase。
 - **`Non-Blocking Note or Disputed Comment`（非阻塞建议或误报评论）**：低价值风格挑刺或误判的评审/机器人评论 -> 给出具体 `file:line` 或运行态证据明确说明不改的原因，避免无效改动。
 
 ### 2. 实施修复与局部校验
 
 - 针对确认的 `Product Defect`、`Missing or Weak Test` 及本地 `Environment or Prerequisite Blocker` 做最小必要修改。
+- 面对失败的 CI 检查，先下载本次运行的产物，读失败自带的页面快照或 trace；可访问名或控件位置漂移只在那里看得见，日志行里看不出来。
 - 重跑类型检查、Lint、受影响行为测试以及原失败复现命令（如有），确认本轮处理项已局部通过。
 
 ### 3. 计算证据失效矩阵（强制）
@@ -52,6 +54,7 @@ disable-model-invocation: true
 | 仅修改了文档或 PR 文案 | `Clean`（散文去噪）、`Review`（文档审查）；若改动了可执行命令或操作指南，则同时失效 `Accept` | 从 `Clean`（散文）-> `Review` 开始 |
 | 仅修改了本地 `verify-<app>` 指南 | 仅原验收指南实证失效 | 运行 `/setup-verify`（Maintain Mode）-> `Accept` |
 | 仅调整了环境或前提（仓库零改动） | 原受阻或过期的实测运行态结果 | 仅重跑 `Accept`（`/accept`） |
+| 基线分支发生移动（rebase，或合并了 `main`） | 仅 CI 检查 | 先 rebase 到基线再推送；PR 检查跑的是合并提交 |
 
 ## 输出格式（`Remediation Report`）
 

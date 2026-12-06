@@ -14,6 +14,7 @@ Exercise the modified application as an independent end user and produce verifia
 2. **Never edit product code**: acceptance records findings and does not modify application logic, relax acceptance criteria, or patch around missing prerequisites.
 3. **Unit tests and green CI are not acceptance**: drive the live artifact through real user entry points (UI, CLI, HTTP/API, or public library boundary). Never use internal setters or test-only backdoors.
 4. **Fail closed**: report unverified or unreachable items honestly as `BLOCKED` or `INCONCLUSIVE`.
+5. **A probe must be able to fail**: for every live check, name the observation that would differ if the behavior were absent. If the pass and the fail look identical (for example, counting log lines that a retry window suppresses either way), mark the item `INCONCLUSIVE` and record it under `Uncovered Scope`.
 
 ## Steps
 
