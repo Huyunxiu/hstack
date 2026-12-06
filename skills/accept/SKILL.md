@@ -14,7 +14,7 @@ Exercise the modified application as an independent end user and produce verifia
 2. **Never edit product code**: acceptance records findings and does not modify application logic, relax acceptance criteria, or patch around missing prerequisites.
 3. **Unit tests and green CI are not acceptance**: drive the live artifact through real user entry points (UI, CLI, HTTP/API, or public library boundary). Never use internal setters or test-only backdoors.
 4. **Fail closed**: report unverified or unreachable items honestly as `BLOCKED` or `INCONCLUSIVE`.
-5. **A probe must be able to fail**: for every live check, name the observation that would differ if the behavior were absent. If the pass and the fail look identical (for example, counting log lines that a retry window suppresses either way), mark the item `INCONCLUSIVE` and record it under `Uncovered Scope`.
+5. **A probe must be able to fail**: for every live check, name the observation that would differ if the behavior were absent. If the pass and the fail look identical (for example, counting log lines that a retry window suppresses either way), mark the item `INCONCLUSIVE` in the matrix and name it under `Uncovered Scope`.
 
 ## Steps
 
@@ -52,9 +52,9 @@ Exercise the modified application as an independent end user and produce verifia
    - `PASS+NOTES`: core behavior passed live; minor non-blocking UX or operational notes remain.
    - `FAIL`: a real defect or unmet requirement was observed.
    - `BLOCKED`: core paths could not run live due to stated environment or prerequisite blockers.
-2. **Acceptance Matrix**: Item | Category | Status (`PASS` / `FAIL` / `BLOCKED`) | Action & Captured Proof.
+2. **Acceptance Matrix**: Item | Category | Status (`PASS` / `FAIL` / `BLOCKED` / `INCONCLUSIVE`) | Action & Captured Proof.
 3. **Findings** (if any, ordered `Blocker` then `Minor`): expected behavior, actual behavior, minimal reproduction steps, and raw error/output evidence.
-4. **Uncovered Scope**: state honestly what this run did not cover and why, including any observed drift or missing coverage in local `verify-<app>` guides.
+4. **Uncovered Scope**: state honestly what this run did not cover and why, including any observed drift or missing coverage in local `verify-<app>` guides. An `INCONCLUSIVE` item belongs here too: it ran, but its pass and its fail look the same, so it carries no proof.
 5. **PR Evidence Block**: a concise Before / After (or live command output) snippet ready to paste into `/pr`.
 6. **Recommended Next Step**: name the exact next slash command matching `Acceptance Verdict` (`/pr` + `/wrap-up` on `PASS` or `PASS+NOTES`, `/remediate` on `FAIL` or local `BLOCKED`, `/setup-verify` on `verify-<app>` drift, or `/wrap-up` on external `BLOCKED`) and provide one paste-ready prompt referencing the concrete findings or `PR Evidence Block`.
 

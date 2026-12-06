@@ -26,7 +26,7 @@ Close the loop after any gate or review failure by fixing findings at the root c
 
 ### 1. Triage Every Finding
 
-Classify each incoming item into one of five classes before editing:
+Classify each incoming item into one of six classes before editing:
 
 - **`Product Defect`**: real bug, wrong behavior, or unmet requirement -> apply the smallest root-cause fix plus a focused behavioral regression test.
 - **`Missing or Weak Test`**: false-green test, tautological assertion, excessive mocking, or unverified blast radius contract -> add or tighten a behavioral test or executable L4 script.
