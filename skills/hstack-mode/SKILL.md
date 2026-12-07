@@ -69,7 +69,7 @@ Carry `Watch-outs Before Editing` from `how-why` into `Review` and `Audit`, and 
 If `Review` flags Spec/Standards defects, `Audit` returns `INSUFFICIENT` / `INCONCLUSIVE` on a core premise / `PASS WITH GAPS` (Must-Fix), `Accept` returns `FAIL` or locally fixable `BLOCKED`, `wrap-up` surfaces a critical pre-merge `Attention` flag, or post-PR CI/reviews fail:
 
 1. Run `remediate` (`../remediate/SKILL.md`) to classify findings, fix root causes, and compute the **Evidence Invalidation Matrix**.
-2. Resume from the **earliest invalidated gate** (e.g., `Clean` after product edits, `Audit` after test-only edits, `Accept` after env-only fixes, `Review` after docs-only edits). Never carry stale `PASS` badges across modified code.
+2. Resume from the **earliest invalidated gate** (e.g., delta `Review` on `<pre-remediate-sha>` -> `Audit` after localized product fixes, skipping full `Clean` and full base re-review; scoped `Clean` -> delta `Review` after broad product rewrites; `Audit` after test-only edits; `Accept` after env-only fixes; `Review` after docs-only edits). Decline subjective-only review smells instead of looping, and never carry stale `PASS` badges across modified code.
 3. If `Accept` or `Audit` exposes stale or missing `verify-<app>` instructions, run `setup-verify` (Maintain or Create Mode) and re-run `Accept`.
 4. **Loop Guard (max 2 rounds)**: allow at most 2 remediation rounds per gate or finding class. If two fixes fail on the same premise, execute a direct Premise Attack test; if blocked or unsolved at `2/2`, pause cleanly and escalate.
 

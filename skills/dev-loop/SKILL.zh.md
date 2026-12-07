@@ -34,7 +34,7 @@ disable-model-invocation: true
 10. **复盘与进化** -> `/retro`（`matt`）+ `/reflect`（`hstack`），定期配合 `/improve-codebase-architecture`（`matt`）。
 
 ### 三条关键回环与反哺边
-- **门禁 / CI / 风险回环边**：只要 `/code-review`、`/audit-tests`（`Must Fix` / `INSUFFICIENT` / `UNPROVEN`）、`/accept`（`FAIL` / 本地 `BLOCKED`）、`/wrap-up` 高危 `Attention` 旗标或 CI / PR 评审发现问题 -> 执行 **`/remediate`**（`hstack`）-> 按**证据失效矩阵**计算需要重跑的门禁 -> 从最早失效的那一关重新验证（同类问题最多 2 轮，防死循环）。
+- **门禁 / CI / 风险回环边**：只要 `/code-review`、`/audit-tests`（`Must Fix` / `INSUFFICIENT` / `UNPROVEN`）、`/accept`（`FAIL` / 本地 `BLOCKED`）、`/wrap-up` 高危 `Attention` 旗标或 CI / PR 评审发现问题 -> 执行 **`/remediate`**（`hstack`）-> 按**证据失效矩阵**计算需要重跑的门禁 -> 从最早失效的那一关重新验证（同类问题最多 2 轮，防死循环）。若是跑过初次 `/code-review` 后的局部定点修复，直接过滤纯主观风格异味，按增量 `/code-review <pre-remediate-sha>` -> `/audit-tests` 恢复（绝不重跑全量 `/code-review <base>` 或全量 `/deslop`，防止陷入无限打磨循环）。
 - **验证基建漂移环**：`/accept` 或 `/audit-tests` 发现本地验收指南过时或缺失 -> 执行 **`/setup-verify`**（`hstack` 维护或创建模式）-> 重跑 `/accept`。
 - **长期进化反哺环**：把 `/wrap-up` 的 `Attention` 旗标、`/audit-tests` 的 `Follow-Up Leverage`、`/accept` 的 `Uncovered Scope` 与 `/deslop` 暂缓的约束固化建议 -> 喂给 **`/reflect`**（`hstack`）+ `/retro`（`matt`），直接升级技能、Lint、类型、测试与 `verify-<app>`，加固下一次开发循环。
 

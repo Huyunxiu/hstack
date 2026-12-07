@@ -71,7 +71,7 @@ disable-model-invocation: true
 当 `Review` 报规范/需求问题、`Audit` 返回 `INSUFFICIENT` / 核心前提 `INCONCLUSIVE` / 含 Must-Fix 的 `PASS WITH GAPS`、`Accept` 返回 `FAIL` 或本地可修的 `BLOCKED`、`wrap-up` 标出合入前高危 `Attention` 风险，或用户带回 CI / PR 评审意见时：
 
 1. 执行 `remediate`（`../remediate/SKILL.md`）对发现项分流、实施根因修复，并计算**证据失效矩阵（Evidence Invalidation Matrix）**。
-2. 从**最早失效的门禁**重新跑起（例如改了产品代码从 `Clean` 起重跑，只改了测试从 `Audit` 起重跑，只调了本地环境重跑 `Accept`，只改文档重跑 `Review`）。绝不允许把旧的 `PASS` 贴到改过代码后的版本上。
+2. 从**最早失效的门禁**重新跑起（例如：局部产品小修直接走 `<pre-remediate-sha>` 的增量 `Review` -> `Audit`，跳过全量 `Clean` 与全量基准复审；大范围产品改动从限定范围的 `Clean` -> 增量 `Review` 起重跑；只改了测试从 `Audit` 起重跑；只调了本地环境重跑 `Accept`；只改文档重跑 `Review`）。不要针对纯主观异味循环返工，也绝不允许把旧的 `PASS` 贴到改过代码后的版本上。
 3. 若 `Accept` 或 `Audit` 暴露 `verify-<app>` 过时或缺失，先跑 `setup-verify`（维护或创建模式），再重跑 `Accept`。
 4. **防死循环守卫（上限 2 轮）**：同一门禁或同类问题最多修 2 轮。同一前提连续两次修复失败时，执行直接的前提攻击测试；达到 `2/2` 仍未解或受阻，干净停下并升级交由人类处理。
 

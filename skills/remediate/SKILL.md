@@ -33,7 +33,7 @@ Classify each incoming item into one of six classes before editing:
 - **`Spec or Design Ambiguity`**: requirements conflict, unclear priority, or a product/UX tradeoff no experiment can settle -> stop and escalate to the user (or Alignment) instead of guessing.
 - **`Environment or Prerequisite Blocker`**: stale build, missing local seed/env var, or drifted `verify-<app>` guide -> fix local setup or route guide drift to `/setup-verify` (Maintain Mode); escalate external credentials, permissions, or third-party access.
 - **`Base Defect (main or another branch)`**: the failing check is already broken on the base branch, or on a branch this one merely merged -> do not patch it here. Compare with the base branch's recent runs for the same check, fix it on the base in its own PR, then rebase.
-- **`Non-Blocking Note or Disputed Comment`**: low-value style nit or mistaken review/bot comment -> decline explicitly with `file:line` or runtime evidence instead of adding churn.
+- **`Non-Blocking Note or Disputed Comment`**: low-value style nit, subjective `/code-review` judgement-call smell (with no real defect or documented standard violation), or mistaken review/bot comment -> decline explicitly with `file:line` or runtime evidence instead of opening another fix round.
 
 ### 2. Apply Fixes and Local Checks
 
@@ -47,12 +47,15 @@ Determine which earlier gates became stale based on the actual files touched:
 
 | What Changed | Invalidated Gates | Earliest Re-run Entry Point |
 | :--- | :--- | :--- |
-| Product code changed (with or without tests/docs) | `Clean` (`/deslop`), `Review` (`/code-review`), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Start at `Clean` (`/deslop`) |
+| Localized product fix (targeted fix after an initial `/deslop` + `/code-review` pass) | `Review` (delta `/code-review <pre-remediate-sha>` only), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Delta `/code-review <pre-remediate-sha>` -> `/audit-tests` (skip full `/deslop` and never re-review the full base diff) |
+| Broad product code change (new module, rewrite, or multi-file refactor) | `Clean` (scoped `/deslop`), `Review` (delta `/code-review <pre-remediate-sha>`), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Start at `/deslop` (scoped to remediation diff) -> delta `/code-review <pre-remediate-sha>` |
 | Only test files changed | `Clean` (touched test files), `Audit` (`/audit-tests`); plus `Accept` (`/accept`) only if fixtures or runtime harnesses changed | Start at `Clean` (scoped to tests) -> `Audit` |
 | Only docs or PR text changed | `Clean` (prose), `Review` (docs); plus `Accept` (`/accept`) only if runnable commands or guides changed | Start at `Clean` (prose) -> `Review` |
 | Only local `verify-<app>` guide changed | Guide proof only | Run `/setup-verify` (Maintain Mode) -> `Accept` |
 | Only environment or prerequisite changed (zero repo edits) | Previous blocked/stale live run | Re-run `Accept` (`/accept`) only |
 | The base branch moved (rebase or merge of `main`) | CI checks only | Rebase onto the base and push; PR checks run on the merge commit |
+
+**Anti-Loop Rule**: Never re-run full `/code-review <base>` after a remediation pass (fresh subagents reviewing untouched branch lines invent new subjective smells and cause infinite polishing loops). Always scope follow-up review to `<pre-remediate-sha>`, finish `/code-review` before running `/audit-tests`, and advance to `/audit-tests` once Spec defects and hard standard violations are cleared.
 
 ## Output Format (`Remediation Report`)
 
@@ -60,7 +63,7 @@ Determine which earlier gates became stale based on the actual files touched:
 2. **Files Changed**: grouped by category (product / tests / docs / verify guide / none).
 3. **Invalidated Gates & Re-run Entry Point**: exact gates invalidated by the matrix above and the single step to resume from.
 4. **Round Counter & Escalations**: current round (`1/2` or `2/2` per gate/finding class), any Premise Attack result, and any item waiting on human judgment or external access.
-5. **Recommended Next Step**: name the exact slash command for `Re-run Entry Point` (or `/wrap-up` if `Round Counter` hits `2/2` on the same premise or an external/spec blocker remains) and provide one paste-ready prompt naming the exact changed files or checks to re-verify.
+5. **Recommended Next Step**: name the exact slash command for `Re-run Entry Point` (or `/wrap-up` if `Round Counter` hits `2/2` on the same premise or an external/spec blocker remains) and provide one paste-ready prompt naming the exact `<pre-remediate-sha>`, changed files, or checks to re-verify incrementally.
 
 ## Handoff Contract
 

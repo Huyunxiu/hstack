@@ -58,7 +58,8 @@ disable-model-invocation: true
 ## 输出报告
 
 按以下条目汇报：删除的代码冗余、按文件统计的注释删除数量、保留的注释及命中的白名单条款、已实施的最小重构与抑制修复、约束固化建议，以及验证命令的原始通过输出。最后附一段 **下一步建议（Recommended Next Step）**：
-- 若 diff 尚未经过审查（例如来自 `/tdd`、`/diagnosing-bugs`、`/remediate` 或手动修改）：点明 `/code-review <base>`。
+- 若 diff 尚未经过审查（例如来自 `/tdd`、`/diagnosing-bugs` 或手动修改）：点明 `/code-review <base>`。
+- 若本次是在 `/remediate` 之后做局部去噪（且此前已跑过 `/code-review <base>`）：点明增量 `/code-review <pre-remediate-sha>`（不要重跑全量 `/code-review <base>`），随后推进到 `/audit-tests`。
 - 若之前已走 `/implement` 或 `/implement-spec` 跑过其内置 `code-review`：当本次清理仅删除注释、AI 腔文案或无用死代码（未做行为或结构改动）时，跳过重复全量审查，直接点明 `/audit-tests`；若第二阶段实施了结构重构或抑制根因修复，则点明针对清理提交的增量 `/code-review <pre-deslop-sha>`，随后再进 `/audit-tests`。
 - 无论哪种情况，若仍有暂缓固化的约束建议则一并提示 `/reflect`，并提供一行粘贴即用提示词。
 
@@ -66,4 +67,4 @@ disable-model-invocation: true
 
 - **消费输入（Consumes）**：作用域内的 diff（`git diff <base>...HEAD` + 工作区改动）以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
 - **产出结果（Produces）**：去噪后的 diff 与 `Cleanup Report`（删除清单、抑制修复、约束固化建议与验证原始输出）。
-- **下一步（Next）**：未审查过的 diff -> `/code-review <base>`；已经 `/implement` 或 `/implement-spec` 审查过 -> 仅清理注释/文案/死代码时直达 `/audit-tests`，若第二阶段动了结构重构或抑制修复则跑增量 `/code-review <pre-deslop-sha>` -> `/audit-tests`；将尚未固化的约束建议带入 `/reflect` 轨道二。
+- **下一步（Next）**：未审查过的 diff -> `/code-review <base>`；`/remediate` 之后的局部去噪 -> 增量 `/code-review <pre-remediate-sha>` -> `/audit-tests`；已经 `/implement` 或 `/implement-spec` 审查过 -> 仅清理注释/文案/死代码时直达 `/audit-tests`，若第二阶段动了结构重构或抑制修复则跑增量 `/code-review <pre-deslop-sha>` -> `/audit-tests`；将尚未固化的约束建议带入 `/reflect` 轨道二。

@@ -61,7 +61,7 @@ Autonomy never skips verification. Run the recipe's required gates in order:
 If any gate fails (`Review` finds defects, `Audit` returns `INSUFFICIENT` / `UNPROVEN` core premise / Must-Fix gaps, `Accept` returns `FAIL` or locally fixable `BLOCKED`, or pre-delivery `Attention` spots a critical risk):
 
 1. Invoke `remediate` (`../remediate/SKILL.md`), fix root causes without weakening criteria, and compute the **Evidence Invalidation Matrix**.
-2. Re-run automatically from the **earliest invalidated gate** (`Clean`, `Review`, `Audit`, or `Accept`). Never reuse stale gate verdicts after edits.
+2. Re-run automatically from the **earliest invalidated gate** (delta `Review` on `<pre-remediate-sha>` -> `Audit` after localized product fixes, skipping full `Clean` and full base re-review; scoped `Clean` -> delta `Review` after broad product rewrites; `Audit` after test-only edits; `Accept` after env-only fixes). Decline subjective-only review smells rather than looping, and never reuse stale gate verdicts after edits.
 3. If `Accept` or `Audit` finds `verify-<app>` drift, run `setup-verify` (Maintain Mode) and re-run `Accept`.
 4. **Loop Guard (max 2 rounds)**: stop patching after 2 failed remediation rounds on the same gate or finding class, execute a direct Premise Attack test, and if still failing or blocked, trigger the Escape Hatch below.
 

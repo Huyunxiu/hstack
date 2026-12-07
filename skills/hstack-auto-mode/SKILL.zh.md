@@ -63,7 +63,7 @@ disable-model-invocation: true
 只要任一门禁不通过（`Review` 发现缺陷、`Audit` 报 `INSUFFICIENT` / 核心前提 `UNPROVEN` / Must-Fix 缺口、`Accept` 返回 `FAIL` 或本地可修的 `BLOCKED`，或独立 `Attention` 查出高危隐患）：
 
 1. 按 `remediate`（`../remediate/SKILL.md`）按根因修复（绝不放宽标准），并计算**证据失效矩阵**。
-2. 自动从**最早失效的门禁**重新执行（`Clean`、`Review`、`Audit` 或 `Accept`），绝不沿用改动前的旧通过状态。
+2. 自动从**最早失效的门禁**重新执行（局部产品小修走 `<pre-remediate-sha>` 增量 `Review` -> `Audit`，跳过全量 `Clean` 与全量基准复审；大范围产品改动走限定范围 `Clean` -> 增量 `Review`；只改测试从 `Audit` 起；只改本地环境重跑 `Accept`）。过滤纯主观异味避免无效循环，且绝不沿用改动前的旧通过状态。
 3. 若 `Accept` 或 `Audit` 发现 `verify-<app>` 漂移，先跑 `setup-verify`（维护模式）再重跑 `Accept`。
 4. **防死循环守卫（上限 2 轮）**：同一门禁或同类问题最多自动修复 2 轮；同一前提连续两轮失败则立刻做直接前提攻击验证，仍失败或受阻即触发下文熔断。
 

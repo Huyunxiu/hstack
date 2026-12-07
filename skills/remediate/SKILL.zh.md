@@ -35,7 +35,7 @@ disable-model-invocation: true
 - **`Spec or Design Ambiguity`（需求或设计歧义）**：需求冲突，或无法靠实验决断的产品/UX 权衡 -> 停止并升级给人类（或回到需求对齐），不要凭空猜测。
 - **`Environment or Prerequisite Blocker`（环境或前提阻塞）**：运行的是旧构建、缺本地种子数据/环境变量，或 `verify-<app>` 指南已过时 -> 修复本地环境，或将指南漂移路由到 `/setup-verify`（Maintain Mode）；外部凭证/权限缺失则上报升级。
 - **`Base Defect (main or another branch)`（基线缺陷）**：失败的检查在基线分支上就已经坏了，或坏在本分支只是合并进来的另一分支上 -> 不要在本分支里补。先与该基线上同一检查的近期运行结果对照确认，再在其自己的 PR 里修基线，最后 rebase。
-- **`Non-Blocking Note or Disputed Comment`（非阻塞建议或误报评论）**：低价值风格挑刺或误判的评审/机器人评论 -> 给出具体 `file:line` 或运行态证据明确说明不改的原因，避免无效改动。
+- **`Non-Blocking Note or Disputed Comment`（非阻塞建议或误报评论）**：低价值风格挑刺、未触发真实缺陷或硬规范违例的主观 `/code-review` 异味（judgement call），或误判的评审/机器人评论 -> 给出具体 `file:line` 或运行态证据明确说明不改的原因，不要为此再开新一轮修复循环。
 
 ### 2. 实施修复与局部校验
 
@@ -49,12 +49,15 @@ disable-model-invocation: true
 
 | 实际改动范围 | 失效的门禁 | 最早重跑起点 |
 | :--- | :--- | :--- |
-| 修改了产品代码（无论是否顺带改测试/文档） | `Clean`（`/deslop`）、`Review`（`/code-review`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 从 `Clean`（`/deslop`）重新开始 |
+| 局部产品修复（在跑过初次 `/deslop` + `/code-review` 后的定点小修） | `Review`（仅增量 `/code-review <pre-remediate-sha>`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 增量 `/code-review <pre-remediate-sha>` -> `/audit-tests`（跳过全量 `/deslop`，且绝不重审整条基准分支 diff） |
+| 大范围产品代码改动（新建模块、重写或跨多文件重构） | `Clean`（限定修复 diff 的 `/deslop`）、`Review`（增量 `/code-review <pre-remediate-sha>`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 从限定范围的 `/deslop` 开始 -> 增量 `/code-review <pre-remediate-sha>` |
 | 仅修改了测试文件 | `Clean`（仅涉及测试文件）、`Audit`（`/audit-tests`）；若改了运行时 fixture 或 harness，则同时失效 `Accept` | 从 `Clean`（测试范围）-> `Audit` 开始 |
 | 仅修改了文档或 PR 文案 | `Clean`（散文去噪）、`Review`（文档审查）；若改动了可执行命令或操作指南，则同时失效 `Accept` | 从 `Clean`（散文）-> `Review` 开始 |
 | 仅修改了本地 `verify-<app>` 指南 | 仅原验收指南实证失效 | 运行 `/setup-verify`（Maintain Mode）-> `Accept` |
 | 仅调整了环境或前提（仓库零改动） | 原受阻或过期的实测运行态结果 | 仅重跑 `Accept`（`/accept`） |
 | 基线分支发生移动（rebase，或合并了 `main`） | 仅 CI 检查 | 先 rebase 到基线再推送；PR 检查跑的是合并提交 |
+
+**防死循环规则（Anti-Loop Rule）**：在 `/remediate` 修复之后，绝不要重跑全量 `/code-review <base>`（全新上下文 subagent 反复看整条分支的未改动行会不断挑出新的主观异味，导致无限打磨死循环）。后续复审一律把基准限定在 `<pre-remediate-sha>`；先完成 `/code-review` 复审再进入 `/audit-tests`，一旦 Spec 缺陷与硬规范违例清零，立刻往前推进到 `/audit-tests`。
 
 ## 输出格式（`Remediation Report`）
 
@@ -62,7 +65,7 @@ disable-model-invocation: true
 2. **变更文件清单（Files Changed）**：按产品代码 / 测试 / 文档 / 验证指南 / 无改动分组列出。
 3. **失效门禁与重跑起点（Invalidated Gates & Re-run Entry Point）**：按矩阵写清失效门禁与唯一恢复起点。
 4. **轮次计数与升级项（Round Counter & Escalations）**：当前轮次（按门禁/问题类计为 `1/2` 或 `2/2`）、前提攻击结果，以及需要人类决策或外部权限的阻塞项。
-5. **下一步建议（Recommended Next Step）**：点明对应 `Re-run Entry Point` 的精确 slash command（若同一前提 `Round Counter` 达 `2/2` 或仍存外部/需求阻塞则推荐 `/wrap-up`），并附带一行指明具体改动文件或待复核检查项的粘贴即用提示词。
+5. **下一步建议（Recommended Next Step）**：点明对应 `Re-run Entry Point` 的精确 slash command（若同一前提 `Round Counter` 达 `2/2` 或仍存外部/需求阻塞则推荐 `/wrap-up`），并附带一行指明精确 `<pre-remediate-sha>`、改动文件或待增量复核检查项的粘贴即用提示词。
 
 ## 交接契约
 
