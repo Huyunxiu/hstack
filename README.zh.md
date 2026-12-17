@@ -2,9 +2,9 @@
 
 > English: [README.md](./README.md)
 
-个人 Agent Skills 工具集，定位为配合 [`mattpocock/skills`](https://github.com/mattpocock/skills) 使用，补齐从“理解老代码”到“实证验收、门禁回环与交付简报”的后半程拼图。
+个人 Agent Skills 工具集，为了配合 [`mattpocock/skills`](https://github.com/mattpocock/skills) 使用，并借鉴 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) 重写而成，补齐从“理解老代码”到“实证验收、门禁回环与交付简报”的后半程拼图。
 
-**完全自包含**：所有检查清单、证据阶梯与验收流程均已内联在各技能中，不依赖安装 `pstack`。
+**完全自包含**：所有检查清单、证据阶梯、专项配方与验收流程均已重写并内联在各技能中，不依赖安装 `pstack`。
 
 ## 两种总入口模式
 
@@ -165,3 +165,22 @@ codex plugin add hstack@hstack
 ```
 
 因为是软链，后续修改或拉取本仓库后，无需重新安装即可生效（新增或重命名技能后再跑一次 `./scripts/link-skills.sh` 即可）。
+
+## 致谢与上游版本基线
+
+本仓库的初衷是配合 Matt Pocock 的 [`mattpocock/skills`](https://github.com/mattpocock/skills) 跑通完整工程闭环，并将 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) 中优秀的工程原则、验证清单、专项配方与编排思想借鉴并重写为自包含的独立技能。
+
+诚挚致谢：
+- **Matt Pocock** 开源的 [`mattpocock/skills`](https://github.com/mattpocock/skills)（配套主干工作流技能库，`hstack` 负责补齐其后半程缺口且不复用其技能名）。
+- **Lauren Tan (`poteto`) 与 Cursor 团队**开源的 [`pstack`](https://github.com/cursor/plugins/tree/main/pstack)（位于 [`cursor/plugins`](https://github.com/cursor/plugins)，`hstack` 的审计、实证验收、去噪、取证、对抗审查与总控编排纪律均受其启发并重写）。
+
+### 当前借鉴的上游仓库与版本基线
+
+基线已同步记录在 [`upstream.json`](upstream.json)（同步日期 `2026-12-17`），方便后续增量跟进：
+
+| 上游项目 | 仓库地址 | 版本号 | 基线 Commit | Commit 日期 | 关系 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `mattpocock/skills` | https://github.com/mattpocock/skills | `1.3.2` (`v1.3.2-40-g72188b2`) | [`72188b2`](https://github.com/mattpocock/skills/commit/72188b29f453b07d5759c56e303e1542cb1cea92) | `2026-12-04` | 配套主干技能库 |
+| `pstack` (`cursor/plugins`) | https://github.com/cursor/plugins/tree/main/pstack | `0.15.51` | [`a0ddd1a`](https://github.com/cursor/plugins/commit/a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e) (`pstack/`: [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb)) | `2026-12-04` (`pstack/`: `2026-12-03`) | 借鉴来源（技能、配方与工程原则） |
+
+下次继续对比上游变更时，直接运行 `./scripts/diff-upstream.sh --fetch` 即可查看自上述基线以来的增量差异。

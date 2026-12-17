@@ -2,9 +2,9 @@
 
 > 中文版：[README.zh.md](./README.zh.md)
 
-Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://github.com/mattpocock/skills), closing the end-to-end engineering loop from pre-change code archaeology to live acceptance, remediation, and closing briefings.
+Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://github.com/mattpocock/skills) and adapted from [`pstack`](https://github.com/cursor/plugins/tree/main/pstack), closing the end-to-end engineering loop from pre-change code archaeology to live acceptance, remediation, and closing briefings.
 
-**Fully self-contained**: all checklists, evidence ladders, and acceptance workflows are inlined in each skill with zero runtime dependency on `pstack`.
+**Fully self-contained**: all checklists, evidence ladders, recipes, and acceptance workflows are rewritten and inlined in each skill with zero runtime dependency on `pstack`.
 
 ## Two Entry Points
 
@@ -165,3 +165,22 @@ Clone this repository and link all skills into `~/.claude/skills` and `~/.agents
 ```
 
 Because entries are symlinks, pulling or editing this repo takes effect immediately. Re-run `./scripts/link-skills.sh` after adding or renaming a skill.
+
+## Acknowledgements & Upstream Baseline
+
+This repository exists to pair with Matt Pocock's [`mattpocock/skills`](https://github.com/mattpocock/skills) by adapting the engineering disciplines, verification checklists, recipes, and orchestration patterns pioneered in [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) into standalone, self-contained skills.
+
+Huge thanks to:
+- **Matt Pocock** for [`mattpocock/skills`](https://github.com/mattpocock/skills) (the paired core workflow library that `hstack` complements without reusing its skill names).
+- **Lauren Tan (`poteto`) and the Cursor team** for [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) in [`cursor/plugins`](https://github.com/cursor/plugins) (the upstream inspiration for `hstack`'s audit, acceptance, cleanup, forensics, interrogation, and orchestration disciplines).
+
+### Current Upstream Reference Pins
+
+Pinned in [`upstream.json`](upstream.json) (synced `2026-12-17`) for future upstream diffs:
+
+| Upstream | Repository | Version | Pinned Commit | Commit Date | Role |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `mattpocock/skills` | https://github.com/mattpocock/skills | `1.3.2` (`v1.3.2-40-g72188b2`) | [`72188b2`](https://github.com/mattpocock/skills/commit/72188b29f453b07d5759c56e303e1542cb1cea92) | `2026-12-04` | Paired skill library |
+| `pstack` (`cursor/plugins`) | https://github.com/cursor/plugins/tree/main/pstack | `0.15.51` | [`a0ddd1a`](https://github.com/cursor/plugins/commit/a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e) (`pstack/`: [`aa9d1df`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb)) | `2026-12-04` (`pstack/`: `2026-12-03`) | Adapted skills, recipes, and principles |
+
+To inspect what changed upstream since these pins on your next sync, run `./scripts/diff-upstream.sh --fetch`.

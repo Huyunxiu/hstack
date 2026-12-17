@@ -1,6 +1,6 @@
 {
   "$comment": "Upstream skill repositories hstack adapts from, each pinned to the commit last reviewed. Run ./scripts/diff-upstream.sh to see what changed upstream since then.",
-  "syncedAt": "2026-11-29",
+  "syncedAt": "2026-12-17",
   "sources": [
     {
       "id": "skills",
@@ -8,9 +8,11 @@
       "url": "https://github.com/mattpocock/skills",
       "clone": "~/Github/skills",
       "ref": "main",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
-      "commitDate": "2026-11-27T17:07:41+00:00",
-      "commitSubject": "Merge pull request #1495 from mattpocock/to-tickets-parent-title",
+      "version": "1.3.2",
+      "describe": "v1.3.2-40-g72188b2",
+      "commit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "commitDate": "2026-12-04T20:12:06Z",
+      "commitSubject": "grilling: stop asking questions while sub-agents explore (#1553)",
       "paths": ["skills"],
       "role": "Paired skill library. hstack covers the stages it lacks and never reuses its skill names."
     },
@@ -20,20 +22,41 @@
       "url": "https://github.com/cursor/plugins",
       "clone": "~/Github/plugins",
       "ref": "main",
-      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
-      "commitDate": "2026-11-26T01:04:53-08:00",
-      "commitSubject": "Merge pull request #1349 from cursor/cursor/add-folk-plugin-87f8",
+      "version": "0.15.51",
+      "commit": "a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e",
+      "commitDate": "2026-12-04T16:36:25-08:00",
+      "commitSubject": "Merge pull request #1433 from cursor/cursor/add-webex-plugin-7165",
+      "pstackCommit": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+      "pstackCommitDate": "2026-12-03T20:00:21-06:00",
+      "pstackCommitSubject": "feat(pstack): add /no-prose skill, eval playbook controls, and /reframe recipe (#1422)",
       "paths": ["pstack/skills"],
       "role": "Source of the pstack skills rewritten into self-contained hstack skills. Ignore harness/pstack, a generated copy of pstack/."
     }
   ],
-  "$adaptedFrom": "Maps each hstack skill to the pstack skills it rewrites (folders under pstack/skills in cursor/plugins). Skills missing here (hstack-help, hstack-mode, remediate) have no upstream counterpart.",
+  "$adaptedFrom": "Maps each hstack skill to the pstack skills it adapts (folders under pstack/skills in cursor/plugins).",
   "adaptedFrom": {
     "accept": ["principle-prove-it-works"],
-    "audit-tests": ["blast-radius", "benchmark-checklist"],
-    "deslop": ["unslop", "no-comments"],
+    "audit-tests": ["blast-radius", "benchmark-checklist", "principle-test-behavior-not-implementation", "principle-explain-the-number"],
+    "deslop": ["unslop", "no-comments", "no-prose"],
     "how-why": ["how", "why"],
+    "hstack-help": ["poteto-help"],
+    "hstack-mode": [
+      "poteto-mode",
+      "interrogate",
+      "principle-boundary-discipline",
+      "principle-type-system-discipline",
+      "principle-make-operations-idempotent",
+      "principle-build-the-lever",
+      "principle-foundational-thinking",
+      "principle-redesign-from-first-principles",
+      "principle-outcome-oriented-execution",
+      "principle-subtract-before-you-add",
+      "principle-sequence-verifiable-units",
+      "principle-separate-before-serializing-shared-state",
+      "principle-never-block-on-the-human"
+    ],
+    "remediate": ["principle-fix-root-causes", "principle-attack-the-premise"],
     "setup-verify": ["create-verification-skill", "maintain-verification-skill"],
-    "wrap-up": ["ketchup"]
+    "wrap-up": ["ketchup", "principle-minimize-reader-load"]
   }
 }
