@@ -56,6 +56,8 @@
                 沉淀进 skills、Lint、类型检查、行为测试与 verify-<app>
 ```
 
+**Accepted Requirement（已确认需求）**：用户澄清改变了行为或非目标时，写进关联 issue 或仓库规格。`/code-review` 和 `/accept` 使用该记录作为需求来源，不用聊天摘要或转述 prompt。
+
 **7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 与 `/hstack-auto-mode` 会直接按磁盘路径组合兄弟技能，并在未安装 `mattpocock/skills` 时自动启用内置兜底路径，单装 `hstack` 也能完整闭环。
 
 > **走 `/implement` 或 `/implement-spec` 后的分流捷径**：这两个 `mattpocock/skills` 命令末尾已内置一次 `code-review`。跑完它们后仍需运行 `/deslop` 清理，若仅清除了注释、AI 腔文案或死代码，可跳过重复全量 `/code-review` 直达 `/audit-tests`（仅当 `/deslop` 做了结构重构或抑制修复时补跑增量 `/code-review <pre-deslop-sha>`）。编排器（`/hstack-mode`、`/hstack-auto-mode`）则直接按 `/tdd` 切片推进，避免重复审查。
@@ -155,9 +157,9 @@ codex plugin add hstack@hstack
 
 ```text
 请以独立用户视角对 git diff main...HEAD 做一次真实运行态验收（只验收，不改业务代码）：
-1. 对照本次需求和 diff，列出关键验收路径（主路径、异常/边界态、真实副作用落盘、紧邻回归）。
+1. 对照 Accepted Requirement 和 diff，列出关键验收路径（主路径、异常/边界态、真实副作用落盘、紧邻回归）。
 2. 先确认运行的是本次最新构建/进程，再通过真实用户入口（UI / CLI / API）逐条实操，不走内部后门，也不把“单测绿/能编译”当验收通过。
-3. 每条给出实测证据（真实命令与输出、回读结果或截图）；遇到环境/前提卡住的标 BLOCKED，不要放宽条件凑通过。
+3. 每条给出实测证据（真实命令与输出、回读结果或截图）。给结论前，每一项都必须有证据或已记录尝试。未开始的项标 INCONCLUSIVE 并写剩余动作，不标 BLOCKED；实际尝试被点名前提挡住才标 BLOCKED。若必须提前结束，只返回部分矩阵和剩余清单，不给最终结论。
 4. 清理你自己启动的临时进程后，给出明确裁决：PASS / PASS+NOTES / FAIL / BLOCKED，列出发现的问题（附复现步骤）、未覆盖范围，以及一段可直接贴进 PR 的 Evidence 摘要。
 ```
 

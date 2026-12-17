@@ -21,7 +21,7 @@ This is a **router**: inspect the user's current state, read the target skill's 
 ### Forward Chain (0 to 10)
 0. **Frame** (optional) -> `/sharpen` or `/reframe` (`hstack`): sharpen a shallow prompt or surface expert domain terms before diving in.
 1. **Understand** -> `/how-why` (`hstack`): read-only runtime mechanics and git/PR archaeology; produces `Watch-outs Before Editing`.
-2. **Align** -> `/grill-with-docs` (`matt`), plus `/wayfinder`, `/prototype`, or `/research` (`matt`): turn `Watch-outs` and goals into `GLOSSARY.md` and ADRs.
+2. **Align** -> `/grill-with-docs` (`matt`), plus `/wayfinder`, `/prototype`, or `/research` (`matt`): turn `Watch-outs` and goals into `GLOSSARY.md` and ADRs. Keep one **Accepted Requirement**: when a user clarification changes behavior or non-goals, record it in the linked issue or repository spec. `/code-review` and `/accept` consume that record, not a chat summary.
 3. **Build** -> `/to-spec` -> `/to-tickets` -> `/implement` or `/implement-spec` + `/tdd` (`matt`), or `/diagnosing-bugs` (`matt`) for hard defects. Note: `/implement` and `/implement-spec` already run an internal `/code-review` at the end (and `/implement-spec` may mark an existing draft PR ready for review, so keep PRs draft until `/audit-tests` and `/accept` pass).
 4. **Clean** -> `/deslop` (`hstack`): strip AI bloat, narrating comments, unsafe suppressions, and prose slop.
 5. **Review** -> `/code-review` (`matt`): two-axis Standards + Spec diff review. Shortcut when Stage 3 used `/implement` or `/implement-spec`: skip repeating full `/code-review` if `/deslop` only removed comments, prose, or dead lines (go straight to `6. Audit`); run a delta `/code-review <pre-deslop-sha>` only if `/deslop` made structural or suppression fixes.

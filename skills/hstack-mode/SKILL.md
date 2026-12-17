@@ -36,6 +36,8 @@ Pick one recipe and copy its stages into your working checklist before modifying
 
 Never call the `Skill` tool on user-invoked skills. Resolve each step's `SKILL.md` on disk in order (`../<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`) and follow its full checklist and `Handoff Contract`.
 
+Keep one **Accepted Requirement** for review and acceptance: the linked issue, repository spec, or requirement file. When a user clarification changes behavior or non-goals, write it into that record before the gate. Pass that same source pointer, not a condensed paraphrase, to both the review and accept subagents.
+
 For independent read-only stages (`how-why`, `deslop` Phase 1, `code-review`, `audit-tests`, `accept`, and `wrap-up` Attention), dispatch a subagent with a **fresh context window** carrying the resolved `SKILL.md` path, diff/spec pointers, and `Watch-outs Before Editing` from `how-why`.
 
 During Build, drive `tdd` vertical slices directly rather than running `implement` or `implement-spec`'s bundled `code-review` and PR-ready tail. This preserves `Build -> Clean -> Review -> Audit -> Accept` without duplicate reviews or marking a draft PR ready before `Audit` and `Accept` pass. If resuming after `implement` already ran, run `deslop` and apply its post-`implement` shortcut (jump to `Audit` if cleanup only removed comments, prose, or dead lines; run delta `code-review <pre-deslop-sha>` if structural or suppression fixes ran).

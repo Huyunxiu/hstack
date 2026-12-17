@@ -37,6 +37,8 @@ Settle open technical forks with quick throwaway experiments in scratch space in
 
 Never call the `Skill` tool on user-invoked skills. Resolve each step's `SKILL.md` on disk (`../<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`) and follow its full checklist and `Handoff Contract`.
 
+Keep one **Accepted Requirement** for review and acceptance: the linked issue, repository spec, or requirement file. When a user clarification changes behavior or non-goals, write it into that record before the gate. Pass that same source pointer, not a condensed paraphrase, to both the review and accept subagents.
+
 Run independent read-only stages (`how-why`, `deslop` Phase 1, `code-review`, `audit-tests`, `accept`, and `wrap-up` Attention) in subagents with a **fresh context window**, passing the resolved `SKILL.md` path, diff/spec pointers, and `Watch-outs Before Editing`.
 
 During Build, drive `tdd` vertical slices directly rather than invoking `implement` or `implement-spec`'s bundled `code-review` and PR-ready tail, preserving clean `Build -> Clean -> Review -> Audit -> Accept` sequencing without duplicate reviews or premature PR-ready flips. If resuming after `implement` already ran, execute `deslop` and apply its post-`implement` rule (skip to `Audit` for comment/prose/dead-code cleanup only; run delta `code-review <pre-deslop-sha>` if structural or suppression fixes ran).

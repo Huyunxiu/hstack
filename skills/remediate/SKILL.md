@@ -19,8 +19,9 @@ Close the loop after any gate or review failure by fixing findings at the root c
 ## Rules
 
 1. **Fix at the root cause**: address the underlying defect, gap, or missing boundary check. Never weaken assertions, relax acceptance criteria, silence type or lint rules, or add symptom-only guards for impossible states.
-2. **Respect prior constraints**: keep `Watch-outs Before Editing` from `/how-why` (if present) in force and scope edits strictly to confirmed findings.
-3. **Retry budget and Premise Attack**: allow at most 2 remediation rounds on the same gate or finding class. If two fixes fail on the same premise, stop patching, write that shared premise down explicitly, and run a minimal direct test against it before attempting anything else. If the premise holds false or remains blocked, stop cleanly and escalate to the user.
+2. **Write accepted clarifications back**: when a user resolves a `Spec or Design Ambiguity`, write the agreed behavior and non-goals into the **Accepted Requirement** (the linked issue, repository spec, or requirement file) before you resume review or acceptance. Pass that record, not a chat summary or a prompt paraphrase, to the next gate.
+3. **Respect prior constraints**: keep `Watch-outs Before Editing` from `/how-why` (if present) in force and scope edits strictly to confirmed findings.
+4. **Retry budget and Premise Attack**: allow at most 2 remediation rounds on the same gate or finding class. If two fixes fail on the same premise, stop patching, write that shared premise down explicitly, and run a minimal direct test against it before attempting anything else. If the premise holds false or remains blocked, stop cleanly and escalate to the user.
 
 ## Steps
 

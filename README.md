@@ -56,6 +56,8 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
                 into updated skills, lints, types, tests, and verify-<app>
 ```
 
+**Accepted Requirement**: after a user clarification changes accepted behavior or non-goals, write it into the linked issue or repository spec. `/code-review` and `/accept` use that record as their requirement source, not a chat summary or prompt paraphrase.
+
 **7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. Both `/hstack-mode` and `/hstack-auto-mode` resolve sibling `SKILL.md` files on disk and include standalone fallbacks when `mattpocock/skills` is not installed.
 
 > **Shortcut after `/implement` or `/implement-spec`**: because those two `mattpocock/skills` commands already run an internal `code-review` at the end, still run `/deslop` afterward, then jump straight to `/audit-tests` if cleanup only removed comments, prose, or dead lines (or run a delta `/code-review <pre-deslop-sha>` if `/deslop` applied structural or suppression fixes). Orchestrators (`/hstack-mode`, `/hstack-auto-mode`) drive `/tdd` slices directly to avoid duplicate reviews.
@@ -155,9 +157,9 @@ Audit test completeness on git diff main...HEAD from an independent perspective 
 
 ```text
 Run independent end-to-end live acceptance testing on git diff main...HEAD (never edit product code):
-1. From the requirement and diff, list acceptance items covering core happy paths, error/edge states, persisted side effects, and adjacent regressions.
+1. From the Accepted Requirement and diff, list acceptance items covering core happy paths, error/edge states, persisted side effects, and adjacent regressions.
 2. Confirm the running binary/server reflects the latest branch changes (Doctor check), then exercise every item through real user entry points only (no internal setters or test backdoors).
-3. Record exact actions, outputs, readback values, or screenshot paths. Mark unreachable paths BLOCKED with the missing precondition; never weaken criteria.
+3. Record exact actions, outputs, readback values, or screenshot paths. Before a verdict, every item must have proof or a recorded attempt. An unattempted item is INCONCLUSIVE with its remaining action, not BLOCKED; an attempted path stopped by a named prerequisite is BLOCKED. If you must stop early, return the partial matrix and remaining checklist with no terminal verdict.
 4. Clean up only processes and scratch data you started, then report PASS / PASS+NOTES / FAIL / BLOCKED, reproduction steps for findings, uncovered scope, and a concise PR Evidence snippet.
 ```
 

@@ -15,14 +15,14 @@ disable-model-invocation: true
 1. **独立验收者**：如果在编写代码的同一个会话中触发本技能，应拉起一个**全新上下文窗口（fresh context window）**的 subagent 来执行验收，避免开发时的假设污染判断。
 2. **只验收，不改业务代码**：验收只负责发现并记录问题，严禁为了通过验收而修改业务逻辑、放宽验收标准或绕过缺失的前置条件。
 3. **单测通过 / CI 绿 ≠ 验收通过**：必须通过真实用户入口（UI、CLI、HTTP/API 或公开库边界）驱动运行态系统，严禁调用内部 setter 或测试专用后门凑结果。
-4. **宁可失败也不伪装通过**：无法触达或未实际跑通的项，如实标记为 `BLOCKED` 或 `INCONCLUSIVE`。
+4. **下结论前先走完清单**：验收清单的每一行都要有留存的证据，或已尝试动作及其结果。尚未开始的项标 `INCONCLUSIVE` 并写下一步动作，不能标 `BLOCKED`。只有真实尝试被点名的环境或前置条件挡住时，才用 `BLOCKED`。还有本地可做的事就继续；确实必须提前结束时，只返回部分矩阵和剩余清单，不给出最终结论。
 5. **探针必须能失败**：每条实机检查都要说出「行为不存在时会不同的那个观察」。若通过与失败看起来完全相同（例如在重试窗口内统计日志行数，无论修没修都是同样的数字），把该项在矩阵里标成 `INCONCLUSIVE`，并在 `未覆盖范围声明` 里点名。
 
 ## 执行步骤
 
 ### 1. 建立用户视角验收清单
 
-- 读取本次需求来源（spec、issue 或对话约定）、项目术语表 `GLOSSARY.md`（如有），以及 `git diff <base>...HEAD`（默认 `main`）。
+- 从持久来源读取 **Accepted Requirement（已确认需求）**：关联 issue、仓库规格或需求文件。聊天消息和压缩后的 prompt 不是需求来源。用户澄清改变了行为或非目标时，开始 review 和 accept 前必须把它写进该记录；记录缺失或与澄清冲突时，报告这个需求缺口，不要猜。
 - 如果仓库中已有本地验收指南（如 `.agents/skills/verify-*/SKILL.md`、`.claude/skills/verify-*/SKILL.md`、`.cursor/skills/verify-*/SKILL.md` 或 `docs/verify-*.md`），优先严格遵循其中的 Launch、Doctor、Drive、Evidence 与 Cleanup 规范。
 - 验收清单必须覆盖四类场景：
   1. **核心主路径**：用户如何触发功能、中间有哪些可见反馈、最终产出是什么。
@@ -40,7 +40,8 @@ disable-model-invocation: true
 - 在真实运行面上逐条执行验收清单中的每一项。
 - 同时记录操作动作、结果状态与副作用证据：精确命令、关键原始输出、回读数值、响应体、日志或截图路径。
 - 如果涉及 `--dry-run` 或测试模式，必须通过实际观察（文件、git refs、网络或日志）确认它真的跳过了副作用，不能只信参数名称。
-- 若某条路径因缺少环境、凭证、权限或外部依赖无法触达，记录具体前置卡点与已尝试的路径，标为 `BLOCKED`。绝不降级验收路径来强行通过。
+- 开始验收清单里的每一行。只有拿到留存证据，或记录下已尝试动作的结果，这一行才算完成。若已尝试的路径被缺失的环境、凭证、权限或外部依赖挡住，记录准确卡点与尝试路径，再标 `BLOCKED`。若本轮在某一项开始前结束，把它标为 `INCONCLUSIVE`，写出剩余动作，且不要给最终结论。
+- 绝不降级验收路径来强行通过。
 
 ### 4. 清理现场并确认证据留存
 
@@ -49,22 +50,25 @@ disable-model-invocation: true
 
 ## 输出格式
 
-1. **验收结论**（四选一）：
+1. **验收结论**（只有验收清单每一行都有留存证据或已记录尝试时，才选一项）：
    - `PASS`：所有验收项均已实测通过且证据完整。
-   - `PASS+NOTES`：核心功能实测通过，存在少量非阻塞的体验或运维注意事项。
+   - `PASS+NOTES`：验收清单每一项都已尝试，核心行为实测通过，仍有少量非阻塞的体验或运维注意事项。
    - `FAIL`：发现真实缺陷或未满足需求。
-   - `BLOCKED`：因明确的环境或前置条件阻塞，核心路径未能完成真实运行态验收。
-2. **验收结果明细表**：验收项 | 类别 | 状态（`PASS` / `FAIL` / `BLOCKED` / `INCONCLUSIVE`） | 实测动作与留存证据。
+   - `BLOCKED`：核心路径经实际尝试后，被点名的环境或前置条件挡住，未能完成真实运行态验收。
+
+   若有任何验收项尚未开始，不写最终结论。返回部分 `Acceptance Matrix` 和 **Remaining Checklist（剩余清单）**（验收项、尚未执行的动作、已知卡点，如有）。不要把未开始的项改称 `BLOCKED`。
+2. **验收结果明细表**：验收项 | 类别 | 状态（`PASS` / `FAIL` / `BLOCKED` / `INCONCLUSIVE`） | 实测动作与留存证据。用 `INCONCLUSIVE` 标记尚未开始的项，或无法区分通过与失败的探针。
 3. **发现的问题**（如有，按 `Blocker` 在前、`Minor` 在后排序）：预期行为、实际表现、最小复现步骤与原始报错/输出证据。
-4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因，并点明本地 `verify-<app>` 指南中发现的任何漂移或覆盖缺口。标成 `INCONCLUSIVE` 的项也写在这里：它跑过了，但通过与失败看起来一样，所以它不带证据。
+4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因，并点明本地 `verify-<app>` 指南中发现的任何漂移或覆盖缺口。标成 `INCONCLUSIVE` 的项也写在这里：要么它尚未开始并写出了剩余动作，要么它跑过了，但通过与失败看起来一样，所以它不带证据。
 5. **可直接贴进 PR 的 Evidence 摘要**：整理成简短的 Before / After（或关键实测输出）片段，方便直接放进 `/pr`。
-6. **下一步建议（Recommended Next Step）**：根据 `Acceptance Verdict` 点明精确的下一跳 slash command（`PASS` / `PASS+NOTES` 走 `/pr` + `/wrap-up`；`FAIL` 或本地可解 `BLOCKED` 走 `/remediate`；`verify-<app>` 漂移走 `/setup-verify`；外部阻塞走 `/wrap-up`），并提供一行引用具体发现或 `PR Evidence Block` 的粘贴即用提示词。
+6. **下一步建议（Recommended Next Step）**：根据结果点明精确的下一跳 slash command（`PASS` / `PASS+NOTES` 走 `/pr` + `/wrap-up`；`FAIL` 或本地可解 `BLOCKED` 走 `/remediate`；`verify-<app>` 漂移走 `/setup-verify`；未完成的验收带 `Remaining Checklist` 重跑 `/accept`；外部阻塞走 `/wrap-up`），并提供一行引用具体发现、剩余清单或 `PR Evidence Block` 的粘贴即用提示词。
 
 ## 交接契约
 
-- **消费输入（Consumes）**：原始需求或规格、`git diff <base>...HEAD`、本地 `verify-<app>` 指南（如有），以及 `/audit-tests` 的 `Surface Coverage Table`。
-- **产出结果（Produces）**：`Acceptance Verdict`（`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`）、`Acceptance Matrix`、`Findings`、`Uncovered Scope`（含 `verify-<app>` 漂移）与 `PR Evidence Block`。
+- **消费输入（Consumes）**：来自持久来源的 Accepted Requirement（关联 issue、仓库规格或需求文件）、`git diff <base>...HEAD`、本地 `verify-<app>` 指南（如有），以及 `/audit-tests` 的 `Surface Coverage Table`。
+- **产出结果（Produces）**：验收清单每一行都有证据或已记录尝试时的 `Acceptance Verdict`（`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`），未完成验收时的 `Remaining Checklist`，以及 `Acceptance Matrix`、`Findings`、`Uncovered Scope`（含 `verify-<app>` 漂移）与 `PR Evidence Block`。
 - **下一步（Next）**：
+  - 未完成验收且带 `Remaining Checklist` -> 从未开始的项继续 `/accept`，然后给出裁决。
   - `PASS` 或 `PASS+NOTES` -> `/pr`（复用 `PR Evidence Block`）与 `/wrap-up`。
   - `FAIL` -> `/remediate`，按矩阵重跑失效门禁。
   - `BLOCKED` -> 本地前提缺失走 `/remediate`，外部权限/资源缺失交 `/wrap-up` 上报。

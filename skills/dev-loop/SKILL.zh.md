@@ -23,7 +23,7 @@ disable-model-invocation: true
 ### 正向主链（0 到 10）
 0. **破局思考（可选）** -> `/sharpen` 或 `/reframe`（`hstack`）：先把浅需求打深，或提炼专家领域术语再开工。
 1. **理解现状** -> `/how-why`（`hstack`）：只读梳理运行机制与 Git/PR 历史动机，产出 `Watch-outs Before Editing`。
-2. **需求对齐** -> `/grill-with-docs`（`matt`），按需配合 `/wayfinder`、`/prototype`、`/research`（`matt`）：沉淀为 `GLOSSARY.md` 与 ADR。
+2. **需求对齐** -> `/grill-with-docs`（`matt`），按需配合 `/wayfinder`、`/prototype`、`/research`（`matt`）：沉淀为 `GLOSSARY.md` 与 ADR。只保留一份 **Accepted Requirement（已确认需求）**：用户澄清改变了行为或非目标时，写进关联 issue 或仓库规格；`/code-review` 和 `/accept` 使用该记录，不用聊天摘要。
 3. **拆解实现** -> `/to-spec` -> `/to-tickets` -> `/implement` 或 `/implement-spec` + `/tdd`（`matt`）；顽固缺陷走 `/diagnosing-bugs`（`matt`）。注意：`/implement` 与 `/implement-spec` 末尾已内置一次 `/code-review`（且 `/implement-spec` 若建了草稿 PR 可能会顺手标为 ready for review，务必等 `/audit-tests` 与 `/accept` 通过后再标 ready）。
 4. **审查前去噪** -> `/deslop`（`hstack`）：清理 AI 冗余代码、叙事废话注释、危险抑制与 AI 腔文案。
 5. **静态双轴审查** -> `/code-review`（`matt`）：围绕 Standards 与 Spec 双轴审查 diff。若阶段 3 已走 `/implement` 或 `/implement-spec`，且 `/deslop` 只清除了注释、文案或死代码，则跳过重复全量审查直达 `6. Audit`；仅当 `/deslop` 做了结构重构或抑制根因修复时，跑增量 `/code-review <pre-deslop-sha>`。

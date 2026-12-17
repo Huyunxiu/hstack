@@ -39,6 +39,8 @@ disable-model-invocation: true
 
 严禁对 user-invoked 技能调用 `Skill` 工具。按顺序查找磁盘上的 `SKILL.md`（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），遵循其完整清单与交接契约。
 
+review 和 acceptance 只保留一份 **Accepted Requirement（已确认需求）**：关联 issue、仓库规格或需求文件。用户澄清改变了行为或非目标时，先把它写进该记录，再推进门禁。给 review 和 accept 两个 subagent 传同一个来源指针，不传压缩后的转述。
+
 独立只读阶段（`how-why`、`deslop` 第一阶段、`code-review`、`audit-tests`、`accept`、`wrap-up` 的 Attention 审计）拉起**全新上下文窗口（fresh context window）**的 subagent，传入对应 `SKILL.md` 路径、diff/需求指针以及 `Watch-outs Before Editing`。
 
 在 Build 阶段直接按 `tdd` 垂直切片推进，不触发 `implement` 或 `implement-spec` 末尾内置的 `code-review` 与标 PR ready 收尾，保证 `Build -> Clean -> Review -> Audit -> Accept` 顺序清晰、不重复审查且不在 `Audit`/`Accept` 通过前提前将草稿 PR 标为 ready。若在 `implement` 之后中途接入，先跑 `deslop` 并按其分流规则执行（仅清注释/文案/死代码直达 `Audit`，有结构或抑制修复则跑增量 `code-review <pre-deslop-sha>`）。
