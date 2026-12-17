@@ -53,7 +53,7 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 **Accepted Requirement**: after a user clarification changes accepted behavior or non-goals, write it into the linked issue or repository spec. `/code-review` and `/accept` use that record as their requirement source, not a chat summary or prompt paraphrase.
 
-**7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. `/hstack-mode` resolves sibling `SKILL.md` files on disk, includes standalone fallbacks when `mattpocock/skills` is not installed, and loads specialized guides on demand from `skills/hstack-mode/recipes/` (`feature`, `bug-fix`, `refactoring`, `performance`, `forensics`, `visual-parity`, `interrogate`, `custom-workflow`) with zero upfront context load.
+**7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. `/hstack-mode` resolves sibling `SKILL.md` files on disk, includes standalone fallbacks when `mattpocock/skills` is not installed, and loads specialized guides on demand from [`skills/hstack-mode/recipes/`](skills/hstack-mode/recipes/) with zero upfront context load.
 
 > **Two build paths, one gate order**: when Stage 3 uses `/implement` or `/implement-spec`, settle any hard initial `/code-review` defects first (max 2 rounds via `/remediate` + delta `/code-review <pre-remediate-sha>`), then run `/deslop` once before `/audit-tests` (comment/prose/dead-code cleanup skips re-review straight to `/audit-tests`). When Stage 3 uses manual `/tdd`, `/diagnosing-bugs`, or `/hstack-mode`, run `/deslop` -> `/code-review <base>` -> `/audit-tests`.
 
@@ -65,7 +65,7 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 | :--- | :--- | :--- | :--- | :--- |
 | `/how-why` | Before coding | Read-only walkthrough of how code works and git/PR history of why | [SKILL.md](skills/how-why/SKILL.md) | [SKILL.zh.md](skills/how-why/SKILL.zh.md) |
 | `/deslop` | Post-implement / pre-audit | Remove AI code bloat, narrating comments, unsafe suppressions, and prose slop | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
-| `/audit-tests` | After review | Audit surface match, counterfactual test effectiveness, blast radius, and benchmarks | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
+| `/audit-tests` | After Clean / Review | Audit surface match, counterfactual test effectiveness, blast radius, and benchmarks | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
 | `/accept` | Before PR | Independent live end-to-end acceptance returning verdict and PR Evidence | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
 | `/remediate` | Gate back-edge | Fix findings from gates, CI, or PR reviews at root cause and compute invalidated gates | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
 | `/setup-verify` | Repo setup / upkeep | Generate and end-to-end prove a local `verify-<app>` guide and feature map | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
@@ -75,7 +75,7 @@ Every skill folder contains an authoritative English `SKILL.md` (loaded by agent
 
 ## Daily Usage (`/hstack-mode`)
 
-Three execution levels: **default** (pause at Plan Gate before editing), **`auto`** (autonomous local run, pause before push/PR), and **`auto-pr`** (autonomous through all gates up to **PR Ready**, never auto-merge).
+Three execution levels: **default** (pause at Plan Gate before editing), **`auto`** (autonomous local run, pause before push/PR), and **`auto-pr`** (autonomous through all gates up to **PR Ready**, never auto-merge). Under `auto-pr`, execution pauses cleanly (keeping the PR draft and emitting `Resume State`) on `2/2` unresolved defects, unreproducible bugs or pre-existing `main` defects, spec ambiguity, missing credentials/access, or critical `/wrap-up` `Attention` flags.
 
 1. **Feature (align first, then hand off to PR Ready)**
    - Run `/grill-with-docs`, persist the result with `/to-spec` (and `/to-tickets` if large), then `/clear` if context is heavy.
@@ -104,12 +104,15 @@ Three execution levels: **default** (pause at Plan Gate before editing), **`auto
    - Pixel-exact UI migration ([visual-parity.md](skills/hstack-mode/recipes/visual-parity.md)): `/hstack-mode auto-pr migrate Button to the new design system with zero visual-parity diff`
    - Custom / large cross-cutting workflow ([custom-workflow.md](skills/hstack-mode/recipes/custom-workflow.md)): `/hstack-mode migrate legacy auth + session store in phases with baseline harness first`
 
-**Three habits that save rework**:
+**Habits that save rework**:
+- Run `/setup-verify` once per repository so `/accept` and `auto-pr` reuse a proven `verify-<app>` guide instead of guessing launch and test commands.
 - State a checkable finish condition (observed behavior or command output) instead of hand-writing steps.
 - Paste the emitted `Resume State` block into a fresh session to continue after any blocker or pause.
 - Use `/hstack-help` whenever you prefer driving steps manually (`/grill-with-docs -> /implement(-spec) -> /deslop -> /audit-tests -> /accept -> /pr`).
 
 ## Installation and Updates
+
+> **Optional companion**: `hstack` pairs best with [`mattpocock/skills`](https://github.com/mattpocock/skills) (`npx skills@latest add mattpocock/skills`). Without it, `/hstack-mode` and `/hstack-help` fall back automatically to built-in standalone instructions.
 
 ### Option 1: `npx skills` (Recommended for most agents)
 
@@ -151,78 +154,14 @@ Clone this repository and link all skills into `~/.claude/skills` and `~/.agents
 # Preview symlinks without touching disk
 ./scripts/link-skills.sh --dry-run
 
-# Create symlinks in default directories (skips and warns on collisions; pass --force to overwrite)
+# Create symlinks in default directories (pass --force to overwrite collisions)
 ./scripts/link-skills.sh
 
-# Link into one or more custom directories instead of the defaults
-./scripts/link-skills.sh --dest ~/.cursor/skills
+# Link into custom directories (repeatable --dest)
 ./scripts/link-skills.sh --dest ~/.cursor/skills --dest /path/to/project/.agents/skills
 
-# Remove only symlinks pointing into this repository (works with --dest too)
+# Remove symlinks pointing into this repository (also supports --dest)
 ./scripts/link-skills.sh --unlink
-./scripts/link-skills.sh --dest ~/.cursor/skills --unlink
 ```
 
 Because entries are symlinks, pulling or editing this repo takes effect immediately. Re-run `./scripts/link-skills.sh` after adding or renaming a skill.
-
-## Quick Copy-Paste Prompts
-
-When you prefer pasting a prompt directly instead of typing a slash command:
-
-### 1. Test Completeness Audit (`/audit-tests`)
-
-```text
-Audit test completeness on git diff main...HEAD from an independent perspective (do not edit product code):
-1. Surface match: verify each changed behavior on its real artifact surface (not build logs or unit tests alone). Mark unexecuted or mismatched checks INCONCLUSIVE.
-2. Test effectiveness: if the core behavior were broken, which new/changed tests would still pass? Flag loose assertions, tautological expected values, excessive mocking, and implementation-coupled tests.
-3. Blast radius and core premises: look beyond grep callers and identify the 1-2 core premises making this change safe. Grade each on the evidence ladder (L1 claimed, L2 file:line, L3 traced, L4 executed real code, L5 live repro). Run cheap scripts to reach L4 where possible; mark unverified premises UNPROVEN.
-4. Blind spots: list high-risk paths unit tests miss (concurrency, state interleavings, legacy data, 7-point benchmark checks) and propose the cheapest test that catches real bugs (no brittle mocks).
-```
-
-### 2. Independent Live Acceptance (`/accept`)
-
-```text
-Run independent end-to-end live acceptance testing on git diff main...HEAD (never edit product code):
-1. From the Accepted Requirement and diff, list acceptance items covering core happy paths, error/edge states, persisted side effects, and adjacent regressions.
-2. Confirm the running binary/server reflects the latest branch changes (Doctor check), then exercise every item through real user entry points only (no internal setters or test backdoors).
-3. Record exact actions, outputs, readback values, or screenshot paths. Before a verdict, every item must have proof or a recorded attempt. An unattempted item is INCONCLUSIVE with its remaining action, not BLOCKED; an attempted path stopped by a named prerequisite is BLOCKED. If you must stop early, return the partial matrix and remaining checklist with no terminal verdict.
-4. Clean up only processes and scratch data you started, then report PASS / PASS+NOTES / FAIL / BLOCKED, reproduction steps for findings, uncovered scope, and a concise PR Evidence snippet.
-```
-
-### 3. Closing Briefing & Attention Audit (`/wrap-up`)
-
-```text
-Give me a read-only closing briefing (do not edit code or start new jobs):
-1. Open with one short sentence stating what waits on me (or that nothing does).
-2. Summarize what changed and what passed in under 100 plain words (omit commit hashes, raw build logs, and unneeded paths; show existing visuals first), noting bugs fixed along the way and any follow-up you can still finish yourself.
-3. List every decision waiting on me with your recommendation, user impact, supporting evidence, and risk (even if low), so I can decide from this message alone.
-4. End with an Attention section scanning actual session work and verification for the top 2-4 risks (weak evidence, skipped or substitute-surface checks, symptom patches, or easy-to-miss gaps).
-```
-
-### 4. Pre-Change Code & History Walkthrough (`/how-why`)
-
-```text
-Read-only exploration before touching any code on the target module/files:
-1. How: give a senior-engineer onboarding walkthrough of entry points, runtime control/data flow, key types, state owners, invariants, and gotchas, citing exact file:line.
-2. Why: trace git log, git blame, commits, and ADRs to explain why it is shaped this way. Separate recorded facts, explicit inferences, and unknowns, and state whether the original rationale still holds today.
-3. Close with the top 3 constraints to respect before editing.
-```
-
-### 5. Pre-Review Cleanup (`/deslop`)
-
-```text
-Clean git diff main...HEAD (including working tree changes) before review:
-1. Code slop: remove impossible-state guards, dead compatibility shims, thin wrappers, speculative abstractions, and unrelated edits.
-2. Comments and suppressions: keep only license headers, public API docs, external dependency/platform quirks, issue/RFC constraint links, and style-only formatter ignores. Delete narrating comments and dead commented code; replace our-code surprise comments with minimal clarifying refactors; fix correctness suppressions; trace git history on constraint comments and propose type/test/lint encodings.
-3. Prose slop: strip AI filler, inflated vocabulary, decorative emojis, and vague wrap-ups.
-Re-run typecheck, lint, and affected tests, then report deletions, fixes, and verbatim check results.
-```
-
-### 6. Gate Remediation & Evidence Invalidation (`/remediate`)
-
-```text
-Triage and fix these findings at the root cause (never weaken tests or acceptance criteria; max 2 rounds on the same premise):
-1. Classify each finding: Product Defect, Missing/Weak Test, Spec Ambiguity, Environment Blocker, or Disputed Note (decline with file:line/runtime proof).
-2. Fix confirmed defects/tests/local setup cleanly and verify locally.
-3. Compute which prior gates are now stale (Clean / Review / Audit / Accept) and tell me the exact earliest gate to resume from.
-```
