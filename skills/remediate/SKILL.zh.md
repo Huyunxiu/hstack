@@ -50,15 +50,15 @@ disable-model-invocation: true
 
 | 实际改动范围 | 失效的门禁 | 最早重跑起点 |
 | :--- | :--- | :--- |
-| 局部产品修复（在跑过初次 `/deslop` + `/code-review` 后的定点小修） | `Review`（仅增量 `/code-review <pre-remediate-sha>`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 增量 `/code-review <pre-remediate-sha>` -> `/audit-tests`（跳过全量 `/deslop`，且绝不重审整条基准分支 diff） |
+| 局部产品修复（在跑过初次 `/code-review` 含 `/implement` 内置审查后的定点小修） | `Review`（仅增量 `/code-review <pre-remediate-sha>`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 增量 `/code-review <pre-remediate-sha>` -> `/deslop`（本轮尚未清理时最后扫一次）-> `/audit-tests`（绝不把 `/deslop` 夹进每轮 `cr <-> remediate` 中间，且绝不重审整条基准分支 diff） |
 | 大范围产品代码改动（新建模块、重写或跨多文件重构） | `Clean`（限定修复 diff 的 `/deslop`）、`Review`（增量 `/code-review <pre-remediate-sha>`）、`Audit`（`/audit-tests`）、`Accept`（`/accept`） | 从限定范围的 `/deslop` 开始 -> 增量 `/code-review <pre-remediate-sha>` |
-| 仅修改了测试文件 | `Clean`（仅涉及测试文件）、`Audit`（`/audit-tests`）；若改了运行时 fixture 或 harness，则同时失效 `Accept` | 从 `Clean`（测试范围）-> `Audit` 开始 |
+| 仅修改了测试文件 | `Audit`（`/audit-tests`）；若改了运行时 fixture 或 harness，则同时失效 `Accept` | 直接从 `Audit` 开始（仅必要时轻清所改测试文件）；绝不回头重跑 `/code-review` |
 | 仅修改了文档或 PR 文案 | `Clean`（散文去噪）、`Review`（文档审查）；若改动了可执行命令或操作指南，则同时失效 `Accept` | 从 `Clean`（散文）-> `Review` 开始 |
 | 仅修改了本地 `verify-<app>` 指南 | 仅原验收指南实证失效 | 运行 `/setup-verify`（Maintain Mode）-> `Accept` |
 | 仅调整了环境或前提（仓库零改动） | 原受阻或过期的实测运行态结果 | 仅重跑 `Accept`（`/accept`） |
 | 基线分支发生移动（rebase，或合并了 `main`） | 仅 CI 检查 | 先 rebase 到基线再推送；PR 检查跑的是合并提交 |
 
-**防死循环规则（Anti-Loop Rule）**：在 `/remediate` 修复之后，绝不要重跑全量 `/code-review <base>`（全新上下文 subagent 反复看整条分支的未改动行会不断挑出新的主观异味，导致无限打磨死循环）。后续复审一律把基准限定在 `<pre-remediate-sha>`；先完成 `/code-review` 复审再进入 `/audit-tests`，一旦 Spec 缺陷与硬规范违例清零，立刻往前推进到 `/audit-tests`。
+**防死循环规则（Anti-Loop Rule）**：在 `/remediate` 修复之后，绝不要重跑全量 `/code-review <base>`（全新上下文 subagent 反复看整条分支的未改动行会不断挑出新的主观异味，导致无限打磨死循环），也不要把 `/deslop` 夹在每一轮 `cr <-> remediate` 中间（等 CR 收敛后、进 `/audit-tests` 前集中扫一次即可）。后续复审一律把基准限定在 `<pre-remediate-sha>`；一旦 Spec 缺陷与硬规范违例清零，立刻拒绝纯主观异味并推进到 `/audit-tests`；同一类问题达 `2/2` 时停下核对 `Accepted Requirement` 或做前提攻击测试，绝不开第 3 轮。
 
 ## 输出格式（`Remediation Report`）
 

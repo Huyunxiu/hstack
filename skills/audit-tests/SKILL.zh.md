@@ -98,4 +98,4 @@ disable-model-invocation: true
 - **下一步（Next）**：
   - `PASS`（或不含 Must-Fix 项的 `PASS WITH GAPS`）-> `/accept`。
   - 存在 `Must Fix Before Merge` 的 `PASS WITH GAPS`、`INCONCLUSIVE` 或 `INSUFFICIENT` -> `/remediate`，按矩阵重跑失效门禁。
-  - `Follow-Up Leverage` 中提炼出的可重复手工检查 -> `/setup-verify` 或 `/reflect` 轨道二。
+  - `Follow-Up Leverage` 中提炼出的可重复手工检查或护栏 -> `/setup-verify` 或 `/retro`（`matt`）。

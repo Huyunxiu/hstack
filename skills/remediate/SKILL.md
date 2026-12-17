@@ -48,15 +48,15 @@ Determine which earlier gates became stale based on the actual files touched:
 
 | What Changed | Invalidated Gates | Earliest Re-run Entry Point |
 | :--- | :--- | :--- |
-| Localized product fix (targeted fix after an initial `/deslop` + `/code-review` pass) | `Review` (delta `/code-review <pre-remediate-sha>` only), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Delta `/code-review <pre-remediate-sha>` -> `/audit-tests` (skip full `/deslop` and never re-review the full base diff) |
+| Localized product fix (targeted fix after an initial `/code-review` pass, including `/implement`'s built-in review) | `Review` (delta `/code-review <pre-remediate-sha>` only), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Delta `/code-review <pre-remediate-sha>` -> `/deslop` (once, if not yet cleaned) -> `/audit-tests` (never nest `/deslop` inside each `cr <-> remediate` round and never re-review the full base diff) |
 | Broad product code change (new module, rewrite, or multi-file refactor) | `Clean` (scoped `/deslop`), `Review` (delta `/code-review <pre-remediate-sha>`), `Audit` (`/audit-tests`), `Accept` (`/accept`) | Start at `/deslop` (scoped to remediation diff) -> delta `/code-review <pre-remediate-sha>` |
-| Only test files changed | `Clean` (touched test files), `Audit` (`/audit-tests`); plus `Accept` (`/accept`) only if fixtures or runtime harnesses changed | Start at `Clean` (scoped to tests) -> `Audit` |
+| Only test files changed | `Audit` (`/audit-tests`); plus `Accept` (`/accept`) only if fixtures or runtime harnesses changed | Start at `Audit` (with light cleanup on touched test files only if needed); never re-run `/code-review` |
 | Only docs or PR text changed | `Clean` (prose), `Review` (docs); plus `Accept` (`/accept`) only if runnable commands or guides changed | Start at `Clean` (prose) -> `Review` |
 | Only local `verify-<app>` guide changed | Guide proof only | Run `/setup-verify` (Maintain Mode) -> `Accept` |
 | Only environment or prerequisite changed (zero repo edits) | Previous blocked/stale live run | Re-run `Accept` (`/accept`) only |
 | The base branch moved (rebase or merge of `main`) | CI checks only | Rebase onto the base and push; PR checks run on the merge commit |
 
-**Anti-Loop Rule**: Never re-run full `/code-review <base>` after a remediation pass (fresh subagents reviewing untouched branch lines invent new subjective smells and cause infinite polishing loops). Always scope follow-up review to `<pre-remediate-sha>`, finish `/code-review` before running `/audit-tests`, and advance to `/audit-tests` once Spec defects and hard standard violations are cleared.
+**Anti-Loop Rule**: Never re-run full `/code-review <base>` after a remediation pass (fresh subagents reviewing untouched branch lines invent new subjective smells and cause infinite polishing loops), and never nest `/deslop` inside every `cr <-> remediate` iteration (run `/deslop` once after CR converges and before `/audit-tests`). Always scope follow-up review to `<pre-remediate-sha>`, decline subjective-only smells and advance to `/audit-tests` once Spec defects and hard standard violations are cleared, and stop at `2/2` on the same finding class to verify the `Accepted Requirement` or shared premise instead of starting round 3.
 
 ## Output Format (`Remediation Report`)
 

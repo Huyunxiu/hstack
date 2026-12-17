@@ -20,7 +20,7 @@ All skills in this repository are user-invoked:
 - Set `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
 - Write `description` as a concise human-facing one-line summary without trigger lists.
 
-This keeps permanent context load at zero and prevents hijacking `mattpocock/skills` auto-invocation. When referencing sibling user-invoked skills (`mattpocock/skills` or `hstack`), `dev-loop` phrases them as commands for the human to run, while orchestrators (`hstack-mode`, `hstack-auto-mode`) resolve and read the installed `SKILL.md` files on disk (with inline fallbacks) instead of calling the `Skill` tool on user-invoked skills.
+This keeps permanent context load at zero and prevents hijacking `mattpocock/skills` auto-invocation. When referencing sibling user-invoked skills (`mattpocock/skills` or `hstack`), `hstack-help` phrases them as commands for the human to run, while `hstack-mode` resolves and reads the installed `SKILL.md` files on disk (with inline fallbacks) instead of calling the `Skill` tool on user-invoked skills.
 
 ## Core Engineering Rules
 
@@ -45,7 +45,7 @@ Whenever you add, rename, or change the behavior of a skill:
 
 1. Update its `SKILL.zh.md` and `agents/openai.yaml`.
 2. Update `.claude-plugin/plugin.json` (`skills` array).
-3. Update `skills/dev-loop/SKILL.md` and `skills/dev-loop/SKILL.zh.md`.
+3. Update `skills/hstack-help/SKILL.md` and `skills/hstack-help/SKILL.zh.md`.
 4. Update `README.md` and `README.zh.md`.
 5. Re-run `./scripts/link-skills.sh` to refresh local symlinks.
 6. If the change adapts upstream material, refresh `upstream.json` (`commit`, `commitDate`, `syncedAt`).

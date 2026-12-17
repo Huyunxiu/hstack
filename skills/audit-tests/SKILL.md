@@ -96,4 +96,4 @@ Hard rule: never mark an unexecuted command as passed, and cite only observed fi
 - **Next**:
   - `PASS` (or `PASS WITH GAPS` with zero Must-Fix items) -> `/accept`.
   - `PASS WITH GAPS` (with `Must Fix Before Merge`), `INCONCLUSIVE`, or `INSUFFICIENT` -> `/remediate`, then re-run invalidated gates.
-  - `Follow-Up Leverage` naming repeatable manual checks -> `/setup-verify` or `/reflect` Track 2.
+  - `Follow-Up Leverage` naming repeatable manual checks or guardrails -> `/setup-verify` or `/retro` (`matt`).

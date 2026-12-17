@@ -66,7 +66,7 @@ disable-model-invocation: true
 
 ### 5. 下一步建议（Recommended Next Step）
 
-- 若存在合入前高危 `Attention` 旗标则推荐 `/remediate`；若本轮经历过返工、摩擦或留有 `Attention` 旗标则推荐 `/reflect`（已装 `matt` 技能可配合 `/retro`）；一切干净则直说无需后续技能，并附上一行预填好具体旗标的粘贴即用提示词。
+- 若存在合入前高危 `Attention` 旗标则推荐 `/remediate`；若本轮经历过返工、摩擦或留有 `Attention` 旗标则推荐 `/retro`（`matt`）；一切干净则直说无需后续技能，并附上一行预填好具体旗标的粘贴即用提示词。
 
 ## 交接契约
 
@@ -74,4 +74,4 @@ disable-model-invocation: true
 - **产出结果（Produces）**：`开场一句话`、`发生了什么（<100 字）`、`待你拍板的事项` 与独立视角的 `Attention` 风险旗标。
 - **下一步（Next）**：
   - 存在合入前必须化解的高危 `Attention` 旗标 -> `/remediate`，按矩阵重跑失效门禁。
-  - 任务完成或暂停且出现返工、摩擦或 `Attention` 旗标 -> `/reflect`（配合 `/retro` 如已安装）。
+  - 任务完成或暂停且出现返工、摩擦或 `Attention` 旗标 -> `/retro`（`matt`）。

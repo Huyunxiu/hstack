@@ -1,5 +1,5 @@
 interface:
-  display_name: "Dev Loop"
+  display_name: "hstack Help"
   short_description: "Closed-loop router for mattpocock/skills and hstack"
 policy:
   allow_implicit_invocation: false

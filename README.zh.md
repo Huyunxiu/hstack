@@ -2,25 +2,21 @@
 
 > English: [README.md](./README.md)
 
-个人 Agent Skills 工具集，定位为配合 [`mattpocock/skills`](https://github.com/mattpocock/skills) 使用，补齐从“理解老代码”到“实证验收、交付简报与闭环进化”的后半程拼图。
+个人 Agent Skills 工具集，定位为配合 [`mattpocock/skills`](https://github.com/mattpocock/skills) 使用，补齐从“理解老代码”到“实证验收、门禁回环与交付简报”的后半程拼图。
 
 **完全自包含**：所有检查清单、证据阶梯与验收流程均已内联在各技能中，不依赖安装 `pstack`。
 
-## 三种总入口模式
+## 两种总入口模式
 
 | 命令 | 风格 | 适用场景 | 示例 |
 | :--- | :--- | :--- | :--- |
-| `/dev-loop` | 手动分步路由器 | 你想掌控节奏，在 7 套配方、正向步骤与失败回环之间问“下一步跑哪个” | `/dev-loop 我刚改完代码，接下来跑哪个？` |
-| `/hstack-mode` | 人工把关配方编排器 | 自动匹配配方、在 Plan Gate 停下等你确认，之后跑通门禁与回环修复 | `/hstack-mode 给导出接口加 --json，文本输出保持字节一致` |
-| `/hstack-auto-mode` | 全自动配方编排器 | 给出可核验完成条件后自主走完开发、门禁与受控回环修复直到实测验收 | `/hstack-auto-mode 修复重试重复写入 bug 并用真实样例实测证明` |
+| `/hstack-help` | 手动分步路由器 | 你想掌控节奏，在 7 套配方、正向步骤与失败回环之间问“下一步跑哪个” | `/hstack-help 我刚改完代码，接下来跑哪个？` |
+| `/hstack-mode` | 配方编排器（人工把关 / `auto` / `auto-pr`） | 一条命令匹配配方，默认在 Plan Gate 停下等你确认；加 `auto` 自主跑完可逆步骤；加 `auto-pr`（Feature / Bug 通用）自动跑到门禁全绿并标 PR Ready（绝不自动 merge） | `/hstack-mode 给导出接口加 --json`、`/hstack-mode auto-pr <spec>` 或 `/hstack-mode auto-pr fix #214` |
 
 ## 完整开发闭环（`mattpocock/skills` + `hstack`）
 
 ```text
   ┌───────────────────────────── 长期进化反哺环 ─────────────────────────────┐
-  ▼                                                                          │
-[0. 破局思考]   /sharpen | /reframe (hstack, 可选)                           │
-  │                                                                          │
   ▼                                                                          │
 [1. 理解现状]   /how-why (hstack) -> 产出 Watch-outs Before Editing          │
   │                                                                          │
@@ -28,39 +24,38 @@
 [2. 需求对齐]   /grill-with-docs (matt 或兜底) (+ /wayfinder /prototype)     │
   │             [/hstack-mode 在此停于 Plan Gate 等待确认]                   │
   ▼                                                                          │
-[3. 拆解开发]   /to-spec -> /to-tickets -> /implement + /tdd (或内置兜底)    │
-  │             (疑难 Bug 走 /diagnosing-bugs)                               │
+[3. 实现与初审] /to-spec -> /to-tickets -> /implement 或 /implement-spec     │
+  │             (已内置 /tdd + 初次 /code-review；草稿 PR 先别标 ready)      │
+  │             (疑难 Bug 走 /diagnosing-bugs 或手动 /tdd，无内置初审)       │
   │                                                                          │
   │   ┌─────── 门禁 / CI / 风险回环边 (/remediate，同类上限 2 轮) ────────┐  │
-  ▼   ▼        按改动文件判定失效门禁 -> 从最早失效的那一关重跑           │  │
-[4. 去噪清理]   /deslop (hstack)                                          │  │
-  │                                                                       │  │
+  ▼   ▼        局部修复走增量 CR (<pre-remediate-sha>)，主观异味直接拒    │  │
+[4. 去噪清理]   /deslop (hstack，CR 收敛后、审计前跑一次) ────────────────┤  │
+  │             (未初审 diff -> /code-review <base>；结构/抑制修复 ->     │  │
+  │              补增量 /code-review <pre-deslop-sha>；其余直进审计)      │  │
   ▼                                                                       │  │
-[5. 静态审查]   /code-review (matt 或独立窗口双轴兜底) ───────────────────┤  │
-  │                                                                       │  │
-  ▼                                                                       │  │
-[6. 测试审计]   /audit-tests (hstack) ────────────────────────────────────┤  │
+[5. 测试审计]   /audit-tests (hstack) ────────────────────────────────────┤  │
   │               └── Follow-Up Leverage ──┐                              │  │
   ▼                                        ▼                              │  │
-[7. 端到端验收] /accept (hstack) <── /setup-verify (hstack，漂移维护环) ──┤  │
+[6. 端到端验收] /accept (hstack) <── /setup-verify (hstack，漂移维护环) ──┤  │
   │               └── PR Evidence Block                                   │  │
   ▼                                                                       │  │
-[8. PR 交付]    /pr (matt 或 /technical-writing 兜底) ────────────────────┤  │
+[7. PR 交付]    /pr (matt 或 PR Evidence Block 兜底) ─────────────────────┤  │
   │                                                                       │  │
   ▼                                                                       │  │
-[9. 收尾简报]   /wrap-up (hstack) -> <100字总结 + 待拍板 + Attention ─────┘  │
+[8. 收尾简报]   /wrap-up (hstack) -> <100字总结 + 待拍板 + Attention ─────┘  │
   │                                                                          │
   ▼                                                                          │
-[10. 复盘进化]  /reflect (hstack) + /retro (matt) ───────────────────────────┘
+[9. 复盘进化]   /retro (matt) ───────────────────────────────────────────────┘
                 把 Attention 风险、Uncovered Scope 与 Follow-Up Leverage
                 沉淀进 skills、Lint、类型检查、行为测试与 verify-<app>
 ```
 
 **Accepted Requirement（已确认需求）**：用户澄清改变了行为或非目标时，写进关联 issue 或仓库规格。`/code-review` 和 `/accept` 使用该记录作为需求来源，不用聊天摘要或转述 prompt。
 
-**7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 与 `/hstack-auto-mode` 会直接按磁盘路径组合兄弟技能，并在未安装 `mattpocock/skills` 时自动启用内置兜底路径，单装 `hstack` 也能完整闭环。
+**7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 会直接按磁盘路径组合兄弟技能，在未安装 `mattpocock/skills` 时自动启用内置兜底路径，并按需从 `skills/hstack-mode/recipes/` 加载专项纪律指南（`feature`、`bug-fix`、`refactoring`、`performance`、`forensics`、`visual-parity`、`interrogate`），不占常驻上下文。
 
-> **走 `/implement` 或 `/implement-spec` 后的分流捷径**：这两个 `mattpocock/skills` 命令末尾已内置一次 `code-review`。跑完它们后仍需运行 `/deslop` 清理，若仅清除了注释、AI 腔文案或死代码，可跳过重复全量 `/code-review` 直达 `/audit-tests`（仅当 `/deslop` 做了结构重构或抑制修复时补跑增量 `/code-review <pre-deslop-sha>`）。编排器（`/hstack-mode`、`/hstack-auto-mode`）则直接按 `/tdd` 切片推进，避免重复审查。
+> **两条实现路径、一套收敛顺序**：当阶段 3 走 `/implement` 或 `/implement-spec`（末尾已内置初次 `/code-review`）时，先用 `/remediate` + 增量 `/code-review <pre-remediate-sha>`（上限 2 轮）把硬缺陷收敛，再在 `/audit-tests` 前集中跑一次 `/deslop`（仅清注释/文案/死代码时直达 `/audit-tests`，不重复全量审查）。若阶段 3 走手动 `/tdd`、`/diagnosing-bugs` 或 `/hstack-mode`，则按 `/deslop` -> `/code-review <base>` -> `/audit-tests` 推进。
 
 ## 技能清单
 
@@ -69,19 +64,49 @@
 | 技能 | 所在环节 | 一句话说明 | 英文原版 | 中文版 |
 | :--- | :--- | :--- | :--- | :--- |
 | `/how-why` | 动手前 | 只读梳理代码运行机制（How）与 Git/PR 历史动机（Why） | [SKILL.md](skills/how-why/SKILL.md) | [SKILL.zh.md](skills/how-why/SKILL.zh.md) |
-| `/deslop` | 审查前 | 清理 AI 冗余代码、叙事废话注释、危险类型抑制与文档 AI 腔 | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
+| `/deslop` | 实现后 / 审计前 | 清理 AI 冗余代码、叙事废话注释、危险类型抑制与文档 AI 腔 | [SKILL.md](skills/deslop/SKILL.md) | [SKILL.zh.md](skills/deslop/SKILL.zh.md) |
 | `/audit-tests` | 审查后 | 审计运行面匹配度、测试防错能力、爆炸半径证据阶梯与性能基准 | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
 | `/accept` | 发 PR 前 | 独立用户视角端到端实测验收，输出裁决与可直接贴进 PR 的证据 | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
 | `/remediate` | 门禁回环 | 对门禁/CI/PR 评审发现按根因修复，并计算失效门禁与重验起点 | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
 | `/setup-verify` | 项目初始化 / 维护 | 为当前仓库生成并实跑验证本地 `verify-<app>` 验收指南与功能地图 | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | 任务收尾 | 大白话结果简报、待你拍板的决策清单，以及过程风险 Attention 审计 | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
-| `/reflect` | 复盘进化 | 提炼可跨 6 个月的会话教训反哺 skills，并用硬检查锁死重复错误 | [SKILL.md](skills/reflect/SKILL.md) | [SKILL.zh.md](skills/reflect/SKILL.zh.md) |
-| `/sharpen` | 独立思考辅助 | 在不扩大范围的前提下把任务打磨得更深，并重写提示词 | [SKILL.md](skills/sharpen/SKILL.md) | [SKILL.zh.md](skills/sharpen/SKILL.zh.md) |
-| `/reframe` | 独立思考辅助 | 提炼问题的专家术语与相邻领域类比，并用专业术语重写需求 | [SKILL.md](skills/reframe/SKILL.md) | [SKILL.zh.md](skills/reframe/SKILL.zh.md) |
-| `/technical-writing` | 写作与交付 | 按 Diataxis、Google 风格、STE 与去 AI 腔标准写或审技术文档与 PR | [SKILL.md](skills/technical-writing/SKILL.md) | [SKILL.zh.md](skills/technical-writing/SKILL.zh.md) |
-| `/dev-loop` | 闭环总控 | 映射全阶段、回环边、7 套配方与独立兜底的闭环路由器 | [SKILL.md](skills/dev-loop/SKILL.md) | [SKILL.zh.md](skills/dev-loop/SKILL.zh.md) |
-| `/hstack-mode` | 总控编排 | 人工把关配方编排器（Plan Gate 确认、门禁与回环修复、跨会话续跑状态） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
-| `/hstack-auto-mode` | 总控编排 | 全自动配方编排器（锁定目标、决策轨迹、门禁自动回环修复与实证汇报） | [SKILL.md](skills/hstack-auto-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-auto-mode/SKILL.zh.md) |
+| `/hstack-help` | 闭环总控 | 映射全阶段、回环边、7 套配方与独立兜底的闭环路由器 | [SKILL.md](skills/hstack-help/SKILL.md) | [SKILL.zh.md](skills/hstack-help/SKILL.zh.md) |
+| `/hstack-mode` | 总控编排 | 配方编排器（默认 Plan Gate，支持 `auto` / `auto-pr` 到 PR Ready、门禁回环与续跑状态） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |
+
+## 日常使用指南（`/hstack-mode`）
+
+三档执行开关：**默认模式**（动手前停在 Plan Gate 等你确认）、**`auto`**（本地全自动跑完，推送/开 PR 前停）、**`auto-pr`**（全自动跑完所有门禁直到 **PR Ready**，永不自动 Merge）。
+
+1. **做新功能（先对齐，再放手跑到 PR Ready）**
+   - 先运行 `/grill-with-docs`，顺手用 `/to-spec`（大需求加 `/to-tickets`）把规格落盘，上下文较长时直接 `/clear`。
+   - 交给 `/hstack-mode` 接管（自动跳过 `Align` 与 Plan Gate，加载 [feature.md](skills/hstack-mode/recipes/feature.md)，走完门禁并标 PR Ready）：
+     ```text
+     /hstack-mode auto-pr 按 docs/spec-json-export.md 实现，保持默认文本输出字节一致
+     ```
+2. **修 Bug（不用先 grill，直接丢给 `auto-pr`）**
+   - 自动加载 [bug-fix.md](skills/hstack-mode/recipes/bug-fix.md)，强制先在真实运行面拿到改前必红复现（复现不出来直接 `BLOCKED` 停下，不盲猜打补丁）：
+     ```text
+     /hstack-mode auto-pr 修复 #214：网络超时重试时会重复写入订单记录
+     ```
+3. **重构或核心高敏模块（默认模式：先看方案再动手）**
+   - 默认模式加载 [refactoring.md](skills/hstack-mode/recipes/refactoring.md)，先锁定可观测行为并在 **Plan Gate** 暂停，等你确认后再改代码：
+     ```text
+     /hstack-mode 重构 src/billing/ 拆分计费状态机，保持现有 API 行为完全不变
+     ```
+4. **性能优化或仅本地全自动跑完（`auto`）**
+   - 自动加载 [performance.md](skills/hstack-mode/recipes/performance.md)，冻结灵敏度校验过的 benchmark、跑通 `audit-tests` 性能 7 问与 `accept` 实测，在推分支开 PR 前停下：
+     ```text
+     /hstack-mode auto: 把列表查询接口 P95 压到 200ms 以内，真实数据集下无错误
+     ```
+5. **特殊专项（按需加载）**
+   - 只读取证（[forensics.md](skills/hstack-mode/recipes/forensics.md)）：`/hstack-mode 分析这份 profile.cpuprofile 为什么主线程卡死`
+   - 高危对抗审查（[interrogate.md](skills/hstack-mode/recipes/interrogate.md)）：默认不开；触发时默认只派 1 个定向对抗者聚焦最危险的 1–2 个边界（仅在核心鉴权、资金或状态机大改动时扩到 2 个异模型并行）。示例：`/hstack-mode auto-pr <spec>，审查阶段加跑 interrogate，重点攻越权访问和并发双扣`
+   - UI 像素级迁移（[visual-parity.md](skills/hstack-mode/recipes/visual-parity.md)）：`/hstack-mode auto-pr 把 Button 迁到新组件库，要求 visual parity 像素 diff 为 0`
+
+**三个省心习惯**：
+- 描述可核验的验收标准（真实行为或命令输出），不要手写步骤序列。
+- 遇到暂停或阻塞后，直接开新窗口粘贴 `Resume State` 即可无损续跑。
+- 想自己一步步点名执行（`/grill-with-docs -> /implement(-spec) -> /deslop -> /audit-tests -> /accept -> /pr`）时，随时用 `/hstack-help` 查询下一跳。
 
 ## 安装与更新
 

@@ -53,6 +53,6 @@ disable-model-invocation: true
 
 ## 交接契约
 
-- **消费输入（Consumes）**：目标模块/文件（可选接收 `/sharpen` 的 `Rewritten Prompt` 或 `/reframe` 的 `Rewritten Description`）。
+- **消费输入（Consumes）**：目标模块/文件及可选的用户目标或问题。
 - **产出结果（Produces）**：`Mental Model Summary`、`How`、`Why` 与 `Watch-outs Before Editing`（Top 3 关键约束）。
 - **下一步（Next）**：将 `Watch-outs Before Editing` 作为强制约束带入需求对齐（`/grill-with-docs` 或 Plan Gate）、开发实现、`/deslop`、`/code-review` 与 `/remediate`。

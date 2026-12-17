@@ -1,5 +1,5 @@
 interface:
   display_name: "hstack Mode"
-  short_description: "Human-gated orchestrator: plan, confirm, build, verify"
+  short_description: "Recipe orchestrator with Plan Gate, auto, and auto-pr"
 policy:
   allow_implicit_invocation: false

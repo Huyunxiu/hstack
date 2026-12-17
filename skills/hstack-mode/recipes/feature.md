@@ -1,0 +1,10 @@
+# Feature & Design Discipline
+
+Apply these principles when building new features, crossing module boundaries, designing stateful flows, or running bulk migrations:
+
+1. **Foundational data shape & concurrency isolation**: define core types, state owners, and access patterns before writing logic. Isolate mutable state before sharing it across concurrent actors or workers; serialize only for true invariants. Build shared scaffolding (types, fixtures, harnesses) first.
+2. **Boundary discipline**: validate, narrow types, and translate errors at system boundaries (CLI args, config, network, external APIs, DB rows). Inside, trust internal types with zero redundant checks, keep transport and framework types off the public surface, and keep business logic in pure functions behind a thin shell.
+3. **Type system discipline**: make illegal states unrepresentable via discriminated unions or branded primitives when distinct arguments share a primitive type; parse external data once at the boundary; derive types from authoritative schemas rather than hand-rolling parallel copies.
+4. **Idempotent operations**: design state-changing commands, lifecycle steps, and retry loops to converge to the same end state from current observed state regardless of crashes or restarts. Make partial artifacts (locks, temp files, half-written records) detectable as stale, and use atomic temp-write + rename where applicable.
+5. **First-principles redesign & outcome-oriented migration**: when a new requirement breaks an existing assumption, redesign cleanly rather than bolting on workarounds. During planned multi-phase migrations with explicit verification boundaries, converge straight to the target architecture without preserving throwaway compatibility layers; propagate shared-primitive updates to all consumers.
+6. **Build the lever**: for non-trivial bulk edits, migrations, or checks, write a small, safe-to-rerun script, codemod, or generator instead of hand-editing every site. Prove it on one unit first, then let reviewers rerun the lever to verify.

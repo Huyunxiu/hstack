@@ -9,7 +9,7 @@
     {
       "name": "hstack",
       "source": "./",
-      "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, closing briefings, and structural learning.",
+      "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, remediation, and closing briefings.",
       "category": "engineering",
       "keywords": [
         "engineering",

@@ -64,7 +64,7 @@ List every real human call (omit this section if nothing waits on the user). For
 
 ### 5. Recommended Next Step
 
-- Name `/remediate` if any critical pre-merge `Attention` flag exists, `/reflect` (plus `/retro` if installed) if the session had rework, friction, or `Attention` flags, or state that no further skill is needed when clean; include one paste-ready prompt naming those exact flags.
+- Name `/remediate` if any critical pre-merge `Attention` flag exists, `/retro` (`matt`) if the session had rework, friction, or `Attention` flags, or state that no further skill is needed when clean; include one paste-ready prompt naming those exact flags.
 
 ## Handoff Contract
 
@@ -72,4 +72,4 @@ List every real human call (omit this section if nothing waits on the user). For
 - **Produces**: `Opening Line`, `What Happened (<100 words)`, `Decisions Waiting on You`, and fresh-context `Attention` flags.
 - **Next**:
   - Critical unmitigated `Attention` flag before merge -> `/remediate`, then re-run invalidated gates.
-  - Completed or paused effort with rework, friction, or `Attention` flags -> `/reflect` (and `/retro` if using `mattpocock/skills`).
+  - Completed or paused effort with rework, friction, or `Attention` flags -> `/retro` (`matt`).

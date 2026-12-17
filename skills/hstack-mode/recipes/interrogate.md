@@ -1,0 +1,8 @@
+# Adversarial Interrogation (Proof-Only Review)
+
+High-risk review for auth, billing, concurrency, migrations, and security boundaries. Strictly read-only: report verified findings, never apply fixes.
+
+1. **Frame intent**: pin the scope (`git diff <base>...HEAD` plus working tree, or caller-specified target) and restate intended behavior from the `Accepted Requirement` (issue, spec, or PR). Ask the user only if intent is genuinely unclear.
+2. **Dispatch fresh-context adversary (single-runner default)**: default to **1 focused** fresh-context read-only subagent targeting the top 1 to 2 risk surfaces (name them explicitly in the brief, e.g., tenant isolation or concurrent double-charge). Fan out to **2 adversaries** (distinct model vendors if supported, isolated worktrees with uncommitted changes copied in when feasible) only for critical security, billing, or core state-machine changes or when explicitly requested. Brief each adversary to try to break the change and prove every finding with an executed run against real code (failing test, repro script, or command output showing wrong behavior; runnable probe or prototype for a design). Drop anything unexecuted: no style nits, naming opinions, structure preferences, or speculative future risks. "No verified findings" is a valid result.
+3. **Verify independently**: re-run every reported reproduction command yourself. Keep a finding only when the output reproduces the failure and violates the stated intent; drop the rest, and merge findings sharing one root cause.
+4. **Output & handoff**: report `Intent`, `Verified Findings` (command, observed output, how it breaks intent), and `Dropped` (count and reason for unverified or out-of-intent claims). Route verified findings to `/remediate`.

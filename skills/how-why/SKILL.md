@@ -51,6 +51,6 @@ Answer from the historical record, not guesses from current code alone:
 
 ## Handoff Contract
 
-- **Consumes**: target module/files (and optionally `Rewritten Prompt` from `/sharpen` or `Rewritten Description` from `/reframe`).
+- **Consumes**: target module/files and optional user goal or question.
 - **Produces**: `Mental Model Summary`, `How`, `Why`, and `Watch-outs Before Editing` (Top 3 constraints).
 - **Next**: carry `Watch-outs Before Editing` as non-negotiable constraints into Alignment (`/grill-with-docs` or Plan Gate), Build, `/deslop`, `/code-review`, and `/remediate`.

@@ -1,7 +1,7 @@
 {
   "name": "hstack",
   "version": "0.1.0",
-  "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, closing briefings, and structural learning.",
+  "description": "Personal Agent Skills kit pairing with mattpocock/skills for pre-change archaeology, test auditing, live acceptance, remediation, and closing briefings.",
   "author": {
     "name": "HuYunXiu",
     "url": "https://github.com/Huyunxiu"
@@ -22,16 +22,11 @@
     "./skills/accept",
     "./skills/audit-tests",
     "./skills/deslop",
-    "./skills/dev-loop",
     "./skills/how-why",
-    "./skills/hstack-auto-mode",
+    "./skills/hstack-help",
     "./skills/hstack-mode",
-    "./skills/reflect",
-    "./skills/reframe",
     "./skills/remediate",
     "./skills/setup-verify",
-    "./skills/sharpen",
-    "./skills/technical-writing",
     "./skills/wrap-up"
   ]
 }
