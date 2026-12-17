@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## 范围与独立性
 
-1. 固定比较基准（默认 `main`，执行 `git diff main...HEAD`）。先确认引用存在且 diff 非空。
+1. 固定比较基准（默认 `main`，执行 `git diff main...HEAD`），确认引用存在且 diff 非空，并收集原始需求/规格及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
 2. 全程只读审计：可阅读代码、执行现有测试或运行临时只读验证脚本，不修改业务代码。
 3. 如果在编写实现代码的同一个会话中触发本技能，应拉起一个**全新上下文窗口（fresh context window）**的只读 subagent 来执行审计，避免实现时的先入为主污染判断。
 
@@ -87,15 +87,6 @@ disable-model-invocation: true
 2. **运行面覆盖表**：改动行为 | 当前验证方式 | 要求对应的真实运行面 | 状态（`PROVEN` / `MISMATCH` / `UNEXECUTED`）。
 3. **核心安全前提**：逐条写明前提、当前证据等级（`L1`–`L5` 或 `UNPROVEN`），以及对应的 `file:line` 或实跑输出。
 4. **测试缺口清单（按优先级排序）**：分为**合并前必须补齐**与**后续工程杠杆**两栏。每条说明会漏掉什么真 bug，以及能抓到该 bug 的最便宜具体测试/检查方式。
-5. **下一步建议（Recommended Next Step）**：根据 `Verdict` 与交接契约点明精确的下一跳 slash command（存在 `Must Fix Before Merge`、`INCONCLUSIVE` 或 `INSUFFICIENT` 时走 `/remediate`；`PASS` 时走 `/accept`；若 `Follow-Up Leverage` 提到可重复手工校验则附带指出 `/setup-verify`），并提供一行引用本报告具体缺口编号或前提的粘贴即用提示词。
+5. **下一步建议（Recommended Next Step）**：根据 `Verdict` 点明精确的下一跳 slash command（存在 `Must Fix Before Merge`、`INCONCLUSIVE` 或 `INSUFFICIENT` 时走 `/remediate`；`PASS` 时走 `/accept`；若 `Follow-Up Leverage` 提到可重复手工校验则附带指出 `/setup-verify`），并提供一行引用本报告具体缺口编号或前提的粘贴即用提示词（由 `/hstack-mode` 编排调用时省略）。
 
 硬性约束：没有实际运行并亲眼看到输出的命令严禁标为通过；只陈述实际读取过的文件、行号与命令输出。
-
-## 交接契约
-
-- **消费输入（Consumes）**：去噪后的 diff（`git diff <base>...HEAD`）、原始需求/规格以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
-- **产出结果（Produces）**：`Verdict`（`PASS` / `PASS WITH GAPS` / `INCONCLUSIVE` / `INSUFFICIENT`）、`Surface Coverage Table`、`Core Safety Facts` 与 `Test Gaps`（`Must Fix Before Merge` + `Follow-Up Leverage`）。
-- **下一步（Next）**：
-  - `PASS`（或不含 Must-Fix 项的 `PASS WITH GAPS`）-> `/accept`。
-  - 存在 `Must Fix Before Merge` 的 `PASS WITH GAPS`、`INCONCLUSIVE` 或 `INSUFFICIENT` -> `/remediate`，按矩阵重跑失效门禁。
-  - `Follow-Up Leverage` 中提炼出的可重复手工检查或护栏 -> `/setup-verify` 或 `/retro`（`matt`）。

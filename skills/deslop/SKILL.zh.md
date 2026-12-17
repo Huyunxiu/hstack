@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## 审查范围
 
-如果调用方指定了具体文件或提交范围，就按指定范围处理；否则默认检查当前分支相对基准分支的 diff（默认 `main`，即 `git diff main...HEAD`）以及工作区未提交的改动。
+如果调用方指定了具体文件或提交范围，就按指定范围处理；否则默认检查当前分支相对基准分支的 diff（默认 `main`，即 `git diff main...HEAD`）以及工作区未提交的改动。清理时遵守 `/how-why` 的 `Watch-outs Before Editing`（若有），避免误删刻意保留的约束或不变量。
 
 ## 第一阶段：独立审计
 
@@ -57,14 +57,8 @@ disable-model-invocation: true
 
 ## 输出报告
 
-按以下条目汇报：删除的代码冗余、按文件统计的注释删除数量、保留的注释及命中的白名单条款、已实施的最小重构与抑制修复、约束固化建议，以及验证命令的原始通过输出。最后附一段 **下一步建议（Recommended Next Step）**：
+按以下条目汇报：删除的代码冗余、按文件统计的注释删除数量、保留的注释及命中的白名单条款、已实施的最小重构与抑制修复、约束固化建议，以及验证命令的原始通过输出。最后附一段 **下一步建议（Recommended Next Step）**（由 `/hstack-mode` 编排调用时省略）：
 - 若此前已走 `/implement` 或 `/implement-spec`（末尾已含 `code-review` 且初审硬缺陷已收敛）：当本次清理仅删除注释、AI 腔文案或无用死代码（未做行为或结构改动）时，跳过重复审查直达 `/audit-tests`；若第二阶段实施了结构重构或抑制根因修复，则点明针对清理提交的增量 `/code-review <pre-deslop-sha>`，随后再进 `/audit-tests`。
 - 若 diff 尚未经过任何审查（例如来自手动 `/tdd`、`/diagnosing-bugs`、`/hstack-mode` 或手动修改）：点明 `/code-review <base>`。
 - 若本次是在 `/remediate` 大范围重写之后做的局部去噪（且此前已跑过 `/code-review <base>`）：点明增量 `/code-review <pre-remediate-sha>`（不要重跑全量 `/code-review <base>`），随后推进到 `/audit-tests`。
 - 无论哪种情况，若仍有暂缓固化的约束建议则一并提示 `/retro`（`matt`），并提供一行粘贴即用提示词。
-
-## 交接契约
-
-- **消费输入（Consumes）**：作用域内的 diff（`git diff <base>...HEAD` + 工作区改动）以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
-- **产出结果（Produces）**：去噪后的 diff 与 `Cleanup Report`（删除清单、抑制修复、约束固化建议与验证原始输出）。
-- **下一步（Next）**：`/implement(-spec)` 且 CR 收敛之后 -> 仅清注释/文案/死代码时直达 `/audit-tests`，若第二阶段动了结构重构或抑制修复则跑增量 `/code-review <pre-deslop-sha>` -> `/audit-tests`；未审查过的 diff -> `/code-review <base>`；`/remediate` 大范围重写后的局部去噪 -> 增量 `/code-review <pre-remediate-sha>` -> `/audit-tests`；将尚未固化的约束建议带入 `/retro`（`matt`）。

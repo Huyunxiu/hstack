@@ -22,6 +22,7 @@ Exercise the modified application as an independent end user and produce verifia
 
 - Read the **Accepted Requirement** from its durable source: the linked issue, repository spec, or requirement file. Chat messages and condensed prompts are not requirement sources. If a user clarification changes behavior or non-goals, the record must include it before review and acceptance start; if it is missing or conflicts with the clarification, report that requirement gap and do not guess.
 - If the repository has a local verification guide (such as `.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, `.cursor/skills/verify-*/SKILL.md`, or `docs/verify-*.md`), follow its Launch, Doctor, Drive, Evidence, and Cleanup instructions first.
+- Inspect `git diff <base>...HEAD` and any `Surface Coverage Table` from `/audit-tests` so every changed behavior and unverified surface enters the checklist.
 - Cover four categories in the checklist:
   1. **Core happy paths**: how a user triggers the feature, visible feedback, and final outcome.
   2. **Error and edge states**: invalid input, empty states, failure messages, retries or cancellations, and missing prerequisites.
@@ -59,15 +60,4 @@ Exercise the modified application as an independent end user and produce verifia
 3. **Findings** (if any, ordered `Blocker` then `Minor`): expected behavior, actual behavior, minimal reproduction steps, and raw error/output evidence.
 4. **Uncovered Scope**: state honestly what this run did not cover and why, including any observed drift or missing coverage in local `verify-<app>` guides. An `INCONCLUSIVE` item belongs here too: either it did not start and names the remaining action, or it ran but its pass and fail look the same, so it carries no proof.
 5. **PR Evidence Block**: a concise Before / After (or live command output) snippet ready to paste into `/pr`.
-6. **Recommended Next Step**: name the exact next slash command matching the result (`/pr` + `/wrap-up` on `PASS` or `PASS+NOTES`, `/remediate` on `FAIL` or local `BLOCKED`, `/setup-verify` on `verify-<app>` drift, `/accept` with the Remaining Checklist after an incomplete run, or `/wrap-up` on external `BLOCKED`) and provide one paste-ready prompt referencing the concrete findings, remaining checklist, or `PR Evidence Block`.
-
-## Handoff Contract
-
-- **Consumes**: Accepted Requirement from its durable source (linked issue, repository spec, or requirement file), `git diff <base>...HEAD`, local `verify-<app>` guide (if present), and `Surface Coverage Table` from `/audit-tests`.
-- **Produces**: `Acceptance Verdict` (`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`) when every checklist row has proof or a recorded attempt, or `Remaining Checklist` for an incomplete run; plus `Acceptance Matrix`, `Findings`, `Uncovered Scope` (including any `verify-<app>` drift), and `PR Evidence Block`.
-- **Next**:
-  - Incomplete run with a `Remaining Checklist` -> continue `/accept` from the unattempted rows, then issue the verdict.
-  - `PASS` or `PASS+NOTES` -> `/pr` (reuse `PR Evidence Block`) and `/wrap-up`.
-  - `FAIL` -> `/remediate`, then re-run invalidated gates.
-  - `BLOCKED` -> fix local prerequisites via `/remediate` or escalate missing external prerequisites via `/wrap-up`.
-  - Stale or missing `verify-<app>` guide -> `/setup-verify` (Maintain or Create Mode), then re-run `/accept`.
+6. **Recommended Next Step**: name the exact next slash command matching the result (`/pr` + `/wrap-up` on `PASS` or `PASS+NOTES`, `/remediate` on `FAIL` or local `BLOCKED`, `/setup-verify` on `verify-<app>` drift, `/accept` with the Remaining Checklist after an incomplete run, or `/wrap-up` on external `BLOCKED`) and provide one paste-ready prompt referencing the concrete findings, remaining checklist, or `PR Evidence Block`. (Omit when orchestrated by `/hstack-mode`.)

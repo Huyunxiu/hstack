@@ -10,7 +10,7 @@ Strip AI bloat, narrating comments, unsafe lint/type suppressions, and inflated 
 
 ## Scope
 
-Use caller-specified files or commit range if provided. Otherwise inspect the current diff against the base branch (default `main`: `git diff main...HEAD`) plus uncommitted working tree changes.
+Use caller-specified files or commit range if provided. Otherwise inspect the current diff against the base branch (default `main`: `git diff main...HEAD`) plus uncommitted working tree changes. Respect `Watch-outs Before Editing` from `/how-why` (if present) so cleanup never deletes an intentional constraint or invariant.
 
 ## Phase 1: Independent Audit
 
@@ -55,14 +55,8 @@ Run the repository's typecheck, linter, and affected tests after cleanup to prov
 
 ## Report
 
-Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results. End with **Recommended Next Step**:
+Summarize: deleted code slop, comment deletion count by file, kept comments with their keep-list category, refactors and suppression fixes applied, constraint-encoding proposals, and verbatim verification check results. End with **Recommended Next Step** (omit when orchestrated by `/hstack-mode`):
 - If `/implement` or `/implement-spec` already ran its bundled `code-review` (and any initial hard defects already converged): name `/audit-tests` when cleanup only removed comments, prose slop, or unused dead lines (no behavioral or structural edits), or name a delta `/code-review <pre-deslop-sha>` followed by `/audit-tests` when Phase 2 applied structural refactors or suppression root-cause fixes.
 - If the diff has not been reviewed yet (such as after manual `/tdd`, `/diagnosing-bugs`, `/hstack-mode`, or direct edits): name `/code-review <base>`.
 - If cleanup was scoped to a broad `/remediate` rewrite (and `/code-review <base>` already ran earlier): name a delta `/code-review <pre-remediate-sha>` (do not re-run full `/code-review <base>`), then advance to `/audit-tests`.
 - In all cases, also mention `/retro` (`matt`) if deferred constraint-encoding proposals remain, and provide one paste-ready prompt.
-
-## Handoff Contract
-
-- **Consumes**: scoped diff (`git diff <base>...HEAD` + working tree) and `Watch-outs Before Editing` from `/how-why` if present.
-- **Produces**: cleaned diff and `Cleanup Report` (deletions, suppression fixes, constraint-encoding proposals, and verbatim check results).
-- **Next**: post-`/implement(-spec)` after CR converges -> `/audit-tests` (if comments, prose, or dead-code cleanup only) or delta `/code-review <pre-deslop-sha>` -> `/audit-tests` (if Phase 2 made structural or suppression fixes); unreviewed diff -> `/code-review <base>`; broad post-`/remediate` rewrite -> delta `/code-review <pre-remediate-sha>` -> `/audit-tests`; carry any deferred constraint-encoding proposals into `/retro` (`matt`).

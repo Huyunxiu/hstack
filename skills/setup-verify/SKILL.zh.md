@@ -16,6 +16,7 @@ disable-model-invocation: true
 
 - 若不存在，进入 **Create Mode（创建模式）**。
 - 若已存在，进入 **Maintain Mode（维护模式）**（除非用户明确要求为另一个端新建指南）。
+- 若调用方传入了 `/accept` 或 `/audit-tests` 标出的指南漂移或 `Follow-Up Leverage` 项，一并纳入本次创建或维护范围。
 
 ## Create Mode（创建模式）
 
@@ -67,12 +68,4 @@ disable-model-invocation: true
 
 ## 下一步建议（Recommended Next Step）
 
-末尾固定输出**下一步建议**：在 Create Mode 成功或 Maintain Mode 返回 `clean` / `changed` 时推荐 `/accept`，在 Maintain Mode 因产品回归返回 `blocked` 时推荐 `/remediate`，并附上一行引用具体指南路径或回归问题的粘贴即用提示词。
-
-## 交接契约
-
-- **消费输入（Consumes）**：目标仓库源码、现有 `verify-*` 指南（Maintain Mode），以及 `/accept` 或 `/audit-tests` 标出的指南漂移或 `Follow-Up Leverage`。
-- **产出结果（Produces）**：经过端到端实跑证明的 `.agents/skills/verify-<app>/SKILL.md`、`features/` 功能地图与结论（`clean` / `changed` / `blocked`）。
-- **下一步（Next）**：
-  - `clean` 或 `changed` -> `/accept` 按新指南验收当前分支改动。
-  - `blocked`（产品回归）-> `/remediate` 修复产品缺陷后再重跑 `/setup-verify` 或 `/accept`。
+末尾固定输出**下一步建议**：在 Create Mode 成功或 Maintain Mode 返回 `clean` / `changed` 时推荐 `/accept`，在 Maintain Mode 因产品回归返回 `blocked` 时推荐 `/remediate`，并附上一行引用具体指南路径或回归问题的粘贴即用提示词（由 `/hstack-mode` 编排调用时省略）。

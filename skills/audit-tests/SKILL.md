@@ -10,7 +10,7 @@ Verify that the diff's test and verification evidence proves real behavior rathe
 
 ## Scope and Independence
 
-1. Pin the diff against a base branch or commit (default `main`: `git diff main...HEAD`). Confirm the ref resolves and the diff is non-empty.
+1. Pin the diff against a base branch or commit (default `main`: `git diff main...HEAD`), confirm the ref resolves and the diff is non-empty, and gather the originating requirement/spec plus `Watch-outs Before Editing` from `/how-why` (if present).
 2. Read-only audit: inspect code, run existing checks, and run small read-only verification scripts in scratch space, without editing production code.
 3. If running inside the same session that wrote the implementation, spawn a read-only subagent with a **fresh context window** to perform this audit so implementation assumptions do not leak into the review.
 
@@ -85,15 +85,6 @@ Flag manual checks or one-off commands used during development that should be ca
 2. **Surface Coverage Table**: Changed Behavior | Current Verification | Required Real Surface | Status (`PROVEN` / `MISMATCH` / `UNEXECUTED`).
 3. **Core Safety Facts**: each premise, its current evidence rung (`L1` to `L5` or `UNPROVEN`), and exact `file:line` or command output.
 4. **Test Gaps (Prioritized)**: split into **Must Fix Before Merge** and **Follow-Up Leverage**. For each gap, state what real bug could slip through and the cheapest test or check that catches it.
-5. **Recommended Next Step**: name the exact next slash command matching `Verdict` and the `Handoff Contract` (`/remediate` if any `Must Fix Before Merge`, `INCONCLUSIVE`, or `INSUFFICIENT`; `/accept` if `PASS`; plus `/setup-verify` when `Follow-Up Leverage` flags repeatable manual checks) and provide one paste-ready prompt citing the concrete gap IDs or premises from this report.
+5. **Recommended Next Step**: name the exact next slash command matching `Verdict` (`/remediate` if any `Must Fix Before Merge`, `INCONCLUSIVE`, or `INSUFFICIENT`; `/accept` if `PASS`; plus `/setup-verify` when `Follow-Up Leverage` flags repeatable manual checks) and provide one paste-ready prompt citing the concrete gap IDs or premises from this report. (Omit when orchestrated by `/hstack-mode`.)
 
 Hard rule: never mark an unexecuted command as passed, and cite only observed files, lines, and command outputs.
-
-## Handoff Contract
-
-- **Consumes**: cleaned diff (`git diff <base>...HEAD`), originating requirement or spec, and `Watch-outs Before Editing` from `/how-why` if present.
-- **Produces**: `Verdict` (`PASS` / `PASS WITH GAPS` / `INCONCLUSIVE` / `INSUFFICIENT`), `Surface Coverage Table`, `Core Safety Facts`, and `Test Gaps` (`Must Fix Before Merge` + `Follow-Up Leverage`).
-- **Next**:
-  - `PASS` (or `PASS WITH GAPS` with zero Must-Fix items) -> `/accept`.
-  - `PASS WITH GAPS` (with `Must Fix Before Merge`), `INCONCLUSIVE`, or `INSUFFICIENT` -> `/remediate`, then re-run invalidated gates.
-  - `Follow-Up Leverage` naming repeatable manual checks or guardrails -> `/setup-verify` or `/retro` (`matt`).

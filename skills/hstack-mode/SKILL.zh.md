@@ -54,7 +54,7 @@ disable-model-invocation: true
 
 ## 3. 技能解析与独立安装兜底表
 
-严禁对 user-invoked 技能调用 `Skill` 工具。请按顺序在磁盘上查找对应技能文件（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），读取后严格遵循其检查清单与交接契约。
+严禁对 user-invoked 技能调用 `Skill` 工具。请按顺序在磁盘上查找对应技能文件（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），读取后严格遵循其检查清单（编排调用时省略叶子技能末尾的 `Recommended Next Step` 粘贴提示词）。
 
 review 和 acceptance 只保留一份 **Accepted Requirement（已确认需求）**：关联 issue、仓库规格或需求文件。用户澄清改变了行为或非目标时，先把它写进该记录，再推进门禁。给 review 和 accept 两个 subagent 传同一个来源指针，不传压缩后的转述。
 

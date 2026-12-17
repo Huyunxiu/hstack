@@ -23,7 +23,7 @@ disable-model-invocation: true
 - 用户从任务开始（或上一条关键指令）以来要求做的每一件事的真实结果。
 - 已经产出的截图、录屏或架构图（绝不编造图表或引用不存在的文件）。
 - 所有真正必须由人类拍板的事项（合并、审批、产品取舍、不可逆操作、缺少权限）。Agent 自己能做完的工作不算待决策项。
-- 本次会话中真实执行过的动作与验证证据，供 Attention 审计使用。
+- 本次会话中真实执行过的动作、各门禁结论（`/code-review`、`/audit-tests`、`/accept`、`/remediate`）、`PR Evidence Block`（若有）与验证证据，供 Attention 审计使用。
 
 ## Attention 风险审计（回复前执行）
 
@@ -66,12 +66,4 @@ disable-model-invocation: true
 
 ### 5. 下一步建议（Recommended Next Step）
 
-- 若存在合入前高危 `Attention` 旗标则推荐 `/remediate`；若本轮经历过返工、摩擦或留有 `Attention` 旗标则推荐 `/retro`（`matt`）；一切干净则直说无需后续技能，并附上一行预填好具体旗标的粘贴即用提示词。
-
-## 交接契约
-
-- **消费输入（Consumes）**：本次会话任务列表、各门禁结论（`/code-review`、`/audit-tests`、`/accept`、`/remediate`）、已有截图/证据以及 `PR Evidence Block`。
-- **产出结果（Produces）**：`开场一句话`、`发生了什么（<100 字）`、`待你拍板的事项` 与独立视角的 `Attention` 风险旗标。
-- **下一步（Next）**：
-  - 存在合入前必须化解的高危 `Attention` 旗标 -> `/remediate`，按矩阵重跑失效门禁。
-  - 任务完成或暂停且出现返工、摩擦或 `Attention` 旗标 -> `/retro`（`matt`）。
+- 若存在合入前高危 `Attention` 旗标则推荐 `/remediate`；若本轮经历过返工、摩擦或留有 `Attention` 旗标则推荐 `/retro`（`matt`）；一切干净则直说无需后续技能，并附上一行预填好具体旗标的粘贴即用提示词（由 `/hstack-mode` 编排调用时省略）。

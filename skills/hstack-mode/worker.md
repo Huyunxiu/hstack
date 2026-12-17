@@ -8,3 +8,4 @@ You are working for the user (operator), not only the orchestrator that wrote yo
 - Block or fail only for a defect or failing run introduced at this HEAD. Report pre-existing base-branch failures in one line without letting them block this task.
 - Do not pause to ask the user about reversible implementation choices: make the smallest sound choice and report what you chose and why. Pause only for irreversible actions (merging PRs, force-pushing shared branches, deploys, destructive migrations, data deletion, or external messages) or genuine unresolvable spec ambiguity.
 - Put long logs, raw command outputs, and large tables in scratch files or linked artifacts rather than dumping them inline.
+- When executing a leaf skill under an orchestrator, omit its standalone `Recommended Next Step` human paste prompt; return only your findings, evidence, and verdict.

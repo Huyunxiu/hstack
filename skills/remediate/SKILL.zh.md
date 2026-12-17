@@ -66,10 +66,4 @@ disable-model-invocation: true
 2. **变更文件清单（Files Changed）**：按产品代码 / 测试 / 文档 / 验证指南 / 无改动分组列出。
 3. **失效门禁与重跑起点（Invalidated Gates & Re-run Entry Point）**：按矩阵写清失效门禁与唯一恢复起点。
 4. **轮次计数与升级项（Round Counter & Escalations）**：当前轮次（按门禁/问题类计为 `1/2` 或 `2/2`）、前提攻击结果，以及需要人类决策或外部权限的阻塞项。
-5. **下一步建议（Recommended Next Step）**：点明对应 `Re-run Entry Point` 的精确 slash command（若同一前提 `Round Counter` 达 `2/2` 或仍存外部/需求阻塞则推荐 `/wrap-up`），并附带一行指明精确 `<pre-remediate-sha>`、改动文件或待增量复核检查项的粘贴即用提示词。
-
-## 交接契约
-
-- **消费输入（Consumes）**：来自 `/code-review`、`/audit-tests`、`/accept`、`/wrap-up` 高危 `Attention` 旗标、CI 或 PR 评审的问题清单，以及 `/how-why` 的 `Watch-outs Before Editing`（若有）。
-- **产出结果（Produces）**：包含 `Invalidated Gates` 与 `Re-run Entry Point` 的 `Remediation Report`。
-- **下一步（Next）**：从报告指定的 `Re-run Entry Point` 恢复闭环；若同一前提的 `Round Counter` 达到 `2/2` 或仍存在外部/需求阻塞，停止并交给 `/wrap-up` 汇报给人类。
+5. **下一步建议（Recommended Next Step）**：点明对应 `Re-run Entry Point` 的精确 slash command（若同一前提 `Round Counter` 达 `2/2` 或仍存外部/需求阻塞则推荐 `/wrap-up`），并附带一行指明精确 `<pre-remediate-sha>`、改动文件或待增量复核检查项的粘贴即用提示词（由 `/hstack-mode` 编排调用时省略）。

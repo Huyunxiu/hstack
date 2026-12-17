@@ -24,6 +24,7 @@ disable-model-invocation: true
 
 - 从持久来源读取 **Accepted Requirement（已确认需求）**：关联 issue、仓库规格或需求文件。聊天消息和压缩后的 prompt 不是需求来源。用户澄清改变了行为或非目标时，开始 review 和 accept 前必须把它写进该记录；记录缺失或与澄清冲突时，报告这个需求缺口，不要猜。
 - 如果仓库中已有本地验收指南（如 `.agents/skills/verify-*/SKILL.md`、`.claude/skills/verify-*/SKILL.md`、`.cursor/skills/verify-*/SKILL.md` 或 `docs/verify-*.md`），优先严格遵循其中的 Launch、Doctor、Drive、Evidence 与 Cleanup 规范。
+- 对照 `git diff <base>...HEAD` 以及 `/audit-tests` 产出的 `Surface Coverage Table`（若有），确保每一项改动行为与待补验运行面都进入验收清单。
 - 验收清单必须覆盖四类场景：
   1. **核心主路径**：用户如何触发功能、中间有哪些可见反馈、最终产出是什么。
   2. **异常与边界态**：非法输入、空态、错误提示、取消或重试、缺少前置条件时的表现。
@@ -61,15 +62,4 @@ disable-model-invocation: true
 3. **发现的问题**（如有，按 `Blocker` 在前、`Minor` 在后排序）：预期行为、实际表现、最小复现步骤与原始报错/输出证据。
 4. **未覆盖范围声明**：坦诚说明本次验收没有测到哪些部分及具体原因，并点明本地 `verify-<app>` 指南中发现的任何漂移或覆盖缺口。标成 `INCONCLUSIVE` 的项也写在这里：要么它尚未开始并写出了剩余动作，要么它跑过了，但通过与失败看起来一样，所以它不带证据。
 5. **可直接贴进 PR 的 Evidence 摘要**：整理成简短的 Before / After（或关键实测输出）片段，方便直接放进 `/pr`。
-6. **下一步建议（Recommended Next Step）**：根据结果点明精确的下一跳 slash command（`PASS` / `PASS+NOTES` 走 `/pr` + `/wrap-up`；`FAIL` 或本地可解 `BLOCKED` 走 `/remediate`；`verify-<app>` 漂移走 `/setup-verify`；未完成的验收带 `Remaining Checklist` 重跑 `/accept`；外部阻塞走 `/wrap-up`），并提供一行引用具体发现、剩余清单或 `PR Evidence Block` 的粘贴即用提示词。
-
-## 交接契约
-
-- **消费输入（Consumes）**：来自持久来源的 Accepted Requirement（关联 issue、仓库规格或需求文件）、`git diff <base>...HEAD`、本地 `verify-<app>` 指南（如有），以及 `/audit-tests` 的 `Surface Coverage Table`。
-- **产出结果（Produces）**：验收清单每一行都有证据或已记录尝试时的 `Acceptance Verdict`（`PASS` / `PASS+NOTES` / `FAIL` / `BLOCKED`），未完成验收时的 `Remaining Checklist`，以及 `Acceptance Matrix`、`Findings`、`Uncovered Scope`（含 `verify-<app>` 漂移）与 `PR Evidence Block`。
-- **下一步（Next）**：
-  - 未完成验收且带 `Remaining Checklist` -> 从未开始的项继续 `/accept`，然后给出裁决。
-  - `PASS` 或 `PASS+NOTES` -> `/pr`（复用 `PR Evidence Block`）与 `/wrap-up`。
-  - `FAIL` -> `/remediate`，按矩阵重跑失效门禁。
-  - `BLOCKED` -> 本地前提缺失走 `/remediate`，外部权限/资源缺失交 `/wrap-up` 上报。
-  - 发现 `verify-<app>` 过时或缺失 -> `/setup-verify`（Maintain 或 Create Mode），完成后重跑 `/accept`。
+6. **下一步建议（Recommended Next Step）**：根据结果点明精确的下一跳 slash command（`PASS` / `PASS+NOTES` 走 `/pr` + `/wrap-up`；`FAIL` 或本地可解 `BLOCKED` 走 `/remediate`；`verify-<app>` 漂移走 `/setup-verify`；未完成的验收带 `Remaining Checklist` 重跑 `/accept`；外部阻塞走 `/wrap-up`），并提供一行引用具体发现、剩余清单或 `PR Evidence Block` 的粘贴即用提示词（由 `/hstack-mode` 编排调用时省略）。

@@ -14,6 +14,7 @@ Search the repository for an existing verification guide under `.agents/skills/v
 
 - If none exists, run **Create Mode**.
 - If one exists, run **Maintain Mode** (unless the user explicitly asks to create a new guide for another surface).
+- Incorporate any guide drift or `Follow-Up Leverage` items flagged by `/accept` or `/audit-tests` (if provided).
 
 ## Create Mode
 
@@ -65,12 +66,4 @@ Fix any failure in the guide and re-run Cleanup after failed attempts so no stra
 
 ## Recommended Next Step
 
-End with **Recommended Next Step**: name `/accept` (when Create Mode succeeds or Maintain Mode returns `clean` / `changed`) or `/remediate` (when Maintain Mode returns `blocked` on a product regression), plus one paste-ready prompt referencing the guide path or regression.
-
-## Handoff Contract
-
-- **Consumes**: repository codebase, existing `verify-*` guide (Maintain Mode), and guide drift or `Follow-Up Leverage` flagged by `/accept` or `/audit-tests`.
-- **Produces**: end-to-end proven `.agents/skills/verify-<app>/SKILL.md`, `features/` map, and verdict (`clean` / `changed` / `blocked`).
-- **Next**:
-  - `clean` or `changed` -> `/accept` to verify branch changes using the updated guide.
-  - `blocked` (product regression) -> `/remediate` to fix the product defect before re-running `/setup-verify` or `/accept`.
+End with **Recommended Next Step**: name `/accept` (when Create Mode succeeds or Maintain Mode returns `clean` / `changed`) or `/remediate` (when Maintain Mode returns `blocked` on a product regression), plus one paste-ready prompt referencing the guide path or regression. (Omit when orchestrated by `/hstack-mode`.)

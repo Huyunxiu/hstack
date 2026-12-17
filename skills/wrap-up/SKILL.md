@@ -21,7 +21,7 @@ Before writing, verify the real state of:
 - Every task the user asked for since the start of the effort (or since their last major instruction).
 - Any screenshots, recordings, or diagrams already produced (never invent visuals or cite nonexistent files).
 - Every genuine human decision waiting on the user (merge, approve, product tradeoff, irreversible step, or missing access). Work the agent can complete itself is not a decision item.
-- Actual session actions and verification evidence for the Attention audit.
+- Actual session actions, gate verdicts (`/code-review`, `/audit-tests`, `/accept`, `/remediate`), `PR Evidence Block` (if present), and verification evidence for the Attention audit.
 
 ## Attention Risk Audit (Before Answering)
 
@@ -64,12 +64,4 @@ List every real human call (omit this section if nothing waits on the user). For
 
 ### 5. Recommended Next Step
 
-- Name `/remediate` if any critical pre-merge `Attention` flag exists, `/retro` (`matt`) if the session had rework, friction, or `Attention` flags, or state that no further skill is needed when clean; include one paste-ready prompt naming those exact flags.
-
-## Handoff Contract
-
-- **Consumes**: session tasks, gate verdicts (`/code-review`, `/audit-tests`, `/accept`, `/remediate`), existing visuals/proofs, and `PR Evidence Block`.
-- **Produces**: `Opening Line`, `What Happened (<100 words)`, `Decisions Waiting on You`, and fresh-context `Attention` flags.
-- **Next**:
-  - Critical unmitigated `Attention` flag before merge -> `/remediate`, then re-run invalidated gates.
-  - Completed or paused effort with rework, friction, or `Attention` flags -> `/retro` (`matt`).
+- Name `/remediate` if any critical pre-merge `Attention` flag exists, `/retro` (`matt`) if the session had rework, friction, or `Attention` flags, or state that no further skill is needed when clean; include one paste-ready prompt naming those exact flags. (Omit when orchestrated by `/hstack-mode`.)

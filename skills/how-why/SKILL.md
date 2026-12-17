@@ -47,10 +47,4 @@ Answer from the historical record, not guesses from current code alone:
 2. **How**: runtime flow, state ownership, and key boundaries (`file:line` cited).
 3. **Why**: historical origin, evolution, recorded facts vs inferences vs unknowns, and whether the rationale still holds.
 4. **Watch-outs Before Editing**: top 3 concrete constraints, invariants, or regression traps to respect before making changes.
-5. **Recommended Next Step**: name the exact next slash command from `Handoff Contract` (`/grill-with-docs`, `/diagnosing-bugs`, `/hstack-mode`, or `/implement`) and provide one paste-ready prompt carrying the Top 3 `Watch-outs Before Editing`.
-
-## Handoff Contract
-
-- **Consumes**: target module/files and optional user goal or question.
-- **Produces**: `Mental Model Summary`, `How`, `Why`, and `Watch-outs Before Editing` (Top 3 constraints).
-- **Next**: carry `Watch-outs Before Editing` as non-negotiable constraints into Alignment (`/grill-with-docs` or Plan Gate), Build, `/deslop`, `/code-review`, and `/remediate`.
+5. **Recommended Next Step**: name the exact next slash command (`/grill-with-docs`, `/diagnosing-bugs`, `/hstack-mode`, or `/implement`) and provide one paste-ready prompt carrying the Top 3 `Watch-outs Before Editing` as non-negotiable constraints (omit when orchestrated by `/hstack-mode`).
