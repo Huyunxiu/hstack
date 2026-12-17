@@ -53,7 +53,7 @@ Personal Agent Skills kit built to pair with [`mattpocock/skills`](https://githu
 
 **Accepted Requirement**: after a user clarification changes accepted behavior or non-goals, write it into the linked issue or repository spec. `/code-review` and `/accept` use that record as their requirement source, not a chat summary or prompt paraphrase.
 
-**7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. `/hstack-mode` resolves sibling `SKILL.md` files on disk, includes standalone fallbacks when `mattpocock/skills` is not installed, and loads specialized guides on demand from `skills/hstack-mode/recipes/` (`feature`, `bug-fix`, `refactoring`, `performance`, `forensics`, `visual-parity`, `interrogate`) with zero upfront context load.
+**7 Named Recipes**: `Tiny Change`, `Investigation`, `Bug Fix`, `Feature`, `Refactoring`, `Performance`, and `Docs / Verify Setup`. `/hstack-mode` resolves sibling `SKILL.md` files on disk, includes standalone fallbacks when `mattpocock/skills` is not installed, and loads specialized guides on demand from `skills/hstack-mode/recipes/` (`feature`, `bug-fix`, `refactoring`, `performance`, `forensics`, `visual-parity`, `interrogate`, `custom-workflow`) with zero upfront context load.
 
 > **Two build paths, one gate order**: when Stage 3 uses `/implement` or `/implement-spec`, settle any hard initial `/code-review` defects first (max 2 rounds via `/remediate` + delta `/code-review <pre-remediate-sha>`), then run `/deslop` once before `/audit-tests` (comment/prose/dead-code cleanup skips re-review straight to `/audit-tests`). When Stage 3 uses manual `/tdd`, `/diagnosing-bugs`, or `/hstack-mode`, run `/deslop` -> `/code-review <base>` -> `/audit-tests`.
 
@@ -102,6 +102,7 @@ Three execution levels: **default** (pause at Plan Gate before editing), **`auto
    - Read-only forensics ([forensics.md](skills/hstack-mode/recipes/forensics.md)): `/hstack-mode diagnose main-thread stall from profile.cpuprofile`
    - High-risk adversarial review ([interrogate.md](skills/hstack-mode/recipes/interrogate.md)): off by default; defaults to 1 focused adversary on your top 1 to 2 risk surfaces (scale to 2 distinct-vendor adversaries only for critical auth, billing, or core state-machine changes). Example: `/hstack-mode auto-pr <spec>; run interrogate targeting tenant isolation and concurrent double-charge`
    - Pixel-exact UI migration ([visual-parity.md](skills/hstack-mode/recipes/visual-parity.md)): `/hstack-mode auto-pr migrate Button to the new design system with zero visual-parity diff`
+   - Custom / large cross-cutting workflow ([custom-workflow.md](skills/hstack-mode/recipes/custom-workflow.md)): `/hstack-mode migrate legacy auth + session store in phases with baseline harness first`
 
 **Three habits that save rework**:
 - State a checkable finish condition (observed behavior or command output) instead of hand-writing steps.

@@ -53,7 +53,7 @@
 
 **Accepted Requirement（已确认需求）**：用户澄清改变了行为或非目标时，写进关联 issue 或仓库规格。`/code-review` 和 `/accept` 使用该记录作为需求来源，不用聊天摘要或转述 prompt。
 
-**7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 会直接按磁盘路径组合兄弟技能，在未安装 `mattpocock/skills` 时自动启用内置兜底路径，并按需从 `skills/hstack-mode/recipes/` 加载专项纪律指南（`feature`、`bug-fix`、`refactoring`、`performance`、`forensics`、`visual-parity`、`interrogate`），不占常驻上下文。
+**7 套具名配方**：`Tiny Change`、`Investigation`、`Bug Fix`、`Feature`、`Refactoring`、`Performance`、`Docs / Verify Setup`。`/hstack-mode` 会直接按磁盘路径组合兄弟技能，在未安装 `mattpocock/skills` 时自动启用内置兜底路径，并按需从 `skills/hstack-mode/recipes/` 加载专项纪律指南（`feature`、`bug-fix`、`refactoring`、`performance`、`forensics`、`visual-parity`、`interrogate`、`custom-workflow`），不占常驻上下文。
 
 > **两条实现路径、一套收敛顺序**：当阶段 3 走 `/implement` 或 `/implement-spec`（末尾已内置初次 `/code-review`）时，先用 `/remediate` + 增量 `/code-review <pre-remediate-sha>`（上限 2 轮）把硬缺陷收敛，再在 `/audit-tests` 前集中跑一次 `/deslop`（仅清注释/文案/死代码时直达 `/audit-tests`，不重复全量审查）。若阶段 3 走手动 `/tdd`、`/diagnosing-bugs` 或 `/hstack-mode`，则按 `/deslop` -> `/code-review <base>` -> `/audit-tests` 推进。
 
@@ -102,6 +102,7 @@
    - 只读取证（[forensics.md](skills/hstack-mode/recipes/forensics.md)）：`/hstack-mode 分析这份 profile.cpuprofile 为什么主线程卡死`
    - 高危对抗审查（[interrogate.md](skills/hstack-mode/recipes/interrogate.md)）：默认不开；触发时默认只派 1 个定向对抗者聚焦最危险的 1–2 个边界（仅在核心鉴权、资金或状态机大改动时扩到 2 个异模型并行）。示例：`/hstack-mode auto-pr <spec>，审查阶段加跑 interrogate，重点攻越权访问和并发双扣`
    - UI 像素级迁移（[visual-parity.md](skills/hstack-mode/recipes/visual-parity.md)）：`/hstack-mode auto-pr 把 Button 迁到新组件库，要求 visual parity 像素 diff 为 0`
+   - 无现成配方的跨模块大工程（[custom-workflow.md](skills/hstack-mode/recipes/custom-workflow.md)）：`/hstack-mode 分阶段迁移旧鉴权与会话存储，先搭基线验证再逐片落地`
 
 **三个省心习惯**：
 - 描述可核验的验收标准（真实行为或命令输出），不要手写步骤序列。

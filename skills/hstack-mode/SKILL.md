@@ -48,6 +48,7 @@ Read only the matching guide on disk (relative to this `SKILL.md`) when that bra
 | Live CPU/memory/CDP capture or existing trace/heap/spindump forensics (`Investigation`) | `recipes/forensics.md` |
 | Pixel-exact UI migration (`Refactoring`) | `recipes/visual-parity.md` |
 | High-risk diff or design needing adversarial proof-only review (auth, billing, concurrency, migrations) | `recipes/interrogate.md` |
+| Large, cross-cutting, or composite task matching no named recipe | `recipes/custom-workflow.md` |
 
 ## 3. Skill Resolution & Standalone Fallbacks
 

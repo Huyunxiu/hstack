@@ -65,7 +65,7 @@ disable-model-invocation: true
 | `Performance` | `/how-why` -> 剖析瓶颈与基线 -> 优化 -> `/deslop` -> `/code-review` -> `/audit-tests`（强制过性能 7 问）-> `/accept` -> `/pr` -> `/wrap-up` |
 | `Docs / Verify Setup` | 文档：核实仓库真实路径 -> 编写精简文档 -> `/deslop`（散文）-> `/wrap-up`。验收基建：`/setup-verify` -> `/accept` |
 
-`/deslop` 的摆放位置：走 `/implement` 或 `/implement-spec` 时，先把硬 CR 缺陷收敛完（通过 `/remediate` + 增量 `/code-review <pre-remediate-sha>`），再在 `/audit-tests` 前集中跑一次 `/deslop`（仅清注释/文案/死代码时直达 `/audit-tests`）。走未内置审查的路径（`/tdd`、`/diagnosing-bugs`、`/hstack-mode`）时，保持 `/deslop` -> `/code-review <base>` -> `/audit-tests`。针对专项分支（`feature`、`bug-fix`、`refactoring`、`performance`、`forensics`、`visual-parity`、`interrogate`），`/hstack-mode` 会从 `skills/hstack-mode/recipes/` 按需加载对应纪律指南。
+`/deslop` 的摆放位置：走 `/implement` 或 `/implement-spec` 时，先把硬 CR 缺陷收敛完（通过 `/remediate` + 增量 `/code-review <pre-remediate-sha>`），再在 `/audit-tests` 前集中跑一次 `/deslop`（仅清注释/文案/死代码时直达 `/audit-tests`）。走未内置审查的路径（`/tdd`、`/diagnosing-bugs`、`/hstack-mode`）时，保持 `/deslop` -> `/code-review <base>` -> `/audit-tests`。针对专项分支（`feature`、`bug-fix`、`refactoring`、`performance`、`forensics`、`visual-parity`、`interrogate`、`custom-workflow`），`/hstack-mode` 会从 `skills/hstack-mode/recipes/` 按需加载对应纪律指南。
 
 ## 未安装 `mattpocock/skills` 时的独立兜底
 

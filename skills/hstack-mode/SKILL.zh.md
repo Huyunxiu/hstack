@@ -50,6 +50,7 @@ disable-model-invocation: true
 | 活进程 CPU/内存/CDP 抓包或已有 trace/heap/spindump 取证（`Investigation`） | `recipes/forensics.md` |
 | UI 像素级迁移对齐（`Refactoring`） | `recipes/visual-parity.md` |
 | 高风险改动或设计的对抗式实跑证伪审查（鉴权、计费、并发、迁移） | `recipes/interrogate.md` |
+| 大型跨模块或复合任务，7 套具名配方均不适配 | `recipes/custom-workflow.md` |
 
 ## 3. 技能解析与独立安装兜底表
 

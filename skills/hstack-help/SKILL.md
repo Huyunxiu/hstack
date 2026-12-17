@@ -63,7 +63,7 @@ This is a **router**: inspect the user's current state, read the target skill's 
 | `Performance` | `/how-why` -> profile limiter & baseline -> optimize -> `/deslop` -> `/code-review` -> `/audit-tests` (7-point benchmark check) -> `/accept` -> `/pr` -> `/wrap-up` |
 | `Docs / Verify Setup` | Docs: verify repo paths -> draft concise doc -> `/deslop` (prose) -> `/wrap-up`. Verify guide: `/setup-verify` -> `/accept` |
 
-Placement of `/deslop`: after `/implement` or `/implement-spec`, converge hard CR findings first (via `/remediate` + delta `/code-review <pre-remediate-sha>`), then run `/deslop` once before `/audit-tests` (skipping re-review unless structural or suppression fixes ran). On unreviewed paths (`/tdd`, `/diagnosing-bugs`, `/hstack-mode`), run `/deslop` -> `/code-review <base>` -> `/audit-tests`. For deeper branch disciplines (`feature`, `bug-fix`, `refactoring`, `performance`, `forensics`, `visual-parity`, `interrogate`), `/hstack-mode` loads matching guides on demand from `skills/hstack-mode/recipes/`.
+Placement of `/deslop`: after `/implement` or `/implement-spec`, converge hard CR findings first (via `/remediate` + delta `/code-review <pre-remediate-sha>`), then run `/deslop` once before `/audit-tests` (skipping re-review unless structural or suppression fixes ran). On unreviewed paths (`/tdd`, `/diagnosing-bugs`, `/hstack-mode`), run `/deslop` -> `/code-review <base>` -> `/audit-tests`. For deeper branch disciplines (`feature`, `bug-fix`, `refactoring`, `performance`, `forensics`, `visual-parity`, `interrogate`, `custom-workflow`), `/hstack-mode` loads matching guides on demand from `skills/hstack-mode/recipes/`.
 
 ## Standalone Fallbacks (When `mattpocock/skills` Is Not Installed)
 
