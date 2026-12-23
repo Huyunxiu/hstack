@@ -68,7 +68,7 @@ Placement of `/deslop`: after `/implement` or `/implement-spec`, converge hard C
 ## Standalone Fallbacks (When `mattpocock/skills` Is Not Installed)
 
 If a `mattpocock/skills` command above is absent, keep moving without breaking the loop:
-- Missing `/grill-with-docs`: align goal, boundaries, data shapes, and edge cases directly (update `GLOSSARY.md`/ADRs if present).
+- Missing `/grill-with-docs`: run the interview by rounds. Ask the whole frontier, number every question, give a recommended answer, and wait. Record settled decisions in the Accepted Requirement and settled terms in `GLOSSARY.md`.
 - Missing `/diagnosing-bugs`: repro failing-before on the real surface, binary-search with runtime evidence, test shared premise after 2 failures.
 - Missing `/tdd` or `/implement`: build in small vertical red-green behavioral slices behind the public seam.
 - Missing `/code-review`: use a fresh-context read-only subagent to review `git diff <base>...HEAD` across Standards and Spec.

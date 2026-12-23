@@ -17,13 +17,13 @@ Restate in 2 to 4 plain sentences:
 - The explicit, checkable finish condition (pass or fail on real behavior, never "it compiles").
 
 **Execution Mode**:
-- **Default (Human-Gated)**: pause at the Plan Gate before editing product code, and clarify scope or domain terms with the user (via `grill-with-docs` or direct questions) if the request feels shallow or fuzzy.
+- **Default (Human-Gated)**: pause at the Plan Gate before editing product code. For `Feature` and `Refactoring`, `Align` always runs `grill-with-docs`. A request that looks clear is not a completed `Align`. When `grill-with-docs` is available, do not replace the interview with direct questions.
 - **Auto Override** (when the prompt includes `auto`, `"don't stop"`, `"run until done"`, `"be fully autonomous"`, or equivalent): lock the checkable finish condition immediately (ask one short clarifying question only if none is given and none can be safely inferred from the repo or spec; otherwise start without waiting), skip the routine Plan Gate across reversible steps, settle open technical forks with throwaway scratch experiments instead of asking the user, and maintain a compact **Decision Trail** (`Phase | Decision | Why | Evidence Pointer | Result`) for multi-step or long runs.
 - **Auto-to-PR (`auto-pr`)** (when the prompt includes `auto-pr`): includes all Auto Override behavior and pre-authorizes creating/pushing a feature or fix branch, opening or updating a draft PR, and marking it **Ready for Review** (with `accept`'s `PR Evidence Block`) once every required gate passes and fresh-context `wrap-up` finds zero critical pre-merge `Attention` flags. Recipe-aware entry: if an aligned spec, issue, or `to-tickets` task graph is provided (e.g., after `/grill-with-docs` + `/to-spec`), skip `Align` and start at `Build`; for `Bug Fix`, never skip `Understand` (if unfamiliar) or failing-before reproduction on the real surface (`diagnosing-bugs`); for `Performance`, never skip baseline profiling and the 7-point benchmark check.
 
 ## 2. Select a Named Recipe
 
-Pick one recipe and copy its stages into your working checklist before modifying files (`**Plan Gate**` pauses in default mode and is bypassed under Auto Override and `auto-pr`):
+Pick one recipe and copy its stages into your working checklist at the start of the task, before any design work or file change (`**Plan Gate**` pauses in default mode and is bypassed under Auto Override and `auto-pr`):
 
 | Recipe | When to Use | Stages |
 | :--- | :--- | :--- |
@@ -34,6 +34,12 @@ Pick one recipe and copy its stages into your working checklist before modifying
 | `Refactoring` | Structural cleanup preserving external behavior | Understand -> Pin observable behavior -> Subtract dead weight -> **Plan Gate** -> Incremental units + parity checks -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Performance` | Speedup, latency, memory, or throughput claim | Understand -> Profile limiter + baseline -> **Plan Gate** -> Optimize -> Clean -> Review -> Audit (mandatory 7-point benchmark check) -> Accept (E2E measurement) -> Ship -> Wrap Up -> Evolve Check |
 | `Docs / Verify Setup` | README/RFC/PR docs OR repeatable live verification guide | Docs: Understand (verify real paths) -> Draft concise doc -> Clean (prose) -> Verify links/commands -> Wrap Up. Harness: `setup-verify` (proven E2E) -> Wrap Up |
+
+### Recipe Re-selection & Stage State
+
+When a task first selects a recipe, say the recipe name and the reason in one plain sentence. On every reply that advances the task, show the active state: `Recipe: <name> | Stage: <stage> | Gate: <next gate> (pending|passed)`.
+
+When the request changes from a question to a change, or from one kind of work to another, stop before designing. Re-select the recipe, announce `Recipe changed: <old recipe> -> <new recipe>` with the reason, and carry earlier findings as evidence only. Stages completed under the old recipe do not count under the new recipe.
 
 ### Specialized Recipe Guides (Load On Demand)
 
@@ -54,6 +60,8 @@ Read only the matching guide on disk (relative to this `SKILL.md`) when that bra
 
 Never call the `Skill` tool on user-invoked skills. Resolve each step's `SKILL.md` on disk in order (`../<name>/SKILL.md`, `.agents/skills/<name>/SKILL.md`, `~/.claude/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`) and follow its full checklist (omit leaf-skill `Recommended Next Step` human prompts when orchestrating).
 
+`grill-with-docs` is a shim. Before asking the first question, resolve and read both `grilling/SKILL.md` and `domain-modeling/SKILL.md`. Run `grilling` in rounds: ask the whole frontier in one round, number every question, give a recommended answer, and wait for the user's answers. Do not proceed to Plan Gate until the frontier is empty and the user confirms shared understanding. Record settled terms in the context's `GLOSSARY.md`; offer an ADR only when the domain-modeling criteria hold.
+
 Keep one **Accepted Requirement** for review and acceptance: the linked issue, repository spec, or requirement file. When a user clarification changes behavior or non-goals, write it into that record before the gate. Pass that same source pointer, not a condensed paraphrase, to both the review and accept subagents.
 
 For independent read-only stages (`how-why`, `deslop` Phase 1, `code-review`, `audit-tests`, `accept`, and `wrap-up` Attention), dispatch a subagent with a **fresh context window** carrying the resolved `SKILL.md` path, diff/spec pointers, and `Watch-outs Before Editing` from `how-why`. Open every subagent kickoff with `Read <abs-path-to-hstack-mode>/worker.md before anything else.` so nested workers inherit the operator's guardrails.
@@ -64,7 +72,7 @@ If a paired skill (such as `mattpocock/skills`) is not installed locally, use it
 
 | Missing Skill | Inline Fallback Behavior |
 | :--- | :--- |
-| `grill-with-docs` | Clarify goal, boundaries, data shape, and edge cases; update `GLOSSARY.md` or ADRs if the repository maintains them. |
+| `grill-with-docs` | Run the interview by rounds: ask the whole frontier, number every question, give a recommended answer, and wait. Record settled decisions in the Accepted Requirement and settled terms in `GLOSSARY.md`. Offer an ADR only when the domain-modeling criteria hold. |
 | `diagnosing-bugs` | Capture a failing-before reproduction on the real surface, binary-search with runtime evidence, and test the shared premise directly after 2 failed fixes. |
 | `tdd` / `implement` | Build in small vertical red-green behavioral slices behind the public seam; keep internal helpers private. |
 | `code-review` | Spawn a read-only subagent with a **fresh context window** to review `git diff <base>...HEAD` on two axes: **Standards** (repo conventions, `CLAUDE.md`/`AGENTS.md`, types/architecture) and **Spec** (requirements + `Watch-outs Before Editing`). |
@@ -73,7 +81,8 @@ If a paired skill (such as `mattpocock/skills`) is not installed locally, use it
 
 ## 4. Human Gates, Auto Override & Safety Rails
 
-- **Plan Gate (default pause)**: pause after Understand/Align and before editing product code to present root cause or design shape, affected files, seam/test plan, and live acceptance plan. Skip for `Tiny Change`, `Investigation`, Auto Override, or `auto-pr`.
+- **Plan Gate (default pause)**: enter only after the pre-gate stages meet their exit conditions. For `Feature`, `Align` is complete only when the `grill-with-docs` frontier is empty, settled decisions are recorded in the Accepted Requirement (and `GLOSSARY.md` or an ADR when needed), and the user confirms shared understanding. Then pause before editing product code and present root cause or design shape, affected files, seam/test plan, and live acceptance plan. A full design, API contract, affected-file list, or implementation plan is Plan Gate output, not Align output. Skip for `Tiny Change`, `Investigation`, Auto Override, or `auto-pr`.
+- **Scope-change gate check**: re-evaluate Plan Gate skip conditions when scope changes. A new feature request inside an `Investigation` cannot reuse the investigation's Plan Gate bypass.
 - **Unresolvable product or UX tradeoffs (always pause)**: pause whenever an experiment or prototype cannot settle the choice.
 - **Irreversible actions (hard stop across all modes)**: `auto-pr` pre-authorizes pushing a feature/fix branch, opening/updating a PR, and marking it **Ready for Review** only after all gates pass with zero critical pre-merge `Attention` flags. **Merging PRs**, force-pushing shared branches, deploying, running destructive migrations, deleting user data, sending external messages, or breaking external contracts ALWAYS pause (unless explicitly pre-authorized outside `auto-pr`, and never auto-merge under `auto-pr`).
 - **Blocking Stops in `auto-pr`**: pause cleanly (keep PR draft and emit `Resume State`) on (1) `2/2` unresolved blocking defect on the same gate or premise, (2) a `Bug Fix` that cannot be reproduced failing-before on the real surface (never guess a blind patch) or a `Base Defect` already broken on `main`, (3) unresolvable Spec or product ambiguity, (4) missing external credentials or access (`BLOCKED`), or (5) a critical pre-merge `Attention` flag from `/wrap-up`.

@@ -19,13 +19,13 @@ disable-model-invocation: true
 - 明确、可执行的通过/失败完成标准（必须落地到真实行为，绝不把“能编译”当完成）。
 
 **执行模式**：
-- **默认模式（人工把关）**：动手改业务代码前在 Plan Gate 暂停确认；若需求偏浅或领域术语模糊，先通过 `grill-with-docs` 或直接追问与用户对齐边界。
+- **默认模式（人工把关）**：动手改业务代码前在 Plan Gate 暂停确认。对于 `Feature` 和 `Refactoring`，`Align` 阶段始终运行 `grill-with-docs`。需求看起来清楚，不代表 `Align` 已完成。只要 `grill-with-docs` 可用，就不能用直接追问替代访谈。
 - **全自动覆盖（Auto Override）**（当提示词包含 `auto`、“全自动”、“别停”、“跑完为止”或同类指令时触发）：立即锁定可核验完成标准（仅在完全未给出目标且无法从仓库或规格安全推断时问一个简短澄清问题，否则直接开工），跳过常规 Plan Gate 并在所有可逆步骤上自主推进，靠临时目录小原型或实测解决技术分叉，多步骤或长任务期间维护一张简明**决策轨迹（Decision Trail：`阶段 | 决策 | 原因 | 证据指针 | 结果`）**。
 - **全自动到 PR Ready（`auto-pr`）**（当提示词包含 `auto-pr` 时触发）：包含上述全部全自动覆盖行为，并预授权创建/推送特性或修复分支、打开或更新草稿 PR，以及在全部所需门禁通过且独立上下文 `wrap-up` 未查出合入前高危 `Attention` 旗标后，将 `accept` 的 `PR Evidence Block` 写入正文并标记为 **Ready for Review**（严禁自动 merge）。按配方自动识别起点：若已传入对齐好的规格、issue 或 `to-tickets` 任务图（如刚跑完 `/grill-with-docs` + `/to-spec`），直接跳过 `Align` 从 `Build` 开工；若为 `Bug Fix`，绝不跳过 `Understand`（不熟时）与真实运行面上的“改前必红复现”（`diagnosing-bugs`）；若为 `Performance`，绝不跳过基线剖析与性能 7 问校验。
 
 ## 2. 匹配具名配方（Recipe）
 
-选定唯一匹配的配方，在改任何文件前把它的阶段写进你的执行清单（`**Plan Gate**` 在默认模式下暂停，在全自动覆盖与 `auto-pr` 下跳过）：
+选定唯一匹配的配方，并在任务开始时、任何设计或文件改动之前，把它的阶段写进你的执行清单（`**Plan Gate**` 在默认模式下暂停，在全自动覆盖与 `auto-pr` 下跳过）：
 
 | 配方（Recipe） | 适用场景 | 执行阶段 |
 | :--- | :--- | :--- |
@@ -36,6 +36,12 @@ disable-model-invocation: true
 | `Refactoring` | 保持外部行为不变的结构重构 | Understand -> 钉死可观测行为 -> 先减后加 -> **Plan Gate** -> 小步迁移与等价性校验 -> Clean -> Review -> Audit -> Accept -> Ship -> Wrap Up -> Evolve Check |
 | `Performance` | 涉及提速、延迟、内存或吞吐量声称 | Understand -> 剖析瓶颈与基线 -> **Plan Gate** -> 优化 -> Clean -> Review -> Audit（强制过性能 7 问）-> Accept（端到端实测）-> Ship -> Wrap Up -> Evolve Check |
 | `Docs / Verify Setup` | 文档/RFC/PR 写作 或 搭建本地实测验收指南 | 文档：Understand（核实真实路径）-> 编写精简文档 -> Clean（散文）-> 校验链接与命令 -> Wrap Up。验收基建：`setup-verify`（端到端实跑通过）-> Wrap Up |
+
+### 剧本重选与阶段状态
+
+任务第一次选定剧本时，用一句大白话说出选中的剧本和原因。每个推进任务的回复都必须标出当前状态：`剧本：<name>｜阶段：<stage>｜门禁：<next gate>（待通过/已通过）`。
+
+当用户的请求从问题变成改动，或从一类工作变成另一类工作时，先停下来，不要设计。重新选择剧本，明确说出 `剧本切换：<旧剧本> -> <新剧本>` 及原因，并把之前的发现只作为证据沿用。旧剧本中已完成的阶段，在新剧本中不算完成。
 
 ### 专项配方纪律指南（按需加载）
 
@@ -56,6 +62,8 @@ disable-model-invocation: true
 
 严禁对 user-invoked 技能调用 `Skill` 工具。请按顺序在磁盘上查找对应技能文件（`../<name>/SKILL.md`、`.agents/skills/<name>/SKILL.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.agents/skills/<name>/SKILL.md`），读取后严格遵循其检查清单（编排调用时省略叶子技能末尾的 `Recommended Next Step` 粘贴提示词）。
 
+`grill-with-docs` 只是一个入口说明。在问出第一个问题之前，先解析并阅读 `grilling/SKILL.md` 和 `domain-modeling/SKILL.md`。按轮次运行 `grilling`：一轮内提出整个前沿的全部问题，给每个问题编号、给出推荐答案，然后等待用户回答。在前沿清空且用户确认双方理解一致之前，不得进入 Plan Gate。把已确定的术语记录到所在上下文的 `GLOSSARY.md`；只有满足 domain-modeling 的 ADR 条件时才提议写 ADR。
+
 review 和 acceptance 只保留一份 **Accepted Requirement（已确认需求）**：关联 issue、仓库规格或需求文件。用户澄清改变了行为或非目标时，先把它写进该记录，再推进门禁。给 review 和 accept 两个 subagent 传同一个来源指针，不传压缩后的转述。
 
 凡属独立只读阶段（`how-why`、`deslop` 第一阶段、`code-review`、`audit-tests`、`accept`、`wrap-up` 的 Attention 审计），一律拉起**全新上下文窗口（fresh context window）**的 subagent 执行，并把目标 `SKILL.md` 路径、diff/需求指针及 `how-why` 产出的 `Watch-outs Before Editing` 传给它。所有 subagent 启动提示词首行固定写 `Read <abs-path-to-hstack-mode>/worker.md before anything else.`，确保多层子 Agent 继承同一套防跑偏护栏。
@@ -66,7 +74,7 @@ review 和 acceptance 只保留一份 **Accepted Requirement（已确认需求�
 
 | 缺失技能 | 内置兜底执行方式 |
 | :--- | :--- |
-| `grill-with-docs` | 当面梳理并对齐目标、边界、数据结构与边缘态；若仓库维护了 `GLOSSARY.md` 或 ADR 则同步更新。 |
+| `grill-with-docs` | 按轮次访谈：提出整个前沿，给每个问题编号并给出推荐答案，然后等待回答。把已确定的决策记录到 Accepted Requirement，把已确定的术语记录到 `GLOSSARY.md`。只有满足 domain-modeling 的 ADR 条件时才提议写 ADR。 |
 | `diagnosing-bugs` | 先在真实运行面拿到必红复现，再借助运行态证据二分缩小范围；同一前提连败 2 次后直接写测试验证前提本身。 |
 | `tdd` / `implement` | 围绕公共边界按“失败行为测试 -> 最小实现 -> 变绿”的小垂直切片推进，内部辅助逻辑隐藏在边界之后。 |
 | `code-review` | 拉起**全新上下文窗口**的只读 subagent，对 `git diff <base>...HEAD` 做双轴静态审查：**Standards**（仓库规范、`CLAUDE.md`/`AGENTS.md`、类型与架构）+ **Spec**（需求匹配与 `Watch-outs Before Editing`）。 |
@@ -75,7 +83,8 @@ review 和 acceptance 只保留一份 **Accepted Requirement（已确认需求�
 
 ## 4. 人工把关门、全自动覆盖与安全红线
 
-- **Plan Gate（默认暂停点）**：在 Understand/Align 之后、动手改业务代码之前暂停，汇报确认后的根因或设计形态、涉及文件、测试/切片计划与实测验收方案，等用户拍板（`Tiny Change`、`Investigation`、全自动覆盖或 `auto-pr` 时跳过）。
+- **Plan Gate（默认暂停点）**：只有前置阶段满足出口条件后才能进入。对于 `Feature`，`Align` 只有同时满足以下条件才算完成：`grill-with-docs` 的前沿问题已清空，已确定的决策记录在 Accepted Requirement 中（必要时还写进 `GLOSSARY.md` 或 ADR），且用户确认双方理解一致。之后在动手改业务代码前暂停，汇报确认后的根因或设计形态、涉及文件、测试/切片计划与实测验收方案。完整设计、API 契约、受影响文件清单或实现计划属于 Plan Gate 的输出，不属于 Align 的输出。`Tiny Change`、`Investigation`、全自动覆盖或 `auto-pr` 时跳过。
+- **范围变化时重查门禁豁免**：范围变化时重新评估 Plan Gate 跳过条件。`Investigation` 期间出现的新功能需求，不能沿用调查阶段的 Plan Gate 豁免。
 - **实验无法裁决的产品或 UX 取舍（始终暂停）**：凡是小原型或实测无法裁决的选择，交由用户拍板。
 - **不可逆操作（全模式硬红线）**：`auto-pr` 仅预授权推送特性/修复分支、创建或更新 PR，以及在全门禁通过且无合入前高危 `Attention` 旗标后将其标为 **Ready for Review**。**合并 PR（merge）**、force-push 共享分支、线上发布、破坏性迁移、删除用户数据、对外发消息或破坏外部契约前始终必须暂停（`auto-pr` 下绝不自动 merge）。
 - **阻塞级停机条件（`auto-pr` 遇到以下情况必须暂停并保留草稿 PR + 输出 `Resume State`）**：(1) 同一门禁或同类缺陷修满 `2/2` 轮仍未解决；(2) `Bug Fix` 在真实运行面上始终无法复现失败（严禁盲猜打补丁），或发现 `main` 基线本身已坏（`Base Defect`）；(3) 存在无法裁决的 Spec 或产品歧义；(4) 缺少外部凭证或权限导致 `BLOCKED`；(5) `/wrap-up` 独立反查出合入前高危 `Attention` 旗标。

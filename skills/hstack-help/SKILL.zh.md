@@ -70,7 +70,7 @@ disable-model-invocation: true
 ## 未安装 `mattpocock/skills` 时的独立兜底
 
 即使用户只装了 `hstack`，闭环也不会断链：
-- 缺 `/grill-with-docs`：直接按需求与源码把目标、边界、数据结构和边缘态对齐（有 `GLOSSARY.md`/ADR 则同步更新）。
+- 缺 `/grill-with-docs`：按轮次访谈。提出整个前沿，给每个问题编号并给出推荐答案，然后等待回答。把已确定的决策记录到 Accepted Requirement，把已确定的术语记录到 `GLOSSARY.md`。
 - 缺 `/diagnosing-bugs`：先在真实运行面拿到必红复现，用运行态证据二分查根因，连败两次直接测共享前提。
 - 缺 `/tdd` 或 `/implement`：围绕公共边界按“失败行为测试 -> 最小实现 -> 变绿”的小垂直切片开发。
 - 缺 `/code-review`：拉起**全新上下文窗口**的只读 subagent，对 `git diff <base>...HEAD` 做 Standards + Spec 双轴审查。
