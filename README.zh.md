@@ -68,7 +68,7 @@
 | `/audit-tests` | 清理 / 审查后 | 审计运行面匹配度、测试防错能力、爆炸半径证据阶梯与性能基准 | [SKILL.md](skills/audit-tests/SKILL.md) | [SKILL.zh.md](skills/audit-tests/SKILL.zh.md) |
 | `/accept` | 发 PR 前 | 独立用户视角端到端实测验收，输出裁决与可直接贴进 PR 的证据 | [SKILL.md](skills/accept/SKILL.md) | [SKILL.zh.md](skills/accept/SKILL.zh.md) |
 | `/remediate` | 门禁回环 | 对门禁/CI/PR 评审发现按根因修复，并计算失效门禁与重验起点 | [SKILL.md](skills/remediate/SKILL.md) | [SKILL.zh.md](skills/remediate/SKILL.zh.md) |
-| `/setup-verify` | 项目初始化 / 维护 | 为当前仓库生成并实跑验证本地 `verify-<app>` 验收指南与功能地图 | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
+| `/setup-verify` | 项目初始化 / 维护 | 为当前仓库创建或按受影响范围维护本地 `verify-<app>` 验收指南与功能地图 | [SKILL.md](skills/setup-verify/SKILL.md) | [SKILL.zh.md](skills/setup-verify/SKILL.zh.md) |
 | `/wrap-up` | 任务收尾 | 大白话结果简报、待你拍板的决策清单，以及过程风险 Attention 审计 | [SKILL.md](skills/wrap-up/SKILL.md) | [SKILL.zh.md](skills/wrap-up/SKILL.zh.md) |
 | `/hstack-help` | 闭环总控 | 映射全阶段、回环边、7 套配方与独立兜底的闭环路由器 | [SKILL.md](skills/hstack-help/SKILL.md) | [SKILL.zh.md](skills/hstack-help/SKILL.zh.md) |
 | `/hstack-mode` | 总控编排 | 配方编排器（默认 Plan Gate，支持 `auto` / `auto-pr` 到 PR Ready、门禁回环与续跑状态） | [SKILL.md](skills/hstack-mode/SKILL.md) | [SKILL.zh.md](skills/hstack-mode/SKILL.zh.md) |

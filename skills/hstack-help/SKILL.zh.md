@@ -32,7 +32,7 @@ disable-model-invocation: true
 
 ### 三条关键回环与反哺边
 - **门禁 / CI / 风险回环边**：只要 `/code-review`、`/audit-tests`（`Must Fix` / `INSUFFICIENT` / `UNPROVEN`）、`/accept`（`FAIL` / 本地 `BLOCKED`）、`/wrap-up` 高危 `Attention` 旗标或 CI / PR 评审发现问题 -> 执行 **`/remediate`**（`hstack`）-> 按**证据失效矩阵**计算需要重跑的门禁 -> 从最早失效的那一关恢复。四条 CR 防死循环守卫：(1) 局部产品修复只跑增量 `/code-review <pre-remediate-sha>`，绝不重跑全量 `/code-review <base>`；(2) Spec 缺陷与硬规范违例清零后，纯主观 Fowler 异味直接拒绝并推进 `/audit-tests`；(3) 绝不把 `/deslop` 夹进每轮 `cr <-> remediate` 中间（仅大范围跨文件重写时对修复 diff 做限定范围去噪）；(4) 同类问题硬上限 2 轮（满 2 轮即停手核对 `Accepted Requirement` 或做前提攻击测试，绝不开第 3 轮），且 `/audit-tests` 后仅改测试时只重跑 `/audit-tests`，不回头重跑 `/code-review`。
-- **验证基建漂移环**：`/accept` 或 `/audit-tests` 发现本地验收指南过时或缺失 -> 执行 **`/setup-verify`**（`hstack` 维护或创建模式）-> 重跑 `/accept`。
+- **验证基建漂移环**：`/accept` 或 `/audit-tests` 发现本地验收指南过时或缺失 -> 执行 **`/setup-verify`**（`hstack` 维护或创建模式；维护时收窄到受影响特性）-> 重跑 `/accept`。
 - **长期进化反哺环**：把 `/wrap-up` 的 `Attention` 旗标、`/audit-tests` 的 `Follow-Up Leverage`、`/accept` 的 `Uncovered Scope` 与 `/deslop` 暂缓的约束固化建议 -> 喂给 **`/retro`**（`matt`），直接升级自动化检查、编码规范、导航指针、技能与 `verify-<app>`，加固下一次开发循环。
 
 ## 全场景速查路由表（覆盖 `hstack` 全部 9 个技能 + `matt`）
